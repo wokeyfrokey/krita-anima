@@ -31,6 +31,9 @@ QtObject {
     readonly property color controlFill: "#14FFFFFF"
     readonly property color controlFillStrong: "#24FFFFFF"
     readonly property color canvasWell: "#0F0F10"
+    readonly property color surfaceCanvas: "#121214"
+    readonly property color scrimShadow: "#88000000"
+    readonly property color semanticSuccess: "#3CCB7F"
     readonly property color danger: "#F06464"
 
     // ---- layout ----

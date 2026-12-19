@@ -31,6 +31,8 @@ Item {
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
+    readonly property color colorScrim: Qt.rgba(AnimaTokens.canvasWell.r, AnimaTokens.canvasWell.g, AnimaTokens.canvasWell.b, 0.667)
 
     anchors.fill: parent
     visible: opacity > 0.01
@@ -41,7 +43,7 @@ Item {
     // Scrim backdrop
     Rectangle {
         anchors.fill: parent
-        color: "#AA0A0A0E"
+        color: root.colorScrim
         MouseArea { anchors.fill: parent }
     }
 
@@ -74,7 +76,7 @@ Item {
                             width: index === root.step ? 22 : 8
                             height: 8
                             radius: 4
-                            color: index <= root.step ? root.colorAccent : "#33FFFFFF"
+                            color: index <= root.step ? root.colorAccent : AnimaTokens.controlFillStrong
                             Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                         }
                     }
@@ -167,7 +169,7 @@ Item {
                             Layout.fillWidth: true
                             implicitHeight: Math.max(64, modeCardCol.implicitHeight + 20)
                             radius: 14
-                            color: selected ? "#2E0A84FF" : root.colorSurfaceCard
+                            color: selected ? root.accentTint : root.colorSurfaceCard
                             border.width: selected ? 2 : 1
                             border.color: selected ? root.colorAccent : root.colorHairline
 
@@ -240,7 +242,7 @@ Item {
                                 onClicked: if (root.actionsFacade) root.actionsFacade.sidebarOnRight = modelData.right
                                 background: Rectangle {
                                     radius: 12
-                                    color: parent.active ? "#380A84FF" : root.colorSurfaceCard
+                                    color: parent.active ? root.accentTint : root.colorSurfaceCard
                                     border.width: 1
                                     border.color: parent.active ? root.colorAccent : root.colorHairline
                                 }
@@ -280,7 +282,7 @@ Item {
                                 onClicked: if (root.actionsFacade) root.actionsFacade.setUiScale(modelData.val)
                                 background: Rectangle {
                                     radius: 12
-                                    color: parent.active ? "#380A84FF" : root.colorSurfaceCard
+                                    color: parent.active ? root.accentTint : root.colorSurfaceCard
                                     border.width: 1
                                     border.color: parent.active ? root.colorAccent : root.colorHairline
                                 }
@@ -409,7 +411,7 @@ Item {
                     contentItem: Label {
                         id: primaryLbl
                         text: parent.text
-                        color: "#FFFFFF"
+                        color: root.colorTextPrimary
                         font.pixelSize: 14
                         font.weight: Font.DemiBold
                         horizontalAlignment: Text.AlignHCenter

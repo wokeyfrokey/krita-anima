@@ -19,13 +19,14 @@ Item {
     readonly property int minTouch: 48
     readonly property int gridColumns: isCompact ? 2 : Math.max(3, Math.floor(width / 260))
 
-    readonly property color colorBg: "#121216"
+    readonly property color colorBg: AnimaTokens.surfaceCanvas
     readonly property color colorSurfacePopover: AnimaTokens.popoverBg
     readonly property color colorSurfaceCard: AnimaTokens.cardBg
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
     Rectangle {
         anchors.fill: parent
@@ -63,7 +64,7 @@ Item {
                 }
                 contentItem: Label {
                     text: newCanvasButton.text
-                    color: "#FFFFFF"
+                    color: root.colorTextPrimary
                     font.pixelSize: 22
                     font.weight: Font.Medium
                     horizontalAlignment: Text.AlignHCenter
@@ -112,7 +113,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             radius: 8
-                            color: "#1C1C1E"
+                            color: AnimaTokens.glassBg
                             clip: true
 
                             Image {
@@ -132,9 +133,9 @@ Item {
                                 width: 12
                                 height: 12
                                 radius: 6
-                                color: "#3CCB7F"
+                                color: AnimaTokens.semanticSuccess
                                 border.width: 1
-                                border.color: "#88000000"
+                                border.color: AnimaTokens.scrimShadow
                             }
                         }
 
@@ -234,7 +235,7 @@ Item {
 
                     background: Rectangle {
                         radius: 10
-                        color: parent.pressed ? "#330A84FF" : root.colorSurfaceCard
+                        color: parent.pressed ? root.accentTint : root.colorSurfaceCard
                         border.width: 1
                         border.color: root.colorHairline
                     }

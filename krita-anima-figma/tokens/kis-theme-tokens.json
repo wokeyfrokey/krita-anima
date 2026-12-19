@@ -24,6 +24,9 @@
     "controlFill": "#14FFFFFF",
     "controlFillStrong": "#24FFFFFF",
     "canvasWell": "#0F0F10",
+    "surfaceCanvas": "#121214",
+    "scrimShadow": "#88000000",
+    "semanticSuccess": "#3CCB7F",
     "danger": "#F06464"
   },
   "layout": {
