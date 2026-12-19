@@ -9,19 +9,24 @@
   "color": {
     "surface": {
       "canvasChrome": {
-        "$value": "rgba(22, 22, 26, 0.78)",
+        "$value": "#D81C1C1E",
         "$type": "color",
-        "$description": "Translucent frosted-dark floating top bar and edge thumb sidebar"
+        "$description": "Translucent frosted-dark floating top bar and edge thumb sidebar (ARGB, 85% alpha)"
       },
       "popover": {
-        "$value": "rgba(28, 28, 34, 0.90)",
+        "$value": "#F0242426",
         "$type": "color",
-        "$description": "Elevated translucent dark surface for popovers, drawers, and bottom sheets"
+        "$description": "Elevated translucent dark surface for popovers, drawers, and bottom sheets (ARGB, 94% alpha)"
       },
       "card": {
-        "$value": "rgba(42, 42, 50, 0.95)",
+        "$value": "#323234",
         "$type": "color",
         "$description": "Brush stroke preview cards, gallery artwork tiles, grouped rows"
+      },
+      "cardHover": {
+        "$value": "#3E3E42",
+        "$type": "color",
+        "$description": "Elevated hover state for cards, list rows, and popover buttons"
       },
       "backdropDim": {
         "$value": "rgba(0, 0, 0, 0.45)",
@@ -31,18 +36,18 @@
     },
     "border": {
       "hairline": {
-        "$value": "rgba(255, 255, 255, 0.10)",
+        "$value": "#22FFFFFF",
         "$type": "color",
-        "$description": "1dp translucent chrome divider and surface outline"
+        "$description": "1dp translucent glass rim (ARGB, ~13% white) and chrome divider"
       }
     },
     "text": {
       "primary": {
-        "$value": "#F4F4F8",
+        "$value": "#F2F2F7",
         "$type": "color"
       },
       "secondary": {
-        "$value": "#A9ABB8",
+        "$value": "#98989D",
         "$type": "color"
       },
       "disabled": {
@@ -52,12 +57,12 @@
     },
     "accent": {
       "activeTool": {
-        "$value": "#4DA3FF",
+        "$value": "#0A84FF",
         "$type": "color",
-        "$description": "High-contrast highlight for active tool icon/pill and slider fills"
+        "$description": "High-contrast highlight for active tool icon/pill, selected cards, and slider fills"
       },
       "activeToolBg": {
-        "$value": "rgba(77, 163, 255, 0.22)",
+        "$value": "rgba(10, 132, 255, 0.22)",
         "$type": "color"
       }
     },
@@ -98,6 +103,31 @@
         "$value": "1dp",
         "$type": "dimension"
       }
+    },
+    "icon": {
+      "grid": {
+        "$value": "24dp",
+        "$type": "dimension",
+        "$description": "Figma frame / viewBox every custom tool icon is exported on"
+      },
+      "safePadding": {
+        "$value": "2dp",
+        "$type": "dimension",
+        "$description": "Inner padding; keeps 20x20 optical artwork inside the 24x24 grid"
+      },
+      "strokeWeight": {
+        "$value": "2dp",
+        "$type": "dimension",
+        "$description": "Monoline stroke; 1.75dp acceptable for fine detail"
+      },
+      "defaultRender": {
+        "$value": "24dp",
+        "$type": "dimension",
+        "$description": "AnimaIcon.size default inside 44-48dp touch targets"
+      },
+      "tintResting": { "$value": "#F2F2F7", "$type": "color" },
+      "tintActive": { "$value": "#0A84FF", "$type": "color" },
+      "tintDisabled": { "$value": "#98989D", "$type": "color" }
     }
   },
   "spacing": {

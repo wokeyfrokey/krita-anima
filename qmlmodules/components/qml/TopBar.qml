@@ -72,11 +72,19 @@ Item {
             // Gallery
             Button {
                 implicitHeight: root.minTouch
-                implicitWidth: Math.max(root.minTouch, galLbl.implicitWidth + (root.isNarrowTablet ? 10 : 16))
+                implicitWidth: Math.max(root.minTouch, galIcon.implicitWidth + (root.isNarrowTablet ? 10 : 16))
                 Accessible.name: qsTr("Gallery")
                 onClicked: if (root.facade) root.facade.requestGallery()
                 background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : "transparent" }
-                contentItem: Label { id: galLbl; text: root.isNarrowTablet ? qsTr("⌂") : qsTr("Gallery"); color: root.colorTextPrimary; font.pixelSize: root.isNarrowTablet ? 17 : 13; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                contentItem: AnimaIcon {
+                    id: galIcon
+                    iconName: "gallery"
+                    size: Math.max(20, Math.round(22 * root.uiScale))
+                    fallbackText: root.isNarrowTablet ? qsTr("⌂") : qsTr("Gallery")
+                    fallbackPixelSize: root.isNarrowTablet ? 17 : 13
+                    fallbackFontWeight: Font.Normal
+                    color: root.colorTextPrimary
+                }
             }
 
             // Frosted-glass Mode Switcher Pill (Illustration | Animation | Comic)
@@ -172,26 +180,26 @@ Item {
             Repeater {
                 model: root.activeMode === 1
                        ? [
-                           { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act") },
-                           { id: "onion",       label: qsTr("Onion"),   shortLbl: qsTr("Onn") },
-                           { id: "tool_opts",   label: qsTr("Options"), shortLbl: qsTr("Opt") },
-                           { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel") },
-                           { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm") }
+                           { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act"), icon: "actions" },
+                           { id: "onion",       label: qsTr("Onion"),   shortLbl: qsTr("Onn"), icon: "onion-skin" },
+                           { id: "tool_opts",   label: qsTr("Options"), shortLbl: qsTr("Opt"), icon: "tool-options" },
+                           { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel"), icon: "select" },
+                           { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm"), icon: "transform" }
                          ]
                        : (root.activeMode === 2
                           ? [
-                              { id: "actions",   label: qsTr("Actions"), shortLbl: qsTr("Act") },
-                              { id: "panels",    label: qsTr("Panels"),  shortLbl: qsTr("Pnl") },
-                              { id: "tool_opts", label: qsTr("Options"), shortLbl: qsTr("Opt") },
-                              { id: "selection", label: qsTr("Select"),  shortLbl: qsTr("Sel") },
-                              { id: "transform", label: qsTr("Xform"),   shortLbl: qsTr("Xfm") }
+                              { id: "actions",   label: qsTr("Actions"), shortLbl: qsTr("Act"), icon: "actions" },
+                              { id: "panels",    label: qsTr("Panels"),  shortLbl: qsTr("Pnl"), icon: "panel-cut" },
+                              { id: "tool_opts", label: qsTr("Options"), shortLbl: qsTr("Opt"), icon: "tool-options" },
+                              { id: "selection", label: qsTr("Select"),  shortLbl: qsTr("Sel"), icon: "select" },
+                              { id: "transform", label: qsTr("Xform"),   shortLbl: qsTr("Xfm"), icon: "transform" }
                             ]
                           : [
-                              { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act") },
-                              { id: "adjustments", label: qsTr("Adjust"),  shortLbl: qsTr("Adj") },
-                              { id: "tool_opts",   label: qsTr("Options"), shortLbl: qsTr("Opt") },
-                              { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel") },
-                              { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm") }
+                              { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act"), icon: "actions" },
+                              { id: "adjustments", label: qsTr("Adjust"),  shortLbl: qsTr("Adj"), icon: "adjustments" },
+                              { id: "tool_opts",   label: qsTr("Options"), shortLbl: qsTr("Opt"), icon: "tool-options" },
+                              { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel"), icon: "select" },
+                              { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm"), icon: "transform" }
                             ])
                 delegate: Button {
                     readonly property bool isActive:
@@ -199,7 +207,7 @@ Item {
                         || (modelData.id === "onion" && Boolean(root.timelineFacade && root.timelineFacade.onionSkinOpen))
                         || (modelData.id === "tool_opts" && Boolean(root.toolOptionsFacade && root.toolOptionsFacade.popoverOpen))
                     implicitHeight: root.minTouch
-                    implicitWidth: Math.max(root.minTouch, labelItem.implicitWidth + (root.isNarrowTablet ? 8 : 14))
+                    implicitWidth: Math.max(root.minTouch, actIcon.implicitWidth + (root.isNarrowTablet ? 8 : 14))
                     Accessible.name: modelData.label
                     onClicked: {
                         if (modelData.id === "actions" && root.facade) root.facade.toggleActions()
@@ -214,13 +222,14 @@ Item {
                         radius: 12
                         color: parent.isActive ? "#384DA3FF" : (parent.pressed ? "#334DA3FF" : "transparent")
                     }
-                    contentItem: Label {
-                        id: labelItem
-                        text: root.isNarrowTablet ? modelData.shortLbl : modelData.label
+                    contentItem: AnimaIcon {
+                        id: actIcon
+                        iconName: modelData.icon
+                        size: Math.max(20, Math.round(22 * root.uiScale))
+                        fallbackText: root.isNarrowTablet ? modelData.shortLbl : modelData.label
+                        fallbackPixelSize: root.isNarrowTablet ? 11 : 13
+                        fallbackFontWeight: Font.Normal
                         color: parent.isActive ? root.colorAccent : root.colorTextPrimary
-                        font.pixelSize: root.isNarrowTablet ? 11 : 13
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
                     }
                 }
             }
@@ -250,20 +259,20 @@ Item {
             Repeater {
                 model: root.activeMode === 1
                        ? [
-                           { id: "brush",   text: qsTr("B"),  name: qsTr("Brush"),        isAction: false },
-                           { id: "eraser",  text: qsTr("E"),  name: qsTr("Eraser"),       isAction: false },
-                           { id: "add_key", text: qsTr("+K"), name: qsTr("Add Keyframe"), isAction: true }
+                           { id: "brush",   text: qsTr("B"),  name: qsTr("Brush"),        icon: "brush",         isAction: false },
+                           { id: "eraser",  text: qsTr("E"),  name: qsTr("Eraser"),       icon: "eraser",        isAction: false },
+                           { id: "add_key", text: qsTr("+K"), name: qsTr("Add Keyframe"), icon: "keyframe-add",  isAction: true }
                          ]
                        : (root.activeMode === 2
                           ? [
-                              { id: "brush",   text: qsTr("I"), name: qsTr("Ink Brush"),       isAction: false },
-                              { id: "fill",    text: qsTr("F"), name: qsTr("Fill / Colorize"), isAction: true },
-                              { id: "balloon", text: qsTr("T"), name: qsTr("Text / Balloon"),  isAction: false }
+                              { id: "brush",   text: qsTr("I"), name: qsTr("Ink Brush"),       icon: "brush",         isAction: false },
+                              { id: "fill",    text: qsTr("F"), name: qsTr("Fill / Colorize"), icon: "colorize-mask", isAction: true },
+                              { id: "balloon", text: qsTr("T"), name: qsTr("Text / Balloon"),  icon: "balloon",       isAction: false }
                             ]
                           : [
-                              { id: "brush",  text: qsTr("B"), name: qsTr("Brush"),  isAction: false },
-                              { id: "smudge", text: qsTr("S"), name: qsTr("Smudge"), isAction: false },
-                              { id: "eraser", text: qsTr("E"), name: qsTr("Eraser"), isAction: false }
+                              { id: "brush",  text: qsTr("B"), name: qsTr("Brush"),  icon: "brush",  isAction: false },
+                              { id: "smudge", text: qsTr("S"), name: qsTr("Smudge"), icon: "smudge", isAction: false },
+                              { id: "eraser", text: qsTr("E"), name: qsTr("Eraser"), icon: "eraser", isAction: false }
                             ])
                 delegate: Button {
                     readonly property bool active: modelData.isAction
@@ -300,13 +309,12 @@ Item {
                         border.width: modelData.isAction ? 1 : 0
                         border.color: root.colorHairline
                     }
-                    contentItem: Label {
-                        text: modelData.text
+                    contentItem: AnimaIcon {
+                        iconName: modelData.icon
+                        size: Math.max(20, Math.round(24 * root.uiScale))
+                        fallbackText: modelData.text
+                        fallbackPixelSize: modelData.text.length > 1 ? 12 : 14
                         color: parent.active ? root.colorAccent : root.colorTextPrimary
-                        font.pixelSize: 14
-                        font.weight: Font.DemiBold
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
                     }
                 }
             }
@@ -321,7 +329,7 @@ Item {
                 Accessible.name: qsTr("Layers")
                 onClicked: if (root.facade) root.facade.toggleLayers()
                 background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent") }
-                contentItem: Label { text: qsTr("L"); color: root.colorTextPrimary; font.pixelSize: 15; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                contentItem: AnimaIcon { iconName: "layers"; size: Math.max(20, Math.round(24 * root.uiScale)); fallbackText: qsTr("L"); fallbackPixelSize: 15; color: root.colorTextPrimary }
             }
 
             Button {

@@ -88,12 +88,14 @@ Item {
                     border.width: 1
                     border.color: root.colorHairline
                 }
-                contentItem: Label {
-                    text: middleButton.text
+                contentItem: AnimaIcon {
+                    iconName: root.animationMode
+                              ? ((root.timelineFacade && root.timelineFacade.playing) ? "pause" : "play")
+                              : "eyedropper"
+                    size: Math.max(20, Math.round(24 * root.uiScale))
+                    fallbackText: middleButton.text
+                    fallbackPixelSize: 18
                     color: root.colorTextPrimary
-                    font.pixelSize: 18
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
                 }
             }
 
@@ -138,12 +140,12 @@ Item {
                     radius: 12
                     color: undoButton.pressed ? "#444DA3FF" : (undoButton.hovered ? "#1AFFFFFF" : "transparent")
                 }
-                contentItem: Label {
-                    text: undoButton.text
-                    color: undoButton.enabled ? root.colorTextPrimary : "#626470"
-                    font.pixelSize: root.animationMode ? 16 : 20
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+                contentItem: AnimaIcon {
+                    iconName: root.animationMode ? "prev-frame" : "undo"
+                    size: Math.max(20, Math.round(24 * root.uiScale))
+                    fallbackText: undoButton.text
+                    fallbackPixelSize: root.animationMode ? 16 : 20
+                    color: undoButton.enabled ? root.colorTextPrimary : "#98989D"
                 }
             }
 
@@ -170,12 +172,12 @@ Item {
                     radius: 12
                     color: redoButton.pressed ? "#444DA3FF" : (redoButton.hovered ? "#1AFFFFFF" : "transparent")
                 }
-                contentItem: Label {
-                    text: redoButton.text
-                    color: redoButton.enabled ? root.colorTextPrimary : "#626470"
-                    font.pixelSize: root.animationMode ? 16 : 20
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+                contentItem: AnimaIcon {
+                    iconName: root.animationMode ? "next-frame" : "redo"
+                    size: Math.max(20, Math.round(24 * root.uiScale))
+                    fallbackText: redoButton.text
+                    fallbackPixelSize: root.animationMode ? 16 : 20
+                    color: redoButton.enabled ? root.colorTextPrimary : "#98989D"
                 }
             }
         }
