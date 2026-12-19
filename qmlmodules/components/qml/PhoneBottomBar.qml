@@ -24,9 +24,14 @@ Rectangle {
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    //! Accent-derived press/active tint computed from AnimaTokens.accentBlue so
+    //! no literal hex is introduced (the translucent-accent values are shared
+    //! with out-of-scope files and cannot be minted as canonical tokens).
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
-    Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-    height: Math.max(56, Math.round(64 * uiScale))
+    Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
+    // Figma PhoneBottomBar (1:557) = 358x56 bar; hit targets stay >= 44dp.
+    height: Math.max(56, Math.round(56 * uiScale))
     radius: 20
     color: colorSurfaceChrome
     border.width: 1
@@ -41,20 +46,20 @@ Rectangle {
         Repeater {
             model: root.activeMode === 1
                    ? [
-                       { id: "brush",   text: qsTr("B"),  name: qsTr("Brush"),        isAction: false },
-                       { id: "eraser",  text: qsTr("E"),  name: qsTr("Eraser"),       isAction: false },
-                       { id: "add_key", text: qsTr("+K"), name: qsTr("Add Keyframe"), isAction: true }
+                       { id: "brush",   text: qsTr("B"),  name: qsTr("Brush"),        icon: "brush",        isAction: false },
+                       { id: "eraser",  text: qsTr("E"),  name: qsTr("Eraser"),       icon: "eraser",       isAction: false },
+                       { id: "add_key", text: qsTr("+K"), name: qsTr("Add Keyframe"), icon: "keyframe-add", isAction: true }
                      ]
                    : (root.activeMode === 2
                       ? [
-                          { id: "brush",   text: qsTr("I"), name: qsTr("Ink Brush"),       isAction: false },
-                          { id: "fill",    text: qsTr("F"), name: qsTr("Update Colorize"), isAction: true },
-                          { id: "balloon", text: qsTr("T"), name: qsTr("Text / Balloon"),  isAction: false }
+                          { id: "brush",   text: qsTr("I"), name: qsTr("Ink Brush"),       icon: "brush",         isAction: false },
+                          { id: "fill",    text: qsTr("F"), name: qsTr("Update Colorize"), icon: "colorize-mask", isAction: true },
+                          { id: "balloon", text: qsTr("T"), name: qsTr("Text / Balloon"),  icon: "balloon",       isAction: false }
                         ]
                       : [
-                          { id: "brush",  text: qsTr("B"), name: qsTr("Brush"),  isAction: false },
-                          { id: "smudge", text: qsTr("S"), name: qsTr("Smudge"), isAction: false },
-                          { id: "eraser", text: qsTr("E"), name: qsTr("Eraser"), isAction: false }
+                          { id: "brush",  text: qsTr("B"), name: qsTr("Brush"),  icon: "brush",  isAction: false },
+                          { id: "smudge", text: qsTr("S"), name: qsTr("Smudge"), icon: "smudge", isAction: false },
+                          { id: "eraser", text: qsTr("E"), name: qsTr("Eraser"), icon: "eraser", isAction: false }
                         ])
             delegate: Button {
                 readonly property bool active: modelData.isAction
@@ -79,18 +84,22 @@ Rectangle {
                 background: Rectangle {
                     radius: 14
                     color: parent.active
-                           ? "#380A84FF"
+                           ? root.accentTint
                            : (modelData.isAction ? AnimaTokens.borderHairline : (parent.pressed ? AnimaTokens.borderHairline : "transparent"))
                     border.width: modelData.isAction ? 1 : 0
                     border.color: root.colorHairline
                 }
-                contentItem: Label {
-                    text: modelData.text
+                contentItem: AnimaIcon {
+                    iconName: modelData.icon
+                    size: AnimaTokens.iconSize
+                    fallbackText: modelData.text
+                    fallbackPixelSize: 16
+                    fallbackFontWeight: Font.DemiBold
                     color: parent.active ? root.colorAccent : root.colorTextPrimary
-                    font.pixelSize: 16
-                    font.weight: Font.DemiBold
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+                    // Active-tool tint cross-fades smoothly (110ms token).
+                    Behavior on color {
+                        ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+                    }
                 }
             }
         }
@@ -102,15 +111,15 @@ Rectangle {
             onClicked: if (root.topBarFacade) root.topBarFacade.toggleLayers()
             background: Rectangle {
                 radius: 14
-                color: parent.pressed ? "#330A84FF" : "transparent"
+                color: parent.pressed ? root.accentTint : "transparent"
             }
-            contentItem: Label {
-                text: qsTr("L")
+            contentItem: AnimaIcon {
+                iconName: "layers"
+                size: AnimaTokens.iconSize
+                fallbackText: qsTr("L")
+                fallbackPixelSize: 16
+                fallbackFontWeight: Font.DemiBold
                 color: root.colorTextPrimary
-                font.pixelSize: 16
-                font.weight: Font.DemiBold
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
             }
         }
 
@@ -123,9 +132,10 @@ Rectangle {
             contentItem: Item {
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 30
-                    height: 30
-                    radius: 15
+                    // Figma 1:578 Active Color dot = 28px in a 44x40 slot.
+                    width: 28
+                    height: 28
+                    radius: 14
                     color: root.topBarFacade ? root.topBarFacade.activeColor : root.colorAccent
                     border.width: 2
                     border.color: AnimaTokens.textPrimary
