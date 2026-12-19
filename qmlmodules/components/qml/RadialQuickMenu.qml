@@ -22,6 +22,8 @@ Item {
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
+    readonly property color accentTintStrong: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.27)
 
     readonly property bool isOpen: menuFacade ? menuFacade.menuOpen : false
     visible: opacity > 0.01
@@ -77,7 +79,7 @@ Item {
             }
             background: Rectangle {
                 radius: 24
-                color: parent.pressed ? "#440A84FF" : root.colorSurfaceCard
+                color: parent.pressed ? root.accentTintStrong : root.colorSurfaceCard
                 border.width: 1
                 border.color: root.colorHairline
             }
@@ -108,7 +110,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 14
-                    color: parent.pressed ? "#440A84FF" : root.colorSurfaceCard
+                    color: parent.pressed ? root.accentTintStrong : root.colorSurfaceCard
                     border.width: 1
                     border.color: root.colorHairline
                 }
@@ -141,7 +143,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 22
-                    color: parent.pressed ? root.colorAccent : "#330A84FF"
+                    color: parent.pressed ? root.colorAccent : root.accentTint
                     border.width: 1
                     border.color: root.colorHairline
                 }

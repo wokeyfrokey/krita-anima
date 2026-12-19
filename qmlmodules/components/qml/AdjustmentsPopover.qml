@@ -23,6 +23,7 @@ Item {
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
     anchors.fill: parent
 
@@ -70,7 +71,7 @@ Item {
                 width: 40
                 height: 4
                 radius: 2
-                color: "#55FFFFFF"
+                color: AnimaTokens.controlFillStrong
 
                 MouseArea {
                     anchors.fill: parent
@@ -111,7 +112,7 @@ Item {
                     }
                     background: Rectangle {
                         radius: 10
-                        color: parent.pressed ? "#380A84FF" : root.colorSurfaceCard
+                        color: parent.pressed ? root.accentTint : root.colorSurfaceCard
                         border.width: 1
                         border.color: root.colorHairline
                     }
@@ -185,7 +186,7 @@ Item {
                     }
                     contentItem: Label {
                         text: parent.text
-                        color: "#FFFFFF"
+                        color: root.colorTextPrimary
                         font.pixelSize: 13
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -242,7 +243,7 @@ Item {
                     }
                     contentItem: Label {
                         text: parent.text
-                        color: "#FFFFFF"
+                        color: root.colorTextPrimary
                         font.pixelSize: 13
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
