@@ -8,6 +8,7 @@
 #include <QAbstractListModel>
 #include <QList>
 #include <QString>
+#include <QStringList>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
@@ -25,6 +26,8 @@ class KisGalleryModel : public QAbstractListModel
 
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
     Q_PROPERTY(QVariantList canvasPresets READ canvasPresets CONSTANT)
+    Q_PROPERTY(QStringList colorSpaceOptions READ colorSpaceOptions CONSTANT)
+    Q_PROPERTY(QStringList bitDepthOptions READ bitDepthOptions CONSTANT)
 
 public:
     enum Roles {
@@ -58,6 +61,11 @@ public:
      */
     QVariantList canvasPresets() const;
 
+    /** @brief Color spaces offered in the New Canvas preset sheet. */
+    QStringList colorSpaceOptions() const;
+    /** @brief Bit depth modes offered in the New Canvas preset sheet. */
+    QStringList bitDepthOptions() const;
+
     /**
      * @brief Replaces the displayed recent document list.
      * @param entries Ordered list of gallery artwork entries.
@@ -76,13 +84,18 @@ public:
      * @param width Target canvas width in pixels.
      * @param height Target canvas height in pixels.
      * @param dpi Target resolution in dots per inch.
+     * @param colorSpace Color space id (e.g. "sRGB"); empty falls back to "sRGB".
+     * @param bitDepth Bit depth label (e.g. "16-bit"); empty falls back to "8-bit".
      */
-    Q_INVOKABLE void createCanvasFromPreset(const QString &presetId, int width, int height, int dpi);
+    Q_INVOKABLE void createCanvasFromPreset(const QString &presetId, int width, int height, int dpi,
+                                            const QString &colorSpace = QString(),
+                                            const QString &bitDepth = QString());
 
 Q_SIGNALS:
     void countChanged();
     void sigOpenDocumentRequested(const QString &filePath);
-    void sigCreateCanvasRequested(const QString &presetId, int width, int height, int dpi);
+    void sigCreateCanvasRequested(const QString &presetId, int width, int height, int dpi,
+                                  const QString &colorSpace, const QString &bitDepth);
 
 private:
     QList<Entry> m_entries;

@@ -120,6 +120,38 @@ void KisActionsFacade::setPinDesktopPanels(bool pinned)
 }
 
 void KisActionsFacade::requestCropResize() { Q_EMIT sigCropResizeRequested(); dismiss(); }
+
+QString KisActionsFacade::docTitle() const { return m_docTitle; }
+void KisActionsFacade::setDocTitle(const QString &title)
+{
+    if (m_docTitle != title) {
+        m_docTitle = title;
+        Q_EMIT docMetadataChanged();
+    }
+}
+
+QString KisActionsFacade::docAuthor() const { return m_docAuthor; }
+void KisActionsFacade::setDocAuthor(const QString &author)
+{
+    if (m_docAuthor != author) {
+        m_docAuthor = author;
+        Q_EMIT docMetadataChanged();
+    }
+}
+
+QString KisActionsFacade::docNotes() const { return m_docNotes; }
+void KisActionsFacade::setDocNotes(const QString &notes)
+{
+    if (m_docNotes != notes) {
+        m_docNotes = notes;
+        Q_EMIT docMetadataChanged();
+    }
+}
+
+void KisActionsFacade::saveDocumentMetadata()
+{
+    Q_EMIT sigDocumentMetadataSaved(m_docTitle, m_docAuthor, m_docNotes);
+}
 void KisActionsFacade::flipHorizontal() { Q_EMIT sigFlipHorizontalRequested(); }
 void KisActionsFacade::flipVertical() { Q_EMIT sigFlipVerticalRequested(); }
 void KisActionsFacade::requestCanvasInfo() { Q_EMIT sigCanvasInfoRequested(); dismiss(); }

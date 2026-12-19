@@ -87,7 +87,8 @@ Item {
             }
 
             Label {
-                text: qsTr("Adjustments & Filters")
+                text: (root.adjustmentsFacade && root.adjustmentsFacade.browserOpen)
+                        ? qsTr("More Filters") : qsTr("Adjustments & Filters")
                 color: root.colorTextPrimary
                 font.pixelSize: 16
                 font.weight: Font.DemiBold
@@ -99,6 +100,7 @@ Item {
                 Layout.fillHeight: true
                 clip: true
                 spacing: 6
+                visible: !root.adjustmentsFacade || !root.adjustmentsFacade.browserOpen
                 model: root.adjustmentsFacade ? root.adjustmentsFacade.adjustments : []
 
                 delegate: Button {
@@ -123,6 +125,102 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                         leftPadding: 12
                     }
+                }
+            }
+
+            // Full Krita filter-category browser ("More Filters…").
+            // Non-curated entries route to the host legacy filter dialogs.
+            Flickable {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: root.adjustmentsFacade && root.adjustmentsFacade.browserOpen
+                contentHeight: browseCol.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
+                clip: true
+
+                ColumnLayout {
+                    id: browseCol
+                    width: parent.width
+                    spacing: 4
+
+                    Repeater {
+                        model: root.adjustmentsFacade ? root.adjustmentsFacade.filterGroups : []
+
+                        delegate: ColumnLayout {
+                            required property var modelData
+                            required property int index
+                            readonly property var groupData: modelData
+                            Layout.fillWidth: true
+                            Layout.topMargin: index > 0 ? 8 : 0
+                            spacing: 4
+
+                            Label {
+                                Layout.fillWidth: true
+                                Layout.leftMargin: 4
+                                text: groupData.category
+                                color: root.colorTextSecondary
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                                Accessible.name: qsTr("Filter category %1").arg(groupData.category)
+                            }
+
+                            Repeater {
+                                model: groupData.filters
+
+                                delegate: Button {
+                                    id: moreFilterBtn
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    height: root.minTouch
+                                    onClicked: {
+                                        if (root.adjustmentsFacade) {
+                                            root.adjustmentsFacade.selectMoreFilter(modelData.id, modelData.label)
+                                        }
+                                    }
+                                    background: Rectangle {
+                                        radius: 10
+                                        color: moreFilterBtn.pressed ? root.accentTint : root.colorSurfaceCard
+                                        border.width: 1
+                                        border.color: root.colorHairline
+                                    }
+                                    contentItem: RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 12
+                                        anchors.rightMargin: 12
+
+                                        Label {
+                                            text: moreFilterBtn.modelData.label
+                                            color: root.colorTextPrimary
+                                            font.pixelSize: 13
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                        Label {
+                                            text: qsTr("Host dialog")
+                                            color: root.colorTextSecondary
+                                            font.pixelSize: 10
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            PillButton {
+                flat: true
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: (root.adjustmentsFacade && root.adjustmentsFacade.browserOpen)
+                        ? qsTr("Back to Adjustments") : qsTr("More Filters…")
+                onClicked: {
+                    if (!root.adjustmentsFacade)
+                        return
+                    if (root.adjustmentsFacade.browserOpen)
+                        root.adjustmentsFacade.closeBrowser()
+                    else
+                        root.adjustmentsFacade.openBrowser()
                 }
             }
         }

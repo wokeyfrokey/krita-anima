@@ -546,16 +546,60 @@ Hygiene audit of every launcher, shell script and CI draft on disk. **Zero QML, 
 6. `MockLauncher.qml` binds pre-Batch-16 facade set (comic/perspective verified via probe only) — cosmetic for preview, not a build blocker.
 
 
+## v3.0.5 Batch 18 — Full Krita UI/UX Parity (`2026-12-20`, tag `v3.0.5`)
 
+### Scope Verified
+- **Interactive Color Studio (`ColorStudioPopover.qml` + `KisColorStudioFacade`):** Disc tab
+  renders a Canvas hue ring (18dp band) with a draggable 22dp thumb and an inset 100dp SV
+  square (`SvPicker` inline component, gradient overlay + thumb, full-area drag). Square tab
+  swaps to a large SV square + `CapsuleSlider` hue rail (0-360) + live preview chip. All drags
+  push through `setColorHsv(h, s, v, alpha)` -> `QColor::fromHsvF`; achromatic foregrounds
+  fall back to `m_lastHue`. Alpha survives drags via the `#AARRGGBB` `toString()` parse
+  (Qt 6.8 QML `Color` exposes no `alphaF`/`redF` accessors — empirical probe confirmed
+  `hsvHue/hsvSaturation/hsvValue` are normalized floats).
+- **Adjustments (`AdjustmentsPopover.qml` + `KisAdjustmentsFacade`):** curated list gains
+  `halftone` ("Halftone / Screentone"); "More Filters…" `PillButton` toggles an 8-category
+  browser (Adjust, Artistic, Blur, Colors, Edge Detection, Enhance, Map, Other; 4 filters
+  each) whose delegates call `selectMoreFilter(id, label)` -> `sigMoreFilterRequested`
+  (host routes to the legacy Krita filter dialogs via `KisLegacyDialogBridge`).
+- **Brush Studio (`BrushLibraryPopover.qml` + `KisBrushLibraryModel`):** per-tab Flow,
+  Spacing (0.01-2.0), Stabilization and Grain `CapsuleSlider`s (>=44dp) plus Round/Flat/
+  Chalk/Rake tip-shape chips; values stored in `m_studioParams` (`tab/key` -> raw) and read
+  back through the new `studioParameter()` Q_INVOKABLE with curated defaults
+  (flow 0.9, spacing 0.2, tip Round).
+- **Canvas-Only touch entry (`ActionsPopover.qml`):** >=44dp "Canvas Only" PillButton in the
+  Canvas tab sets `topBarFacade.canvasOnly = true` and closes the popover; exit remains the
+  existing floating pill in `AnimaCanvasShell`.
+- **New Canvas format (`GalleryScreen.qml` + `KisGalleryModel`):** Color Space chips (sRGB /
+  Display P3 / Adobe RGB / CMYK / Grayscale) and Bit Depth chips (8-bit / 16-bit /
+  32-bit float) above the preset list; selection feeds
+  `createCanvasFromPreset(id, w, h, dpi, colorSpace, bitDepth)` and
+  `sigCreateCanvasRequested`.
+- **Metadata sheet (`ActionsPopover.qml` + `KisActionsFacade`):** "Edit Metadata…" toggles
+  Title/Author/Notes `TextField`s bound to `docTitle/docAuthor/docNotes` Q_PROPERTYs;
+  "Save Metadata" calls `saveDocumentMetadata()` -> `sigDocumentMetadataSaved`.
+- **Icon manifest:** dedupe re-confirmed — G2 reports 0 missing rows, 0 duplicate entries.
 
+### Verification Gates (all exit `0`)
+- G1 `sync-figma-tokens.py --check` — OK (`AnimaTokens.qml` + `qmldir` match).
+- G2 `check-ui-parity.py` — 34 files, 0 errors / 0 warnings (incl. 0 sub-44px hit targets).
+- G3 `upstream-check.sh` (Git Bash, direct) — 5/5 pass.
+- G4 `check-facade-contract.py` — 23 facades, 0 missing mirrors, 0 C++ gaps, 0 warnings.
 
+### Headless Runtime Smoke (`C:\Qt\6.8.0\msvc2022_64\bin\qml.exe -style Basic`, offscreen)
+- 4 viewports x 3 uiScale (0.75/1.0/1.5) x 3 modes = **36 configs**, exit `0`, **zero** unique
+  QML errors (TypeError/ReferenceError/binding-loop scan empty).
+- Per-config Batch-18 churn: 6 `setColorHsv` pushes across Disc+Square tabs (incl. achromatic
+  fallback), halftone select/apply + browser open + `selectMoreFilter`, all five studio params
+  set+read on Dynamics + tip default read on Shape, metadata write + `saveDocumentMetadata`,
+  CMYK/16-bit and default `createCanvasFromPreset` paths, `canvasOnly` enter+exit.
+- Toast log confirms end-to-end routing: "Applied Halftone / Screentone (Filter Layer)",
+  "Filter: Halftone (host dialog)", "New Canvas: 2048x2048 @ 300 DPI - CMYK 16-bit",
+  "Metadata saved: ...".
 
-
-
-
-
-
-
-
-
-
+### Notes / Host-Pending (not UI gaps)
+- C++ facade additions are plain `Q_PROPERTY`/`Q_INVOKABLE` extensions of existing classes —
+  no new files, no CMake changes; still compile-unverified until the first real Qt 6 build
+  (tracked under the v3.0.1 binary blockers).
+- `sigMoreFilterRequested` and the extended `sigCreateCanvasRequested` arity need host-side
+  connections when `libs/ui/` wiring lands.

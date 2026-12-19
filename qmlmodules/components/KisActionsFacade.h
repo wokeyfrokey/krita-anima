@@ -27,6 +27,9 @@ class KisActionsFacade : public QObject
     Q_PROPERTY(bool touchGesturesEnabled READ touchGesturesEnabled WRITE setTouchGesturesEnabled NOTIFY touchGesturesEnabledChanged)
     Q_PROPERTY(double uiScale READ uiScale WRITE setUiScale NOTIFY uiScaleChanged)
     Q_PROPERTY(bool pinDesktopPanels READ pinDesktopPanels WRITE setPinDesktopPanels NOTIFY pinDesktopPanelsChanged)
+    Q_PROPERTY(QString docTitle READ docTitle WRITE setDocTitle NOTIFY docMetadataChanged)
+    Q_PROPERTY(QString docAuthor READ docAuthor WRITE setDocAuthor NOTIFY docMetadataChanged)
+    Q_PROPERTY(QString docNotes READ docNotes WRITE setDocNotes NOTIFY docMetadataChanged)
 
 public:
     explicit KisActionsFacade(QObject *parent = nullptr);
@@ -61,6 +64,18 @@ public:
 
     bool pinDesktopPanels() const;
     void setPinDesktopPanels(bool pinned);
+
+    QString docTitle() const;
+    void setDocTitle(const QString &title);
+
+    QString docAuthor() const;
+    void setDocAuthor(const QString &author);
+
+    QString docNotes() const;
+    void setDocNotes(const QString &notes);
+
+    /** @brief Persists the editable canvas metadata (Title / Author / Notes). */
+    Q_INVOKABLE void saveDocumentMetadata();
 
     /** @brief Requests opening the Crop/Resize canvas dialog. */
     Q_INVOKABLE void requestCropResize();
@@ -97,6 +112,8 @@ public:
 
 Q_SIGNALS:
     void popoverOpenChanged();
+    void docMetadataChanged();
+    void sigDocumentMetadataSaved(const QString &title, const QString &author, const QString &notes);
     void activeTabChanged();
     void referenceVisibleChanged();
     void guidesVisibleChanged();
@@ -127,6 +144,9 @@ private:
     bool m_touchGesturesEnabled = true;
     double m_uiScale = 1.0;
     bool m_pinDesktopPanels = false;
+    QString m_docTitle;
+    QString m_docAuthor;
+    QString m_docNotes;
 };
 
 #endif // KIS_ACTIONS_FACADE_H

@@ -24,6 +24,9 @@ void KisColorStudioFacade::setForegroundColor(const QColor &color)
         return;
     }
     m_fgColor = color;
+    if (m_fgColor.hsvHue() >= 0) {
+        m_lastHue = m_fgColor.hsvHue();
+    }
     Q_EMIT foregroundColorChanged();
 }
 
@@ -154,4 +157,42 @@ QVariantList KisColorStudioFacade::harmonyColors() const
 void KisColorStudioFacade::dismissOnCanvasTouch()
 {
     setPopoverOpen(false);
+}
+
+qreal KisColorStudioFacade::currentHue() const
+{
+    const int hue = m_fgColor.hsvHue();
+    return hue < 0 ? m_lastHue : static_cast<qreal>(hue);
+}
+
+qreal KisColorStudioFacade::currentSaturation() const
+{
+    return m_fgColor.hsvSaturationF();
+}
+
+qreal KisColorStudioFacade::currentValue() const
+{
+    return m_fgColor.valueF();
+}
+
+void KisColorStudioFacade::setColorHsv(qreal hueDegrees, qreal saturation, qreal value, qreal alpha)
+{
+    qreal hue = hueDegrees;
+    while (hue < 0.0) {
+        hue += 360.0;
+    }
+    while (hue >= 360.0) {
+        hue -= 360.0;
+    }
+    m_lastHue = hue;
+    const QColor next = QColor::fromHsvF(hue / 360.0,
+                                         qBound(0.0, saturation, 1.0),
+                                         qBound(0.0, value, 1.0),
+                                         qBound(0.0, alpha, 1.0));
+    if (next == m_fgColor) {
+        return;
+    }
+    m_fgColor = next;
+    Q_EMIT foregroundColorChanged();
+    Q_EMIT sigColorPicked(m_fgColor);
 }

@@ -44,6 +44,8 @@ QtObject {
             { id: "4k",     label: "4K Cinema",   width: 3840, height: 2160, dpi: 144 },
             { id: "custom", label: "Custom…",     width: 1920, height: 1080, dpi: 300 }
         ]
+        readonly property var colorSpaceOptions: ["sRGB", "Display P3", "Adobe RGB", "CMYK", "Grayscale"]
+        readonly property var bitDepthOptions: ["8-bit", "16-bit", "32-bit float"]
 
         ListElement { title: "Character Study 04"; filePath: "mock://char_04.kra"; resolutionLabel: "2560 × 1600 · 144 DPI"; aspectRatio: 1.6; thumbnailUrl: "" }
         ListElement { title: "Cloudscape Keyframe"; filePath: "mock://clouds.kra"; resolutionLabel: "3840 × 2160 · 144 DPI"; aspectRatio: 1.78; thumbnailUrl: "" }
@@ -53,7 +55,11 @@ QtObject {
         ListElement { title: "Gesture Warmups"; filePath: "mock://gestures.kra"; resolutionLabel: "2048 × 2048 · 300 DPI"; aspectRatio: 1.0; thumbnailUrl: "" }
 
         function openDocument(path) { mock.notify("Opening " + path) }
-        function createCanvasFromPreset(id, w, h, dpi) { mock.notify("New Canvas: " + w + "×" + h + " @ " + dpi + " DPI") }
+        function createCanvasFromPreset(id, w, h, dpi, colorSpace, bitDepth) {
+            const space = (colorSpace === undefined || colorSpace.length === 0) ? "sRGB" : colorSpace
+            const depth = (bitDepth === undefined || bitDepth.length === 0) ? "8-bit" : bitDepth
+            mock.notify("New Canvas: " + w + "×" + h + " @ " + dpi + " DPI · " + space + " " + depth)
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -152,8 +158,12 @@ QtObject {
         property string activePresetId: "ink_gpen"
         property string activeEngineId: "pixelbrush"
         property var studioTabs: ["Stroke Path", "Stabilization", "Dynamics", "Grain", "Shape"]
+        readonly property var tipShapes: ["Round", "Flat", "Chalk", "Rake"]
         property bool popoverOpen: false
         property bool studioOpen: false
+        // Mirrors KisBrushLibraryModel::m_studioParams (tab/key -> raw value).
+        // Replaced immutably so QML bindings that read studioParameter() refresh.
+        property var studioStore: ({})
 
         ListElement { presetId: "sketch_hb";     name: "Soft Pencil HB"; category: "Sketch"; engineId: "pixelbrush"; strokePreviewUrl: "" }
         ListElement { presetId: "ink_gpen";      name: "Clean G-Pen";    category: "Ink";    engineId: "pixelbrush"; strokePreviewUrl: "" }
@@ -174,7 +184,19 @@ QtObject {
             studioOpen = false
         }
         function setStudioParameter(tab, key, val) {
+            const next = Object.assign({}, studioStore)
+            next[tab + "/" + key] = val
+            studioStore = next
             mock.notify(tab + " · " + key + " = " + Math.round(val * 100) + "%")
+        }
+        function studioParameter(tab, key) {
+            const stored = studioStore[tab + "/" + key]
+            if (stored !== undefined)
+                return stored
+            if (key === "spacing") return 0.2
+            if (key === "flow") return 0.9
+            if (key === "tip") return 0.0
+            return 0.5
         }
     }
 
@@ -199,6 +221,36 @@ QtObject {
         function harmonyColors() { return ["#0A84FF", "#FFA84D", "#3CCB7F"] }
         function setPaletteSwatches(swatches) { paletteSwatches = swatches }
         function dismissOnCanvasTouch() { popoverOpen = false }
+        // Qt 6.8 QML Color: hsvHue/hsvSaturation/hsvValue are normalized
+        // [0,1]; alpha must be parsed from the #AARRGGBB string form.
+        function currentHue() { return foregroundColor.hsvHue * 360 }
+        function currentSaturation() { return foregroundColor.hsvSaturation }
+        function currentValue() { return foregroundColor.hsvValue }
+        function currentAlpha() {
+            const s = foregroundColor.toString()
+            return s.length === 9 ? parseInt(s.substring(1, 3), 16) / 255 : 1.0
+        }
+        function setColorHsv(hueDegrees, saturation, value, alpha) {
+            let h = hueDegrees % 360
+            if (h < 0) h += 360
+            const s = Math.max(0, Math.min(1, saturation))
+            const v = Math.max(0, Math.min(1, value))
+            const a = alpha === undefined ? 1.0 : Math.max(0, Math.min(1, alpha))
+            // HSV -> RGB (mirrors QColor::fromHsvF on the C++ facade).
+            const i = Math.floor(h / 60)
+            const f = h / 60 - i
+            const p = v * (1 - s)
+            const q = v * (1 - f * s)
+            const t = v * (1 - (1 - f) * s)
+            let r = v, g = v, b = v
+            if (i === 0)      { r = v; g = t; b = p }
+            else if (i === 1) { r = q; g = v; b = p }
+            else if (i === 2) { r = p; g = v; b = t }
+            else if (i === 3) { r = p; g = q; b = v }
+            else if (i === 4) { r = t; g = p; b = v }
+            else              { r = v; g = p; b = q }
+            foregroundColor = Qt.rgba(r, g, b, a)
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -280,6 +332,9 @@ QtObject {
         property bool touchGesturesEnabled: true
         property real uiScale: 1.0
         property bool pinDesktopPanels: false
+        property string docTitle: "Character Study 04"
+        property string docAuthor: "Anima Studio"
+        property string docNotes: "WIP lineart pass"
 
         onSidebarOnRightChanged: mock.thumbSidebarFacade.alignRight = sidebarOnRight
 
@@ -295,6 +350,9 @@ QtObject {
         function flipVertical() { mock.notify("Flipped Vertical") }
         function requestCanvasInfo() { mock.notify("2560 × 1600 · sRGB 8-bit"); dismiss() }
         function saveDocument() { mock.notify("Document saved (.kra)") }
+        function saveDocumentMetadata() {
+            mock.notify("Metadata saved: " + docTitle + " · " + docAuthor)
+        }
         function rotateCanvas(deg) {
             if (deg === -90 || deg === 90 || deg === 0) {
                 mock.canvasRotation = deg === 0 ? 0 : (mock.canvasRotation + deg + 360) % 360
@@ -308,6 +366,7 @@ QtObject {
 
     property QtObject adjustmentsFacade: QtObject {
         property bool popoverOpen: false
+        property bool browserOpen: false
         property var adjustments: [
             { id: "hue_sat",             label: "Hue / Saturation" },
             { id: "curves",              label: "Color Curves" },
@@ -316,7 +375,50 @@ QtObject {
             { id: "gaussian_blur",       label: "Gaussian Blur" },
             { id: "motion_blur",         label: "Motion Blur" },
             { id: "sharpen",             label: "Sharpen" },
+            { id: "halftone",            label: "Halftone / Screentone" },
             { id: "liquify",             label: "Liquify" }
+        ]
+        readonly property var filterGroups: [
+            { category: "Adjust",         filters: [
+                { id: "color_balance",            label: "Color Balance" },
+                { id: "hue_saturation_lightness", label: "Hue / Saturation / Lightness" },
+                { id: "invert",                   label: "Invert" },
+                { id: "equalize",                 label: "Equalize" } ] },
+            { category: "Artistic",       filters: [
+                { id: "halftone_filter",          label: "Halftone" },
+                { id: "brushifier",               label: "Brushizer" },
+                { id: "cmyb_halftones",           label: "CMYB HalfTones" },
+                { id: "oil_painting",             label: "Oilpaint" } ] },
+            { category: "Blur",           filters: [
+                { id: "box_blur",                 label: "Box Blur" },
+                { id: "radial_blur",              label: "Radial Blur" },
+                { id: "smart_blur",               label: "Smart Blur" },
+                { id: "zoom_blur",                label: "Zoom Blur" } ] },
+            { category: "Colors",         filters: [
+                { id: "color_to_alpha",           label: "Color to Alpha" },
+                { id: "desaturate",               label: "Desaturate" },
+                { id: "channel_mixer",            label: "Channel Mixer" },
+                { id: "small_hue_change",         label: "Small Hue Changes" } ] },
+            { category: "Edge Detection", filters: [
+                { id: "find_edges",               label: "Find Edges" },
+                { id: "emboss",                   label: "Emboss" },
+                { id: "contour",                  label: "Contour" },
+                { id: "edge_operators",           label: "Edge Operators" } ] },
+            { category: "Enhance",        filters: [
+                { id: "despeckle",                label: "Despeckle" },
+                { id: "noise_reduction",          label: "Noise Reduction" },
+                { id: "uniformity",               label: "Uniformity" },
+                { id: "histogram_comparison",     label: "Histogram Comparison" } ] },
+            { category: "Map",            filters: [
+                { id: "bump_map",                 label: "Bump Map" },
+                { id: "cubic_mapping",            label: "Cubic Mapping" },
+                { id: "perspective_map",          label: "Perspective" },
+                { id: "sinus_waving",             label: "Sinus Waving Distortion" } ] },
+            { category: "Other",          filters: [
+                { id: "offset",                   label: "Offset" },
+                { id: "crop_and_resize",          label: "Crop and Resize" },
+                { id: "random_path",              label: "Random Path" },
+                { id: "convert_16_to_8",          label: "Convert 16-to-8-bit Layer" } ] }
         ]
         property string activeAdjustmentId: ""
         property string activeAdjustmentLabel: ""
@@ -328,6 +430,7 @@ QtObject {
                 if (adjustments[i].id === id) {
                     activeAdjustmentId = id
                     activeAdjustmentLabel = adjustments[i].label
+                    browserOpen = false
                     popoverOpen = false
                     return
                 }
@@ -339,6 +442,13 @@ QtObject {
             activeAdjustmentLabel = ""
         }
         function cancelActiveAdjustment() { activeAdjustmentId = ""; activeAdjustmentLabel = "" }
+        function openBrowser() { browserOpen = true }
+        function closeBrowser() { browserOpen = false }
+        function selectMoreFilter(filterId, label) {
+            browserOpen = false
+            popoverOpen = false
+            mock.notify("Filter: " + label + " (host dialog)")
+        }
         function dismiss() { popoverOpen = false }
     }
 

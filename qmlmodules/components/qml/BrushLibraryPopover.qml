@@ -319,7 +319,7 @@ PopoverCard {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: 14
+                spacing: 6
 
                 Label {
                     text: root.activeStudioTab + (root.brushModel && root.brushModel.activeEngineId ? " · " + root.brushModel.activeEngineId : "")
@@ -328,39 +328,104 @@ PopoverCard {
                     font.weight: Font.Medium
                 }
 
-                Repeater {
-                    model: [
-                        { key: "primary", label: qsTr("Primary Strength") },
-                        { key: "secondary", label: qsTr("Variation / Jitter") },
-                        { key: "smoothing", label: qsTr("Smoothing / Curve") }
-                    ]
+                Flickable {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    contentHeight: fineCol.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
 
-                    delegate: ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 4
+                    ColumnLayout {
+                        id: fineCol
+                        width: parent.width
+                        spacing: 10
 
-                        Label {
-                            text: modelData.label
-                            color: root.colorTextSecondary
-                            font.pixelSize: 12
-                        }
+                        // Tip shape chips.
+                        Repeater {
+                            model: (root.brushModel ? root.brushModel.tipShapes : ["Round", "Flat", "Chalk", "Rake"])
+                                       .map(function (name) { return { tab: root.activeStudioTab, name: name } })
 
-                        CapsuleSlider {
-                            Layout.fillWidth: true
-                            from: 0.0
-                            to: 1.0
-                            value: 0.5
-                            implicitHeight: root.minTouch
-                            onMoved: {
-                                if (root.brushModel) {
-                                    root.brushModel.setStudioParameter(root.activeStudioTab, modelData.key, value)
+                            delegate: PillButton {
+                                id: tipChip
+                                required property int index
+                                required property var modelData
+                                flat: true
+                                Layout.fillWidth: true
+                                implicitHeight: root.minTouch
+                                readonly property bool selected: root.brushModel
+                                        ? Math.round(root.brushModel.studioParameter(root.activeStudioTab, "tip")) === index
+                                        : index === 0
+                                text: modelData.name
+                                Accessible.name: qsTr("Brush tip shape %1").arg(modelData.name)
+                                onClicked: {
+                                    if (root.brushModel) {
+                                        root.brushModel.setStudioParameter(root.activeStudioTab, "tip", index)
+                                    }
+                                }
+                                background: Rectangle {
+                                    radius: 10
+                                    color: tipChip.selected ? root.accentTintStrong : (tipChip.pressed ? root.accentTint : root.colorSurfaceCard)
+                                    border.width: 1
+                                    border.color: tipChip.selected ? root.colorAccent : root.colorHairline
+                                }
+                                contentItem: Label {
+                                    text: tipChip.text
+                                    color: tipChip.selected ? root.colorAccent : root.colorTextPrimary
+                                    font.pixelSize: 12
+                                    font.weight: tipChip.selected ? Font.DemiBold : Font.Normal
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
                                 }
                             }
                         }
+
+                        Repeater {
+                            model: [
+                                { tab: root.activeStudioTab, key: "flow",       label: qsTr("Flow"),            min: 0.0,  max: 1.0, pct: true  },
+                                { tab: root.activeStudioTab, key: "spacing",    label: qsTr("Spacing"),         min: 0.01, max: 2.0, pct: false },
+                                { tab: root.activeStudioTab, key: "stabilizer", label: qsTr("Stabilization"),   min: 0.0,  max: 1.0, pct: true  },
+                                { tab: root.activeStudioTab, key: "grain",      label: qsTr("Grain / Texture"), min: 0.0,  max: 1.0, pct: true  }
+                            ]
+
+                            delegate: ColumnLayout {
+                                id: paramCol
+                                required property var modelData
+                                required property int index
+                                Layout.fillWidth: true
+                                spacing: 2
+
+                                readonly property real shown: root.brushModel
+                                        ? root.brushModel.studioParameter(root.activeStudioTab, modelData.key)
+                                        : modelData.min
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.label + "  ·  "
+                                          + (modelData.pct ? Math.round(paramCol.shown * 100) + "%"
+                                                           : paramCol.shown.toFixed(2))
+                                    color: root.colorTextSecondary
+                                    font.pixelSize: 12
+                                }
+
+                                CapsuleSlider {
+                                    Layout.fillWidth: true
+                                    implicitHeight: root.minTouch
+                                    from: modelData.min
+                                    to: modelData.max
+                                    value: root.brushModel ? root.brushModel.studioParameter(root.activeStudioTab, modelData.key) : modelData.min
+                                    Accessible.name: modelData.label
+                                    onMoved: {
+                                        if (root.brushModel) {
+                                            root.brushModel.setStudioParameter(root.activeStudioTab, modelData.key, value)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Item { Layout.preferredHeight: 4 }
                     }
                 }
-
-                Item { Layout.fillHeight: true }
             }
         }
     }

@@ -28,6 +28,18 @@ Item {
     readonly property color colorAccent: AnimaTokens.accentBlue
     readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
+    // New Canvas format selection (Batch 18 parity), fed into
+    // galleryModel.createCanvasFromPreset. Facade constants are the source of
+    // truth; the literals below only cover a detached preview with no model.
+    property string newCanvasColorSpace: "sRGB"
+    property string newCanvasBitDepth: "8-bit"
+    readonly property var colorSpaceOptions: root.galleryModel
+            ? root.galleryModel.colorSpaceOptions
+            : ["sRGB", "Display P3", "Adobe RGB", "CMYK", "Grayscale"]
+    readonly property var bitDepthOptions: root.galleryModel
+            ? root.galleryModel.bitDepthOptions
+            : ["8-bit", "16-bit", "32-bit float"]
+
     Rectangle {
         anchors.fill: parent
         color: root.colorBg
@@ -174,7 +186,7 @@ Item {
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         width: root.isCompact ? root.width : Math.min(420, root.width - 48)
-        height: Math.min(440, root.height - 48)
+        height: Math.min(600, root.height - 48)
         x: root.isCompact ? 0 : (root.width - width) / 2
         y: root.isCompact ? root.height - height : (root.height - height) / 2
         padding: 16
@@ -211,6 +223,89 @@ Item {
                 Layout.fillWidth: true
             }
 
+            Label {
+                text: qsTr("Color Space")
+                color: root.colorTextSecondary
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+
+                Repeater {
+                    model: root.colorSpaceOptions
+
+                    delegate: Button {
+                        id: spaceChip
+                        required property var modelData
+                        readonly property bool selected: root.newCanvasColorSpace === modelData
+                        implicitHeight: root.minTouch
+                        implicitWidth: Math.max(root.minTouch, spaceLabel.implicitWidth + 24)
+                        Accessible.name: qsTr("Color space %1").arg(modelData)
+                        onClicked: root.newCanvasColorSpace = modelData
+                        background: Rectangle {
+                            radius: 10
+                            color: spaceChip.selected ? root.accentTint : root.colorSurfaceCard
+                            border.width: 1
+                            border.color: spaceChip.selected ? root.colorAccent : root.colorHairline
+                        }
+                        contentItem: Label {
+                            id: spaceLabel
+                            text: spaceChip.modelData
+                            color: spaceChip.selected ? root.colorAccent : root.colorTextPrimary
+                            font.pixelSize: 12
+                            font.weight: spaceChip.selected ? Font.DemiBold : Font.Normal
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                }
+            }
+
+            Label {
+                text: qsTr("Bit Depth")
+                color: root.colorTextSecondary
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+                Layout.topMargin: 4
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+
+                Repeater {
+                    model: root.bitDepthOptions
+
+                    delegate: Button {
+                        id: depthChip
+                        required property var modelData
+                        readonly property bool selected: root.newCanvasBitDepth === modelData
+                        implicitHeight: root.minTouch
+                        implicitWidth: Math.max(root.minTouch, depthLabel.implicitWidth + 24)
+                        Accessible.name: qsTr("Bit depth %1").arg(modelData)
+                        onClicked: root.newCanvasBitDepth = modelData
+                        background: Rectangle {
+                            radius: 10
+                            color: depthChip.selected ? root.accentTint : root.colorSurfaceCard
+                            border.width: 1
+                            border.color: depthChip.selected ? root.colorAccent : root.colorHairline
+                        }
+                        contentItem: Label {
+                            id: depthLabel
+                            text: depthChip.modelData
+                            color: depthChip.selected ? root.colorAccent : root.colorTextPrimary
+                            font.pixelSize: 12
+                            font.weight: depthChip.selected ? Font.DemiBold : Font.Normal
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                }
+            }
+
             ListView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -227,7 +322,9 @@ Item {
                                 modelData.id,
                                 modelData.width,
                                 modelData.height,
-                                modelData.dpi
+                                modelData.dpi,
+                                root.newCanvasColorSpace,
+                                root.newCanvasBitDepth
                             )
                         }
                         presetPopup.close()

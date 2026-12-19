@@ -17,7 +17,65 @@ KisAdjustmentsFacade::KisAdjustmentsFacade(QObject *parent)
         QVariantMap{ { "id", "gaussian_blur" },       { "label", "Gaussian Blur" } },
         QVariantMap{ { "id", "motion_blur" },         { "label", "Motion Blur" } },
         QVariantMap{ { "id", "sharpen" },             { "label", "Sharpen" } },
+        QVariantMap{ { "id", "halftone" },            { "label", "Halftone / Screentone" } },
         QVariantMap{ { "id", "liquify" },             { "label", "Liquify" } }
+    };
+
+    auto group = [](const QString &category, QVariantList filters) {
+        return QVariantMap{ { "category", category }, { "filters", filters } };
+    };
+    auto filter = [](const QString &id, const QString &label) {
+        return QVariantMap{ { "id", id }, { "label", label } };
+    };
+    m_filterGroups = {
+        group(QStringLiteral("Adjust"), {
+            filter("color_balance",         QStringLiteral("Color Balance")),
+            filter("hue_saturation_lightness", QStringLiteral("Hue / Saturation / Lightness")),
+            filter("invert",                QStringLiteral("Invert")),
+            filter("equalize",              QStringLiteral("Equalize"))
+        }),
+        group(QStringLiteral("Artistic"), {
+            filter("halftone_filter",       QStringLiteral("Halftone")),
+            filter("brushifier",            QStringLiteral("Brushizer")),
+            filter("cmyb_halftones",        QStringLiteral("CMYB HalfTones")),
+            filter("oil_painting",          QStringLiteral("Oilpaint"))
+        }),
+        group(QStringLiteral("Blur"), {
+            filter("box_blur",              QStringLiteral("Box Blur")),
+            filter("radial_blur",           QStringLiteral("Radial Blur")),
+            filter("smart_blur",            QStringLiteral("Smart Blur")),
+            filter("zoom_blur",             QStringLiteral("Zoom Blur"))
+        }),
+        group(QStringLiteral("Colors"), {
+            filter("color_to_alpha",        QStringLiteral("Color to Alpha")),
+            filter("desaturate",            QStringLiteral("Desaturate")),
+            filter("channel_mixer",         QStringLiteral("Channel Mixer")),
+            filter("small_hue_change",      QStringLiteral("Small Hue Changes"))
+        }),
+        group(QStringLiteral("Edge Detection"), {
+            filter("find_edges",            QStringLiteral("Find Edges")),
+            filter("emboss",                QStringLiteral("Emboss")),
+            filter("contour",               QStringLiteral("Contour")),
+            filter("edge_operators",        QStringLiteral("Edge Operators"))
+        }),
+        group(QStringLiteral("Enhance"), {
+            filter("despeckle",             QStringLiteral("Despeckle")),
+            filter("noise_reduction",       QStringLiteral("Noise Reduction")),
+            filter("uniformity",            QStringLiteral("Uniformity")),
+            filter("histogram_comparison",  QStringLiteral("Histogram Comparison"))
+        }),
+        group(QStringLiteral("Map"), {
+            filter("bump_map",              QStringLiteral("Bump Map")),
+            filter("cubic_mapping",         QStringLiteral("Cubic Mapping")),
+            filter("perspective_map",       QStringLiteral("Perspective")),
+            filter("sinus_waving",          QStringLiteral("Sinus Waving Distortion"))
+        }),
+        group(QStringLiteral("Other"), {
+            filter("offset",                QStringLiteral("Offset")),
+            filter("crop_and_resize",       QStringLiteral("Crop and Resize")),
+            filter("random_path",           QStringLiteral("Random Path")),
+            filter("convert_16_to_8",       QStringLiteral("Convert 16-to-8-bit Layer"))
+        })
     };
 }
 
@@ -99,4 +157,32 @@ void KisAdjustmentsFacade::cancelActiveAdjustment()
 void KisAdjustmentsFacade::dismiss()
 {
     setPopoverOpen(false);
+}
+
+bool KisAdjustmentsFacade::browserOpen() const { return m_browserOpen; }
+void KisAdjustmentsFacade::setBrowserOpen(bool open)
+{
+    if (m_browserOpen != open) {
+        m_browserOpen = open;
+        Q_EMIT browserOpenChanged();
+    }
+}
+
+QVariantList KisAdjustmentsFacade::filterGroups() const { return m_filterGroups; }
+
+void KisAdjustmentsFacade::openBrowser()
+{
+    setBrowserOpen(true);
+}
+
+void KisAdjustmentsFacade::closeBrowser()
+{
+    setBrowserOpen(false);
+}
+
+void KisAdjustmentsFacade::selectMoreFilter(const QString &filterId, const QString &label)
+{
+    setBrowserOpen(false);
+    setPopoverOpen(false);
+    Q_EMIT sigMoreFilterRequested(filterId, label);
 }

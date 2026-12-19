@@ -68,6 +68,27 @@ public:
     /** @brief Dismisses the unpinned popover on outside stylus canvas touch. */
     Q_INVOKABLE void dismissOnCanvasTouch();
 
+    /**
+     * @brief Current picker hue in degrees (0-360). Achromatic foreground
+     * colors fall back to the last hue the user picked.
+     */
+    Q_INVOKABLE qreal currentHue() const;
+
+    /** @brief Current foreground saturation in [0, 1]. */
+    Q_INVOKABLE qreal currentSaturation() const;
+
+    /** @brief Current foreground value (brightness) in [0, 1]. */
+    Q_INVOKABLE qreal currentValue() const;
+
+    /**
+     * @brief Live HSV update from the interactive Disc / Square pickers.
+     * @param hueDegrees Hue in degrees; wrapped into [0, 360).
+     * @param saturation Saturation in [0, 1] (clamped).
+     * @param value Value in [0, 1] (clamped).
+     * @param alpha Alpha in [0, 1] (clamped, default opaque).
+     */
+    Q_INVOKABLE void setColorHsv(qreal hueDegrees, qreal saturation, qreal value, qreal alpha = 1.0);
+
 Q_SIGNALS:
     void foregroundColorChanged();
     void backgroundColorChanged();
@@ -76,6 +97,7 @@ Q_SIGNALS:
     void paletteSwatchesChanged();
     void popoverOpenChanged();
     void miniPaletteDetachedChanged();
+    void sigColorPicked(const QColor &color);
 
 private:
     QColor m_fgColor = QColor(77, 163, 255);
@@ -85,6 +107,7 @@ private:
     QVariantList m_paletteSwatches;
     bool m_popoverOpen = false;
     bool m_miniPaletteDetached = false;
+    qreal m_lastHue = 217.0; // matches default swatch-blue, keeps achromatic fallback stable
 };
 
 #endif // KIS_COLOR_STUDIO_FACADE_H

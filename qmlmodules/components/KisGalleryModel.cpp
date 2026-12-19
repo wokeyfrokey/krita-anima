@@ -67,6 +67,26 @@ QVariantList KisGalleryModel::canvasPresets() const
     };
 }
 
+QStringList KisGalleryModel::colorSpaceOptions() const
+{
+    return {
+        QStringLiteral("sRGB"),
+        QStringLiteral("Display P3"),
+        QStringLiteral("Adobe RGB"),
+        QStringLiteral("CMYK"),
+        QStringLiteral("Grayscale")
+    };
+}
+
+QStringList KisGalleryModel::bitDepthOptions() const
+{
+    return {
+        QStringLiteral("8-bit"),
+        QStringLiteral("16-bit"),
+        QStringLiteral("32-bit float")
+    };
+}
+
 void KisGalleryModel::setEntries(const QList<Entry> &entries)
 {
     beginResetModel();
@@ -82,7 +102,10 @@ void KisGalleryModel::openDocument(const QString &filePath)
     }
 }
 
-void KisGalleryModel::createCanvasFromPreset(const QString &presetId, int width, int height, int dpi)
+void KisGalleryModel::createCanvasFromPreset(const QString &presetId, int width, int height, int dpi,
+                                             const QString &colorSpace, const QString &bitDepth)
 {
-    Q_EMIT sigCreateCanvasRequested(presetId, qMax(1, width), qMax(1, height), qMax(1, dpi));
+    const QString space = colorSpace.isEmpty() ? QStringLiteral("sRGB") : colorSpace;
+    const QString depth = bitDepth.isEmpty() ? QStringLiteral("8-bit") : bitDepth;
+    Q_EMIT sigCreateCanvasRequested(presetId, qMax(1, width), qMax(1, height), qMax(1, dpi), space, depth);
 }

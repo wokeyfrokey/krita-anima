@@ -95,6 +95,16 @@ QStringList KisBrushLibraryModel::studioTabs() const
     };
 }
 
+QStringList KisBrushLibraryModel::tipShapes() const
+{
+    return {
+        QStringLiteral("Round"),
+        QStringLiteral("Flat"),
+        QStringLiteral("Chalk"),
+        QStringLiteral("Rake")
+    };
+}
+
 bool KisBrushLibraryModel::popoverOpen() const
 {
     return m_popoverOpen;
@@ -175,7 +185,30 @@ void KisBrushLibraryModel::setStudioParameter(const QString &tabName, const QStr
     if (m_activePresetId.isEmpty()) {
         return;
     }
-    Q_EMIT sigStudioParameterChanged(m_activePresetId, tabName, paramKey, qBound(0.0, value, 1.0));
+    const qreal stored = qBound(0.0, value, 2.0); // raw units: normalized params [0,1], spacing up to 2.0, tip = shape index
+    const QString key = tabName + QLatin1Char('/') + paramKey;
+    if (m_studioParams.value(key, -1.0) != stored) {
+        m_studioParams.insert(key, stored);
+    }
+    Q_EMIT sigStudioParameterChanged(m_activePresetId, tabName, paramKey, stored);
+}
+
+qreal KisBrushLibraryModel::studioParameter(const QString &tabName, const QString &paramKey) const
+{
+    const QString key = tabName + QLatin1Char('/') + paramKey;
+    if (m_studioParams.contains(key)) {
+        return m_studioParams.value(key);
+    }
+    if (paramKey == QLatin1String("spacing")) {
+        return 0.2;
+    }
+    if (paramKey == QLatin1String("flow")) {
+        return 0.9;
+    }
+    if (paramKey == QLatin1String("tip")) {
+        return 0.0; // Round
+    }
+    return 0.5; // stabilizer / grain / generic strengths
 }
 
 void KisBrushLibraryModel::rebuildFiltered()

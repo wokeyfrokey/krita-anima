@@ -6,6 +6,7 @@
 #define KIS_BRUSH_LIBRARY_MODEL_H
 
 #include <QAbstractListModel>
+#include <QHash>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -29,6 +30,7 @@ class KisBrushLibraryModel : public QAbstractListModel
     Q_PROPERTY(QString activePresetId READ activePresetId NOTIFY activePresetChanged)
     Q_PROPERTY(QString activeEngineId READ activeEngineId NOTIFY activePresetChanged)
     Q_PROPERTY(QStringList studioTabs READ studioTabs NOTIFY activePresetChanged)
+    Q_PROPERTY(QStringList tipShapes READ tipShapes CONSTANT)
     Q_PROPERTY(bool popoverOpen READ popoverOpen WRITE setPopoverOpen NOTIFY popoverOpenChanged)
     Q_PROPERTY(bool studioOpen READ studioOpen WRITE setStudioOpen NOTIFY studioOpenChanged)
 
@@ -64,6 +66,8 @@ public:
     QString activePresetId() const;
     QString activeEngineId() const;
     QStringList studioTabs() const;
+    /** @brief Brush tip shape choices for the Studio Shape section. */
+    QStringList tipShapes() const;
 
     bool popoverOpen() const;
     void setPopoverOpen(bool open);
@@ -102,6 +106,15 @@ public:
      */
     Q_INVOKABLE void setStudioParameter(const QString &tabName, const QString &paramKey, qreal value);
 
+    /**
+     * @brief Returns the stored value for a Studio parameter.
+     * @param tabName Active Studio tab.
+     * @param paramKey One of "flow", "spacing", "stabilizer", "tip", "grain",
+     *                 "primary", "secondary", "smoothing".
+     * @return Stored value, or the curated default when unset.
+     */
+    Q_INVOKABLE qreal studioParameter(const QString &tabName, const QString &paramKey) const;
+
 Q_SIGNALS:
     void categoriesChanged();
     void activeCategoryChanged();
@@ -121,6 +134,7 @@ private:
     QString m_activeCategory;
     QString m_activePresetId;
     QString m_activeEngineId;
+    QHash<QString, qreal> m_studioParams;
     bool m_popoverOpen = false;
     bool m_studioOpen = false;
 };

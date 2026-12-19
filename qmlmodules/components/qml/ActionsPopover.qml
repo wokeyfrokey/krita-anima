@@ -20,6 +20,7 @@ PopoverCard {
     property var topBarFacade: null
     property var brushModel: null
     property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
+    property bool metadataOpen: false
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property bool isDesktopWide: parent ? parent.width >= 1280 : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
@@ -169,7 +170,96 @@ PopoverCard {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Canvas Information")
+                Accessible.name: qsTr("Canvas information and document metadata")
                 onClicked: if (root.actionsFacade) root.actionsFacade.requestCanvasInfo()
+            }
+            // Editable metadata sheet (Title / Author / Notes) — Batch 18 parity.
+            PillButton {
+                flat: true
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: root.metadataOpen ? qsTr("Hide Metadata Editor") : qsTr("Edit Metadata…")
+                Accessible.name: qsTr("Toggle document metadata editor")
+                onClicked: root.metadataOpen = !root.metadataOpen
+            }
+            ColumnLayout {
+                visible: root.metadataOpen
+                Layout.fillWidth: true
+                spacing: 6
+
+                Repeater {
+                    model: [
+                        { key: "title",  label: qsTr("Title") },
+                        { key: "author", label: qsTr("Author") },
+                        { key: "notes",  label: qsTr("Notes") }
+                    ]
+                    delegate: ColumnLayout {
+                        required property var modelData
+                        required property int index
+                        Layout.fillWidth: true
+                        spacing: 2
+
+                        Label {
+                            text: modelData.label
+                            color: root.colorTextSecondary
+                            font.pixelSize: 11
+                        }
+                        TextField {
+                            Layout.fillWidth: true
+                            implicitHeight: root.minTouch
+                            placeholderText: modelData.label
+                            font.pixelSize: 13
+                            color: root.colorTextPrimary
+                            Accessible.name: modelData.label
+                            text: root.actionsFacade
+                                    ? (modelData.key === "title" ? root.actionsFacade.docTitle
+                                       : modelData.key === "author" ? root.actionsFacade.docAuthor
+                                       : root.actionsFacade.docNotes)
+                                    : ""
+                            onTextChanged: {
+                                if (!root.actionsFacade)
+                                    return
+                                if (modelData.key === "title") root.actionsFacade.docTitle = text
+                                else if (modelData.key === "author") root.actionsFacade.docAuthor = text
+                                else root.actionsFacade.docNotes = text
+                            }
+                            background: Rectangle {
+                                radius: 10
+                                color: root.colorSurfaceCard
+                                border.width: 1
+                                border.color: root.colorHairline
+                            }
+                        }
+                    }
+                }
+
+                PillButton {
+                    flat: false
+                    Layout.fillWidth: true
+                    implicitHeight: root.minTouch
+                    text: qsTr("Save Metadata")
+                    Accessible.name: qsTr("Save document metadata")
+                    onClicked: {
+                        if (root.actionsFacade) {
+                            root.actionsFacade.saveDocumentMetadata()
+                        }
+                        root.metadataOpen = false
+                    }
+                }
+            }
+            // Touch entry into Canvas-Only mode (exit stays the floating pill).
+            PillButton {
+                flat: true
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Canvas Only")
+                Accessible.name: qsTr("Enter canvas only mode")
+                onClicked: {
+                    if (root.topBarFacade) {
+                        root.topBarFacade.canvasOnly = true
+                    }
+                    root.close()
+                }
             }
             RowLayout {
                 Layout.fillWidth: true

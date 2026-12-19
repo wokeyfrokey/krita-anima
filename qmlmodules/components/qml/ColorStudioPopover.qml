@@ -38,7 +38,7 @@ Item {
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         width: root.isCompact ? root.width : 300
-        height: root.isCompact ? Math.min(460, root.height * 0.65) : 368
+        height: root.isCompact ? Math.min(520, root.height * 0.72) : 432
         x: root.isCompact ? 0 : root.width - width - 16
         y: root.isCompact ? root.height - height : 64
         padding: 12
@@ -269,16 +269,159 @@ Item {
                         }
                     }
 
-                    // Compact HSL/Value preview ring placeholder for Disc / Square
-                    Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        width: 168
-                        height: 168
-                        radius: (root.colorFacade && root.colorFacade.activeTab === "Square") ? 14 : 84
+                    // Interactive HSV picker (Batch 18): Disc tab = hue ring +
+                    // inner SV square; Square tab = large SV square + hue slider.
+                    // Both write live through colorFacade.setColorHsv(), so the
+                    // TopBar color dot, FG/BG chip and mini-palette sync instantly.
+                    Item {
+                        id: pickerArea
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.minimumHeight: 172
                         visible: !root.colorFacade || root.colorFacade.activeTab === "Disc" || root.colorFacade.activeTab === "Square"
-                        color: root.colorFacade ? root.colorFacade.foregroundColor : root.colorAccent
-                        border.width: 14
-                        border.color: AnimaTokens.borderHairline
+
+                        readonly property bool discMode: !root.colorFacade || root.colorFacade.activeTab === "Disc"
+                        property real hueDeg: 217
+                        property real sat: 0.5
+                        property real val: 1.0
+
+                        function syncFromFacade() {
+                            if (!root.colorFacade)
+                                return
+                            hueDeg = root.colorFacade.currentHue()
+                            sat = root.colorFacade.currentSaturation()
+                            val = root.colorFacade.currentValue()
+                        }
+                        function pushColor(h, s, v) {
+                            hueDeg = h
+                            sat = s
+                            val = v
+                            if (root.colorFacade) {
+                                const css = root.colorFacade.foregroundColor.toString()
+                                const alpha = css.length === 9 ? parseInt(css.substring(1, 3), 16) / 255 : 1.0
+                                root.colorFacade.setColorHsv(h, s, v, alpha)
+                            }
+                        }
+
+                        Component.onCompleted: syncFromFacade()
+
+                        Connections {
+                            target: root.colorFacade
+                            function onForegroundColorChanged() { pickerArea.syncFromFacade() }
+                        }
+
+                        // --- Disc layout: 168dp ring with SV square inset ---
+                        Item {
+                            anchors.centerIn: parent
+                            width: 168
+                            height: 168
+                            visible: pickerArea.discMode
+
+                            Canvas {
+                                id: hueRing
+                                anchors.fill: parent
+                                onPaint: {
+                                    const ctx = getContext("2d")
+                                    ctx.reset()
+                                    const cx = width / 2
+                                    const cy = height / 2
+                                    const r = cx - 9
+                                    ctx.lineWidth = 18
+                                    for (let deg = 0; deg < 360; deg += 2) {
+                                        ctx.beginPath()
+                                        ctx.arc(cx, cy, r, (deg - 91) * Math.PI / 180, (deg + 2 - 90) * Math.PI / 180)
+                                        ctx.strokeStyle = Qt.hsla(deg / 360, 1.0, 0.5, 1.0)
+                                        ctx.stroke()
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                width: 22
+                                height: 22
+                                radius: 11
+                                readonly property real ang: (pickerArea.hueDeg - 90) * Math.PI / 180
+                                x: 84 + Math.cos(ang) * 75 - width / 2
+                                y: 84 + Math.sin(ang) * 75 - height / 2
+                                color: Qt.hsla(pickerArea.hueDeg / 360, 1.0, 0.5, 1.0)
+                                border.width: 2
+                                border.color: AnimaTokens.textPrimary
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                property bool ringDrag: false
+                                onPressed: (mouse) => { ringDrag = handleRing(mouse.x, mouse.y) }
+                                onPositionChanged: (mouse) => {
+                                    if (ringDrag)
+                                        handleRing(mouse.x, mouse.y)
+                                }
+                                onReleased: ringDrag = false
+                                function handleRing(mx, my) {
+                                    const dx = mx - 84
+                                    const dy = my - 84
+                                    const dist = Math.sqrt(dx * dx + dy * dy)
+                                    if (dist < 58 || dist > 96)
+                                        return false
+                                    const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360
+                                    pickerArea.pushColor(deg, pickerArea.sat, pickerArea.val)
+                                    return true
+                                }
+                            }
+
+                            SvPicker {
+                                anchors.centerIn: parent
+                                width: 100
+                                height: 100
+                                hueDeg: pickerArea.hueDeg
+                                sat: pickerArea.sat
+                                val: pickerArea.val
+                                onDragged: (s, v) => pickerArea.pushColor(pickerArea.hueDeg, s, v)
+                            }
+                        }
+
+                        // --- Square layout: large SV square + hue slider ---
+                        ColumnLayout {
+                            anchors.fill: parent
+                            spacing: 8
+                            visible: !pickerArea.discMode
+
+                            SvPicker {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                Layout.minimumHeight: 110
+                                hueDeg: pickerArea.hueDeg
+                                sat: pickerArea.sat
+                                val: pickerArea.val
+                                onDragged: (s, v) => pickerArea.pushColor(pickerArea.hueDeg, s, v)
+                            }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+
+                                CapsuleSlider {
+                                    Layout.fillWidth: true
+                                    implicitHeight: root.minTouch
+                                    from: 0
+                                    to: 360
+                                    stepSize: 1
+                                    value: pickerArea.hueDeg
+                                    Accessible.name: qsTr("Hue")
+                                    onMoved: pickerArea.pushColor(value, pickerArea.sat, pickerArea.val)
+                                }
+
+                                Rectangle {
+                                    width: 28
+                                    height: 28
+                                    radius: 6
+                                    color: root.colorFacade ? root.colorFacade.foregroundColor
+                                                            : Qt.hsla(pickerArea.hueDeg / 360, pickerArea.sat, pickerArea.val, 1.0)
+                                    border.width: 1
+                                    border.color: root.colorHairline
+                                }
+                            }
+                        }
                     }
 
                     Item { Layout.fillHeight: true }
@@ -327,6 +470,61 @@ Item {
                         border.color: root.colorHairline
                     }
                 }
+            }
+        }
+    }
+
+    //! Reusable Saturation/Value square: white→transparent horizontal over
+    //! transparent→black vertical atop the pure-hue base, with a draggable
+    //! thumb. All channel math is Qt.hsla/Qt.rgba so no hex literals enter.
+    component SvPicker: Rectangle {
+        id: sv
+        required property real hueDeg
+        required property real sat
+        required property real val
+        signal dragged(real s, real v)
+        radius: 8
+        color: Qt.hsla(hueDeg / 360, 1.0, 0.5, 1.0)
+        border.width: 1
+        border.color: root.colorHairline
+
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 1) }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
+            }
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            gradient: Gradient {
+                orientation: Gradient.Vertical
+                GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0) }
+                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 1) }
+            }
+        }
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 8
+            x: sv.sat * (sv.width - width)
+            y: (1 - sv.val) * (sv.height - height)
+            color: "transparent"
+            border.width: 2
+            border.color: AnimaTokens.textPrimary
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onPressed: (mouse) => handle(mouse.x, mouse.y)
+            onPositionChanged: (mouse) => handle(mouse.x, mouse.y)
+            function handle(mx, my) {
+                sv.dragged(Math.max(0, Math.min(1, mx / width)),
+                           1 - Math.max(0, Math.min(1, my / height)))
             }
         }
     }
