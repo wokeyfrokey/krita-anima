@@ -37,7 +37,7 @@ Item {
     opacity: isHidden ? 0.0 : 1.0
     enabled: !isHidden
     Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-    implicitHeight: 56
+    implicitHeight: root.minTouch + 12
     height: implicitHeight
 
     // Left cluster
@@ -46,7 +46,7 @@ Item {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         anchors.leftMargin: 12
-        height: 52
+        height: root.minTouch + 8
         radius: 16
         color: root.colorSurfaceChrome
         border.width: 1
@@ -234,7 +234,7 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         anchors.rightMargin: 12
-        height: 52
+        height: root.minTouch + 8
         radius: 16
         color: root.colorSurfaceChrome
         border.width: 1

@@ -13,8 +13,10 @@ Item {
     id: root
 
     property var adjustmentsFacade: null
+    property real uiScale: 1.0
+    property int contextualBottomMargin: isCompact ? 76 : 20
     readonly property bool isCompact: width < 600
-    readonly property int minTouch: 44
+    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property color colorSurfacePopover: "#E61C1C22"
     readonly property color colorSurfaceCard: "#F22A2A32"
     readonly property color colorHairline: "#1AFFFFFF"
@@ -135,20 +137,25 @@ Item {
         visible: root.adjustmentsFacade && root.adjustmentsFacade.activeAdjustmentId.length > 0
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.isCompact ? 76 : 20
+        anchors.bottomMargin: root.contextualBottomMargin
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
         width: Math.min(parent.width - 24, 560)
-        height: 104
+        implicitHeight: adjCol.implicitHeight + 20
+        height: implicitHeight
         radius: 18
         color: root.colorSurfacePopover
         border.width: 1
         border.color: root.colorHairline
 
         ColumnLayout {
+            id: adjCol
             anchors.fill: parent
             anchors.margins: 10
             spacing: 6
 
+            // Expanded (tablet/desktop): single header row
             RowLayout {
+                visible: !root.isCompact
                 Layout.fillWidth: true
                 spacing: 8
 
@@ -193,12 +200,67 @@ Item {
                 }
             }
 
+            // Compact (phone < 600dp): Row 1 = Label + Filter Layer
+            RowLayout {
+                visible: root.isCompact
+                Layout.fillWidth: true
+                spacing: 8
+
+                Label {
+                    text: root.adjustmentsFacade ? root.adjustmentsFacade.activeAdjustmentLabel : ""
+                    color: root.colorTextPrimary
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
+
+                Switch {
+                    text: qsTr("Filter Layer")
+                    implicitHeight: root.minTouch
+                    checked: root.adjustmentsFacade ? root.adjustmentsFacade.addAsFilterLayer : true
+                    onToggled: if (root.adjustmentsFacade) root.adjustmentsFacade.addAsFilterLayer = checked
+                }
+            }
+
+            // Compact (phone < 600dp): Row 2 = Cancel + Apply
+            RowLayout {
+                visible: root.isCompact
+                Layout.fillWidth: true
+                spacing: 8
+
+                Button {
+                    Layout.fillWidth: true
+                    text: qsTr("Cancel")
+                    implicitHeight: root.minTouch
+                    onClicked: if (root.adjustmentsFacade) root.adjustmentsFacade.cancelActiveAdjustment()
+                }
+
+                Button {
+                    Layout.fillWidth: true
+                    text: qsTr("Apply")
+                    implicitHeight: root.minTouch
+                    onClicked: if (root.adjustmentsFacade) root.adjustmentsFacade.applyActiveAdjustment()
+                    background: Rectangle {
+                        radius: 10
+                        color: root.colorAccent
+                    }
+                    contentItem: Label {
+                        text: parent.text
+                        color: "#FFFFFF"
+                        font.pixelSize: 13
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+            }
+
             Slider {
                 Layout.fillWidth: true
                 from: 0.0
                 to: 1.0
                 value: root.adjustmentsFacade ? root.adjustmentsFacade.intensity : 0.5
-                implicitHeight: 44
+                implicitHeight: root.minTouch
                 onMoved: if (root.adjustmentsFacade) root.adjustmentsFacade.intensity = value
             }
         }

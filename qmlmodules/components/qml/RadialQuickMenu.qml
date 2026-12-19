@@ -12,7 +12,8 @@ Item {
     id: root
 
     property var menuFacade: null
-    readonly property int minTouch: 48
+    property real uiScale: 1.0
+    readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
     readonly property real outerRadius: 112
     readonly property real innerRadius: 56
 

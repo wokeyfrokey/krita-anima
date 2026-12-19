@@ -14,6 +14,7 @@ Rectangle {
 
     property string message: ""
     property int durationMs: 1800
+    property real uiScale: 1.0
 
     readonly property color colorSurfacePopover: "#E61C1C22"
     readonly property color colorHairline: "#1AFFFFFF"
@@ -22,7 +23,7 @@ Rectangle {
     visible: opacity > 0.01
     opacity: 0
     enabled: false
-    height: 40
+    height: Math.max(36, Math.round(40 * uiScale))
     radius: 20
     color: colorSurfacePopover
     border.width: 1

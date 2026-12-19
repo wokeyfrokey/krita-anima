@@ -14,8 +14,10 @@ Item {
     id: root
 
     property var colorFacade: null
+    property real uiScale: 1.0
+    property int contextualBottomMargin: 24
     readonly property bool isCompact: width < 600
-    readonly property int minTouch: 44
+    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property var tabs: ["Disc", "Square", "Harmony", "Palettes"]
 
     readonly property color colorSurfacePopover: "#E61C1C22"
@@ -294,7 +296,7 @@ Item {
         height: 60
         radius: 30
         x: Math.max(16, root.width - width - 24)
-        y: root.height - height - 24
+        y: Math.max(16, root.height - height - root.contextualBottomMargin)
         color: root.colorSurfacePopover
         border.width: 1
         border.color: root.colorHairline

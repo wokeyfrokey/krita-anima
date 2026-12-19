@@ -68,6 +68,15 @@ Item {
         return 18
     }
 
+    readonly property int topChromeClearance: {
+        if (root.topBarFacade && root.topBarFacade.canvasOnly) return 16
+        if (root.isCompact) {
+            return 8 + Math.max(44, Math.round(44 * root.uiScale)) + 8 + 12
+        }
+        const topBarMinTouch = Math.max(44, Math.round(48 * root.uiScale))
+        return 8 + (topBarMinTouch + 12) + 8
+    }
+
     // Color-Drop state forwarded from top bar drag gesture
     property alias colorDropActive: colorDropOverlay.active
     property alias colorDropThreshold: colorDropOverlay.threshold
@@ -134,12 +143,13 @@ Item {
     // Compact Phone Top Micro-Bar (< 600dp) so Gallery, Mode Switch, Tool Options, and Actions stay reachable
     Rectangle {
         id: phoneTopMicroBar
+        readonly property int btnHeight: Math.max(44, Math.round(44 * root.uiScale))
         visible: root.isCompact && !(root.topBarFacade && root.topBarFacade.canvasOnly)
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: 8
-        height: 52
+        height: btnHeight + 8
         radius: 16
         color: "#D916161A"
         border.width: 1
@@ -153,8 +163,8 @@ Item {
 
             // Gallery
             Rectangle {
-                width: Math.max(44, phoneGalTxt.implicitWidth + 16)
-                height: 44
+                width: Math.max(phoneTopMicroBar.btnHeight, phoneGalTxt.implicitWidth + 16)
+                height: phoneTopMicroBar.btnHeight
                 radius: 12
                 color: phoneGalMouse.pressed ? "#334DA3FF" : "transparent"
                 Text {
@@ -176,7 +186,7 @@ Item {
                 visible: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled
                 readonly property int mode: root.studioModeFacade ? root.studioModeFacade.activeMode : 0
                 width: Math.max(68, phoneModeTxt.implicitWidth + 20)
-                height: 44
+                height: phoneTopMicroBar.btnHeight
                 radius: 22
                 color: phoneModeMouse.pressed ? "#444DA3FF" : "#2E4DA3FF"
                 border.width: 1
@@ -202,8 +212,8 @@ Item {
 
             // Tool Options
             Rectangle {
-                width: Math.max(44, phoneOptTxt.implicitWidth + 16)
-                height: 44
+                width: Math.max(phoneTopMicroBar.btnHeight, phoneOptTxt.implicitWidth + 16)
+                height: phoneTopMicroBar.btnHeight
                 radius: 12
                 color: phoneOptMouse.pressed ? "#334DA3FF" : "transparent"
                 Text {
@@ -222,8 +232,8 @@ Item {
 
             // Actions (includes KisLegacyDialogBridge escape hatch)
             Rectangle {
-                width: Math.max(44, phoneActTxt.implicitWidth + 16)
-                height: 44
+                width: Math.max(phoneTopMicroBar.btnHeight, phoneActTxt.implicitWidth + 16)
+                height: phoneTopMicroBar.btnHeight
                 radius: 12
                 color: phoneActMouse.pressed ? "#334DA3FF" : "transparent"
                 Text {
@@ -295,7 +305,8 @@ Item {
         id: colorDropOverlay
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: root.isCompact ? 68 : 72
+        anchors.topMargin: root.topChromeClearance
+        uiScale: root.uiScale
     }
 
     // Transient Gesture Feedback Toast
@@ -303,13 +314,15 @@ Item {
         id: statusToast
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: colorDropOverlay.visible ? (root.isCompact ? 124 : 128) : (root.isCompact ? 68 : 72)
+        anchors.topMargin: colorDropOverlay.visible ? (root.topChromeClearance + colorDropOverlay.height + 8) : root.topChromeClearance
+        uiScale: root.uiScale
     }
 
     // Transient Popovers & Drawers (auto-dismiss on outside canvas touch)
     LayersDrawer {
         id: layersDrawer
         layersModel: root.layersModel
+        uiScale: root.uiScale
     }
 
     ActionsPopover {
@@ -323,11 +336,14 @@ Item {
     AdjustmentsPopover {
         id: adjustmentsPopover
         adjustmentsFacade: root.adjustmentsFacade
+        uiScale: root.uiScale
+        contextualBottomMargin: root.contextualBottomMargin
     }
 
     ToolOptionsPopover {
         id: toolOptionsPopover
         toolOptionsFacade: root.toolOptionsFacade
+        uiScale: root.uiScale
     }
 
     // v2.0.0 bottom contextual slot for Animation Mode (Filmstrip Timeline) with smooth transition
@@ -401,22 +417,27 @@ Item {
     BrushLibraryPopover {
         id: brushLibraryPopover
         brushModel: root.brushModel
+        uiScale: root.uiScale
     }
 
     ColorStudioPopover {
         id: colorStudioPopover
         anchors.fill: parent
         colorFacade: root.colorFacade
+        uiScale: root.uiScale
+        contextualBottomMargin: Math.max(24, root.contextualBottomMargin)
     }
 
     // Radial Quick Menu & Finger Eyedropper Loupe
     RadialQuickMenu {
         id: radialQuickMenu
         menuFacade: root.radialMenuFacade
+        uiScale: root.uiScale
     }
 
     EyedropperLoupe {
         id: eyedropperLoupe
         loupeFacade: root.loupeFacade
+        uiScale: root.uiScale
     }
 }

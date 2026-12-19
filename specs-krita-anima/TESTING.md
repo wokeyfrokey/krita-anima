@@ -327,6 +327,19 @@ Resolved all 13 findings from the read-only Track A audit plus 3 `MockData.qml` 
 - **Shell-Wide Scaling & Touch Safety:** `AnimaCanvasShell.qml` binds `uiScale`, factors it into `activeModeDockHeight` and `contextualBottomMargin`, and passes `uiScale` to `TopBar`, `PhoneBottomBar`, `ThumbSidebar`, `AnimationTimelineDock`, `ComicModePill`, `SelectionBar`, `TransformBar`, and `ActionsPopover` — clamping all interactive touch targets via `Math.max(44, Math.round(base * uiScale))`.
 - [ ] **Visual QA (`MockLauncher.qml`):** Verify no overlap or clipping across `75%`, `100%`, `125%`, and `150%` on Phone (`390×844`), Tablet (`1180×820`), and Desktop (`1536×864`).
 
+---
+
+## v2.0.0-alpha.3 Supreme UI Audit Fix Pass (`2026-12-19`, branch `feat/v2.0-three-mode-studio`, tag `v2.0.0-alpha.3`)
+
+Resolved all 6 prioritized findings from the read-only Supreme End-to-End UI/UX Audit:
+
+- **`TopBar.qml` dynamic heights:** Replaced fixed `implicitHeight: 56` and `leftCluster`/`rightCluster` `height: 52` with `root.minTouch + 12` / `root.minTouch + 8`, eliminating vertical button clipping at `uiScale = 1.50`.
+- **`AnimaCanvasShell.qml` `topChromeClearance`:** Computed from scaled `TopBar` / `phoneTopMicroBar` height and bound to `ColorDropOverlay` and `StatusToast` so `uiScale = 1.50` never overlaps either overlay.
+- **`AdjustmentsPopover.qml` bottom clearance & phone layout:** Bound active adjustment slider bar to `contextualBottomMargin`, added `uiScale`, and split the header across two rows on compact phones (`< 600dp`).
+- **Shell-wide `uiScale` & `miniPalette` offset:** Propagated `uiScale` into `phoneTopMicroBar`, `LayersDrawer`, `BrushLibraryPopover`, `ColorStudioPopover`, `ToolOptionsPopover`, `RadialQuickMenu`, `EyedropperLoupe`, `ColorDropOverlay`, and `StatusToast`; offset detached `miniPalette` above `contextualBottomMargin`.
+- **`GalleryScreen.qml` transition & `MockData.qml` parity:** Added `150ms` fade+scale `enter:`/`exit:` transitions on `presetPopup` and stubbed `layersModel.thumbnailForRow`, `colorFacade.setPaletteSwatches`, `radialMenuFacade.setActionSlots` / `setFavoriteBrushes`, and `toolOptionsFacade.setOptions`.
+- **Hygiene:** Bumped `MockLauncher.qml` window title to `v2.0.0-alpha.3`.
+
 
 
 

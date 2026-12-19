@@ -120,6 +120,7 @@ QtObject {
             insert(0, { name: "New " + layerType, active: false, visible: true, opacity: 1.0, locked: false, alphaLocked: false, blendMode: "Normal" })
             mock.notify("Added " + layerType + " layer")
         }
+        function thumbnailForRow(row) { return "" }
     }
 
     // -----------------------------------------------------------------------
@@ -177,6 +178,7 @@ QtObject {
             backgroundColor = tmp
         }
         function harmonyColors() { return ["#4DA3FF", "#FFA84D", "#3CCB7F"] }
+        function setPaletteSwatches(swatches) { paletteSwatches = swatches }
         function dismissOnCanvasTouch() { popoverOpen = false }
     }
 
@@ -204,6 +206,8 @@ QtObject {
         ]
         function openAt(pt) { anchorPoint = pt; menuOpen = true }
         function dismiss() { menuOpen = false }
+        function setActionSlots(slots) { actionSlots = slots }
+        function setFavoriteBrushes(brushes) { favoriteBrushes = brushes }
         function triggerSlot(id) { mock.notify("Quick Menu: " + id); menuOpen = false }
         function selectFavoriteBrush(id) { mock.notify("Favorite Brush: " + id); menuOpen = false }
     }
@@ -364,6 +368,7 @@ QtObject {
             options = next
             mock.notify("Tool Option: " + key + " = " + val)
         }
+        function setOptions(newOptions) { options = newOptions }
         function dismiss() { popoverOpen = false }
     }
 

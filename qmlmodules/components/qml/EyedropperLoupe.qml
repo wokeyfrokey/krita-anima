@@ -13,7 +13,8 @@ Item {
     id: root
 
     property var loupeFacade: null
-    readonly property real loupeSize: 96
+    property real uiScale: 1.0
+    readonly property real loupeSize: Math.max(84, Math.round(96 * uiScale))
     readonly property real offsetY: loupeFacade ? loupeFacade.verticalOffsetDp : 76
 
     visible: opacity > 0.01

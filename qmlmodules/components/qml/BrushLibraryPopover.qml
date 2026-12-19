@@ -14,8 +14,9 @@ Popup {
     id: root
 
     property var brushModel: null
+    property real uiScale: 1.0
     readonly property bool isCompact: parent ? parent.width < 600 : false
-    readonly property int minTouch: 44
+    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     property string activeStudioTab: "Stroke Path"
 
     readonly property color colorSurfacePopover: "#E61C1C22"

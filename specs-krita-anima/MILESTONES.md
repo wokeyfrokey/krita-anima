@@ -104,3 +104,7 @@ Remove `PUBLIC` widget dependencies from core engine libraries so headless or pu
 - **Phone Form-Factor Support:** Relax `<supports-screens>` in `packaging/android/apk/AndroidManifest.xml` (lines 149–153 currently set `normalScreens="false"` and `smallScreens="false"`).
 - **Incremental Kotlin Shell & Zero-Copy Storage:** Convert Android OS integration files in `packaging/android/apk/src/org/krita/android/` incrementally to Kotlin; implement SAF/zero-copy file descriptor passing to replace `KisAndroidFileProxy` (`libs/ui/KisAndroidFileProxy.h`) cloning `content://` URIs to internal storage.
 - **Draw-and-Hold Geometric Shape Snapping (Greenfield):** Implement stroke-end hold detection, line/arc/ellipse/polyline fitting, live preview swap, and undo-safe stroke commit in `libs/ui/tool/kis_tool_freehand*` (no existing implementation in `libs/ui/` or `plugins/tools/basictools/`).
+
+### v2.0.0 Track A — 3-Mode Studio (`v2.0.0-alpha.3`)
+- **Status:** Complete (static QA) — branch `feat/v2.0-three-mode-studio`, tag `v2.0.0-alpha.3`.
+- **Includes:** `Illustration | Animation | Comic` mode switcher pill & morphing `TopBar` / `PhoneBottomBar` / `ThumbSidebar`, `AnimationTimelineDock`, `ComicModePill`, persistent `UI Scale` (`75%–150%`), dynamic `topChromeClearance` & `contextualBottomMargin` across all breakpoints, and 1:1 `MockData.qml` parity stubs.

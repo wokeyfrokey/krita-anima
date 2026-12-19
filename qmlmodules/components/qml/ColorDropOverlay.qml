@@ -15,6 +15,7 @@ Rectangle {
 
     property bool active: false
     property real threshold: 0.5 // normalized 0.0–1.0
+    property real uiScale: 1.0
 
     readonly property color colorSurfacePopover: "#E61C1C22"
     readonly property color colorHairline: "#1AFFFFFF"
@@ -25,8 +26,8 @@ Rectangle {
     opacity: active ? 1.0 : 0.0
     Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     enabled: false
-    width: Math.min(parent ? parent.width - 48 : 320, 320)
-    height: 48
+    width: Math.min(parent ? parent.width - 48 : 320, Math.round(320 * uiScale))
+    height: Math.max(44, Math.round(48 * uiScale))
     radius: 24
     color: colorSurfacePopover
     border.width: 1
