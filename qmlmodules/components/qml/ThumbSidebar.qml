@@ -152,14 +152,14 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: undoButton.pressed ? "#440A84FF" : (undoButton.hovered ? "#22FFFFFF" : "transparent")
+                    color: undoButton.pressed ? "#440A84FF" : (undoButton.hovered ? AnimaTokens.borderHairline : "transparent")
                 }
                 contentItem: AnimaIcon {
                     iconName: root.animationMode ? "prev-frame" : "undo"
                     size: Math.max(20, Math.round(24 * root.uiScale))
                     fallbackText: undoButton.text
                     fallbackPixelSize: root.animationMode ? 16 : 20
-                    color: undoButton.enabled ? root.colorTextPrimary : "#98989D"
+                    color: undoButton.enabled ? root.colorTextPrimary : AnimaTokens.textSecondary
                 }
             }
 
@@ -186,14 +186,14 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: redoButton.pressed ? "#440A84FF" : (redoButton.hovered ? "#22FFFFFF" : "transparent")
+                    color: redoButton.pressed ? "#440A84FF" : (redoButton.hovered ? AnimaTokens.borderHairline : "transparent")
                 }
                 contentItem: AnimaIcon {
                     iconName: root.animationMode ? "next-frame" : "redo"
                     size: Math.max(20, Math.round(24 * root.uiScale))
                     fallbackText: redoButton.text
                     fallbackPixelSize: root.animationMode ? 16 : 20
-                    color: redoButton.enabled ? root.colorTextPrimary : "#98989D"
+                    color: redoButton.enabled ? root.colorTextPrimary : AnimaTokens.textSecondary
                 }
             }
         }

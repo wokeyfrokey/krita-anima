@@ -20,12 +20,12 @@ PopoverCard {
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     property string activeStudioTab: "Stroke Path"
 
-    readonly property color colorSurfacePopover: "#F0242426"
-    readonly property color colorSurfaceCard: "#FF323234"
-    readonly property color colorHairline: "#22FFFFFF"
-    readonly property color colorTextPrimary: "#F2F2F7"
-    readonly property color colorTextSecondary: "#98989D"
-    readonly property color colorAccent: "#0A84FF"
+    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
+    readonly property color colorSurfaceCard: AnimaTokens.cardBg
+    readonly property color colorHairline: AnimaTokens.borderHairline
+    readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorTextSecondary: AnimaTokens.textSecondary
+    readonly property color colorAccent: AnimaTokens.accentBlue
 
     visible: brushModel ? brushModel.popoverOpen : false
     modal: false
@@ -260,7 +260,7 @@ PopoverCard {
                             }
                             background: Rectangle {
                                 radius: 10
-                                color: parent.pressed ? "#440A84FF" : "#22FFFFFF"
+                                color: parent.pressed ? "#440A84FF" : AnimaTokens.borderHairline
                             }
                             contentItem: Label {
                                 text: parent.text

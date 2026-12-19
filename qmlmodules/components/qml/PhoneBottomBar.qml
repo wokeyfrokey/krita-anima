@@ -20,10 +20,10 @@ Rectangle {
     property real uiScale: 1.0
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
-    readonly property color colorSurfaceChrome: "#D81C1C1E"
-    readonly property color colorHairline: "#22FFFFFF"
-    readonly property color colorTextPrimary: "#F2F2F7"
-    readonly property color colorAccent: "#0A84FF"
+    readonly property color colorSurfaceChrome: AnimaTokens.glassBg
+    readonly property color colorHairline: AnimaTokens.borderHairline
+    readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorAccent: AnimaTokens.accentBlue
 
     Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     height: Math.max(56, Math.round(64 * uiScale))
@@ -80,7 +80,7 @@ Rectangle {
                     radius: 14
                     color: parent.active
                            ? "#380A84FF"
-                           : (modelData.isAction ? "#22FFFFFF" : (parent.pressed ? "#22FFFFFF" : "transparent"))
+                           : (modelData.isAction ? AnimaTokens.borderHairline : (parent.pressed ? AnimaTokens.borderHairline : "transparent"))
                     border.width: modelData.isAction ? 1 : 0
                     border.color: root.colorHairline
                 }
@@ -128,7 +128,7 @@ Rectangle {
                     radius: 15
                     color: root.topBarFacade ? root.topBarFacade.activeColor : root.colorAccent
                     border.width: 2
-                    border.color: "#F2F2F7"
+                    border.color: AnimaTokens.textPrimary
                 }
             }
         }

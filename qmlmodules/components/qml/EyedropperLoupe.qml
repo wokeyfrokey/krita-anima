@@ -61,7 +61,7 @@ Item {
                     width: loupeRing.width
                     height: loupeRing.height
                     radius: width / 2
-                    color: root.loupeFacade ? root.loupeFacade.sampledColor : "#0A84FF"
+                    color: root.loupeFacade ? root.loupeFacade.sampledColor : AnimaTokens.accentBlue
                 }
             }
         }
@@ -72,7 +72,7 @@ Item {
             radius: width / 2
             color: "transparent"
             border.width: 3
-            border.color: "#F2F2F7"
+            border.color: AnimaTokens.textPrimary
         }
 
         // Center crosshair dot

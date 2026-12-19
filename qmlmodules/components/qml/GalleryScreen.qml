@@ -20,12 +20,12 @@ Item {
     readonly property int gridColumns: isCompact ? 2 : Math.max(3, Math.floor(width / 260))
 
     readonly property color colorBg: "#121216"
-    readonly property color colorSurfacePopover: "#F0242426"
-    readonly property color colorSurfaceCard: "#FF323234"
-    readonly property color colorHairline: "#22FFFFFF"
-    readonly property color colorTextPrimary: "#F2F2F7"
-    readonly property color colorTextSecondary: "#98989D"
-    readonly property color colorAccent: "#0A84FF"
+    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
+    readonly property color colorSurfaceCard: AnimaTokens.cardBg
+    readonly property color colorHairline: AnimaTokens.borderHairline
+    readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorTextSecondary: AnimaTokens.textSecondary
+    readonly property color colorAccent: AnimaTokens.accentBlue
 
     Rectangle {
         anchors.fill: parent

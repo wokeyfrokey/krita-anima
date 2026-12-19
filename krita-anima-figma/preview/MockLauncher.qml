@@ -64,7 +64,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("Viewport:")
-                        color: "#98989D"
+                        color: AnimaUI.AnimaTokens.textSecondary
                         font.pixelSize: 12
                     }
 
@@ -93,7 +93,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("Scale:")
-                        color: "#98989D"
+                        color: AnimaUI.AnimaTokens.textSecondary
                         font.pixelSize: 12
                     }
                     Repeater {
@@ -115,7 +115,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("BG:")
-                        color: "#98989D"
+                        color: AnimaUI.AnimaTokens.textSecondary
                         font.pixelSize: 12
                     }
                     AnimaUI.PillButton {
@@ -363,7 +363,7 @@ ApplicationWindow {
 
                 Label {
                     text: win.simPresetName + " · Mode: " + (win.screenMode === "gallery" ? "Gallery" : "Canvas Shell")
-                    color: "#98989D"
+                    color: AnimaUI.AnimaTokens.textSecondary
                     font.pixelSize: 11
                     Layout.fillWidth: true
                 }
@@ -371,7 +371,7 @@ ApplicationWindow {
                 Label {
                     text: "StudioMode: " + (MockData.studioModeFacade.activeMode === 0 ? "Illustration" : (MockData.studioModeFacade.activeMode === 1 ? "Animation" : "Comic"))
                           + " · v2ModesEnabled: " + MockData.studioModeFacade.v2ModesEnabled
-                    color: "#98989D"
+                    color: AnimaUI.AnimaTokens.textSecondary
                     font.pixelSize: 11
                 }
             }

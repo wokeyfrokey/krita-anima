@@ -20,11 +20,11 @@ Item {
     //! call-sites can use whichever reads better.
     property real cornerRadius: 16
     property alias radius: surface.cornerRadius
-    property color surfaceColor: "#D81C1C1E"
+    property color surfaceColor: AnimaTokens.glassBg
     property bool showShadow: true
     property bool showRim: true
     property bool showHighlight: true
-    property color hairlineColor: "#24FFFFFF"
+    property color hairlineColor: AnimaTokens.borderHairline
 
     implicitWidth: 100
     implicitHeight: 100
@@ -64,7 +64,7 @@ Item {
             radius: parent.radius
             color: "transparent"
             border.width: 1
-            border.color: "#24FFFFFF"
+            border.color: AnimaTokens.borderHairline
         }
 
         // Subtle top-edge inner highlight line (separate from the outer rim).
@@ -77,7 +77,7 @@ Item {
             anchors.topMargin: 1.5
             height: 1
             radius: 1
-            color: "#1FFFFFFF"
+            color: AnimaTokens.innerHighlight
         }
     }
 }

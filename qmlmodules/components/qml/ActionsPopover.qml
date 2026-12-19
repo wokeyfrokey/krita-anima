@@ -23,11 +23,11 @@ PopoverCard {
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property var tabs: ["Canvas", "Export", "Prefs"]
 
-    readonly property color colorSurfacePopover: "#F0242426"
-    readonly property color colorSurfaceCard: "#FF323234"
-    readonly property color colorHairline: "#22FFFFFF"
-    readonly property color colorTextPrimary: "#F2F2F7"
-    readonly property color colorTextSecondary: "#98989D"
+    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
+    readonly property color colorSurfaceCard: AnimaTokens.cardBg
+    readonly property color colorHairline: AnimaTokens.borderHairline
+    readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorTextSecondary: AnimaTokens.textSecondary
 
     visible: actionsFacade ? actionsFacade.popoverOpen : false
     modal: false
@@ -314,11 +314,11 @@ PopoverCard {
                             radius: 10
                             color: parent.active ? "#380A84FF" : root.colorSurfaceCard
                             border.width: 1
-                            border.color: parent.active ? "#0A84FF" : root.colorHairline
+                            border.color: parent.active ? AnimaTokens.accentBlue : root.colorHairline
                         }
                         contentItem: Label {
                             text: modelData.label
-                            color: parent.active ? "#0A84FF" : root.colorTextPrimary
+                            color: parent.active ? AnimaTokens.accentBlue : root.colorTextPrimary
                             font.pixelSize: 12
                             font.weight: parent.active ? Font.DemiBold : Font.Normal
                             horizontalAlignment: Text.AlignHCenter

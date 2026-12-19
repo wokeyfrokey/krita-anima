@@ -17,11 +17,11 @@ Item {
     readonly property real outerRadius: 112
     readonly property real innerRadius: 56
 
-    readonly property color colorSurfacePopover: "#F0242426"
-    readonly property color colorSurfaceCard: "#FF323234"
-    readonly property color colorHairline: "#22FFFFFF"
-    readonly property color colorTextPrimary: "#F2F2F7"
-    readonly property color colorAccent: "#0A84FF"
+    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
+    readonly property color colorSurfaceCard: AnimaTokens.cardBg
+    readonly property color colorHairline: AnimaTokens.borderHairline
+    readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorAccent: AnimaTokens.accentBlue
 
     readonly property bool isOpen: menuFacade ? menuFacade.menuOpen : false
     visible: opacity > 0.01

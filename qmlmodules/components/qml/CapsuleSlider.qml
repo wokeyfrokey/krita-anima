@@ -118,7 +118,7 @@ Slider {
                 id: badgeLabel
                 anchors.centerIn: parent
                 text: control.badgeText
-                color: "#F2F2F7"
+                color: AnimaTokens.textPrimary
                 font.pixelSize: 12
                 font.weight: Font.Medium
                 font.features: ({ tnum: true })

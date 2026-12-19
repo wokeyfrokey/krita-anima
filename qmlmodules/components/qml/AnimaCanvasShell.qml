@@ -163,9 +163,9 @@ Item {
         anchors.margins: 8
         height: btnHeight + 8
         radius: 16
-        color: "#D81C1C1E"
+        color: AnimaTokens.glassBg
         border.width: 1
-        border.color: "#22FFFFFF"
+        border.color: AnimaTokens.borderHairline
         opacity: visible ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
@@ -183,7 +183,7 @@ Item {
                     id: phoneGalTxt
                     anchors.centerIn: parent
                     text: qsTr("Gallery")
-                    color: "#F2F2F7"
+                    color: AnimaTokens.textPrimary
                     font.pixelSize: 12
                 }
                 MouseArea {
@@ -202,12 +202,12 @@ Item {
                 radius: 22
                 color: phoneModeMouse.pressed ? "#440A84FF" : "#2E0A84FF"
                 border.width: 1
-                border.color: "#0A84FF"
+                border.color: AnimaTokens.accentBlue
                 Text {
                     id: phoneModeTxt
                     anchors.centerIn: parent
                     text: (parent.mode === 1 ? qsTr("Anim") : (parent.mode === 2 ? qsTr("Comic") : qsTr("Draw"))) + " ↻"
-                    color: "#F2F2F7"
+                    color: AnimaTokens.textPrimary
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                 }
@@ -232,7 +232,7 @@ Item {
                     id: phoneOptTxt
                     anchors.centerIn: parent
                     text: qsTr("Opts")
-                    color: "#F2F2F7"
+                    color: AnimaTokens.textPrimary
                     font.pixelSize: 12
                 }
                 MouseArea {
@@ -252,7 +252,7 @@ Item {
                     id: phoneActTxt
                     anchors.centerIn: parent
                     text: qsTr("Actions")
-                    color: "#F2F2F7"
+                    color: AnimaTokens.textPrimary
                     font.pixelSize: 12
                 }
                 MouseArea {

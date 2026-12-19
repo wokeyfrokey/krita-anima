@@ -17,10 +17,10 @@ Rectangle {
     property real threshold: 0.5 // normalized 0.0–1.0
     property real uiScale: 1.0
 
-    readonly property color colorSurfacePopover: "#F0242426"
-    readonly property color colorHairline: "#22FFFFFF"
-    readonly property color colorTextPrimary: "#F2F2F7"
-    readonly property color colorAccent: "#0A84FF"
+    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
+    readonly property color colorHairline: AnimaTokens.borderHairline
+    readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorAccent: AnimaTokens.accentBlue
 
     visible: opacity > 0.01
     opacity: active ? 1.0 : 0.0

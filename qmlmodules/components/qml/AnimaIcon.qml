@@ -17,7 +17,7 @@ import Qt.labs.folderlistmodel
  *
  * Every icon is tinted dynamically via MultiEffect colorization, so Figma
  * exports may ship pure #FFFFFF monoline artwork; QML owns the color states:
- * resting "#F2F2F7", active "#0A84FF", disabled "#98989D".
+ * resting AnimaTokens.textPrimary, active AnimaTokens.accentBlue, disabled AnimaTokens.textSecondary.
  */
 Item {
     id: root
@@ -27,7 +27,7 @@ Item {
     //! Optical glyph box in px (24 is the Figma export grid; rendered crisp at 75%-150% UI scale).
     property int size: 24
     //! Dynamic tint applied to the SVG alpha (resting/active/disabled decided by the caller).
-    property color color: "#F2F2F7"
+    property color color: AnimaTokens.textPrimary
     //! Text shown until icons/<iconName>.svg is dropped in.
     property string fallbackText: ""
     //! Fallback glyph font size; scale it with size in callers if needed.

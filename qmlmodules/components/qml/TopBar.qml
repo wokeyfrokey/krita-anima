@@ -330,7 +330,7 @@ Item {
                         radius: 12
                         color: parent.active
                                ? "#380A84FF"
-                               : (parent.pressed ? "#22FFFFFF" : (parent.hovered ? "#22FFFFFF" : (modelData.isAction ? "#22FFFFFF" : "transparent")))
+                               : (parent.pressed ? AnimaTokens.borderHairline : (parent.hovered ? AnimaTokens.borderHairline : (modelData.isAction ? AnimaTokens.borderHairline : "transparent")))
                         border.width: modelData.isAction ? 1 : 0
                         border.color: root.colorHairline
                     }
@@ -359,7 +359,7 @@ Item {
                 ToolTip.text: qsTr("Layers")
                 Accessible.name: qsTr("Layers")
                 onClicked: if (root.facade) root.facade.toggleLayers()
-                background: Rectangle { radius: 12; color: parent.pressed ? "#330A84FF" : (parent.hovered ? "#22FFFFFF" : "transparent") }
+                background: Rectangle { radius: 12; color: parent.pressed ? "#330A84FF" : (parent.hovered ? AnimaTokens.borderHairline : "transparent") }
                 contentItem: AnimaIcon { iconName: "layers"; size: Math.max(20, Math.round(24 * root.uiScale)); fallbackText: qsTr("L"); fallbackPixelSize: 15; color: root.colorTextPrimary }
             }
 
@@ -374,7 +374,7 @@ Item {
                 ToolTip.text: qsTr("Active Color")
                 Accessible.name: qsTr("Active Color")
                 onClicked: if (root.facade) root.facade.toggleColor()
-                background: Rectangle { radius: 12; color: parent.hovered ? "#22FFFFFF" : "transparent" }
+                background: Rectangle { radius: 12; color: parent.hovered ? AnimaTokens.borderHairline : "transparent" }
                 contentItem: Item {
                     Rectangle {
                         anchors.centerIn: parent
@@ -383,7 +383,7 @@ Item {
                         radius: 14
                         color: root.facade ? root.facade.activeColor : root.colorAccent
                         border.width: 2
-                        border.color: "#F2F2F7"
+                        border.color: AnimaTokens.textPrimary
                     }
                 }
             }
