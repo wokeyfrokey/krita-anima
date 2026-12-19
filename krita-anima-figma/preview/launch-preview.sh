@@ -28,8 +28,8 @@ Install Qt 6 QML tools to run the zero-compile desktop preview:
 
   Windows:
     winget install Qt.QtMaintenanceTool
-    # Or via aqtinstall:
-    pip install aqtinstall && aqt install-qt windows desktop 6.7.0 win64_msvc2019_64
+    # Or via aqtinstall (matches auto-preview.bat: Qt 6.8.0 / MSVC 2022 64-bit):
+    pip install aqtinstall && aqt install-qt windows desktop 6.8.0 win64_msvc2022_64 -O C:\Qt
 
 Then re-run:
   bash krita-anima-figma/preview/launch-preview.sh

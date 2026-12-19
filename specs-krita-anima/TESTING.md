@@ -501,6 +501,51 @@ Freeze of the Batches 14–17 touch-first QML surface. **Hygiene, verification a
 - `MockLauncher.qml` still binds pre-Batch-16 facades (comic drawers / perspective verified via headless probe, not the launcher).
 
 
+## v3.0.1 Batch, Script & Executable Readiness Audit (`2026-12-20`, supersedes tag baseline `a2d21a00cd`)
+
+Hygiene audit of every launcher, shell script and CI draft on disk. **Zero QML, `libs/`, `plugins/` or `packaging/`-manifest feature changes** — script bugs and docs only.
+
+### Script Pass/Fail Table (post-fix state)
+
+| File | Line Endings | Syntax / Dry-Run | Issues Found | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `krita-anima-figma/preview/auto-preview.bat` | CRLF 71/71, 0 bare LF | Live: detected `C:\Qt\6.8.0\msvc2022_64\bin\qml.exe`, launched offscreen, `pause`-on-failure correct | **aqt layout gap**: only probed `%QT_VER%\msvc2022_64\bin`; a fresh `aqt install-qt … win64_msvc2022_64 -O C:\Qt` lands in `%QT_VER%\win64_msvc2022_64\bin` → first-run install flow would end "Qt installed but no qml.exe found". Fixed: both layouts probed, `qml.exe` before `qml6.exe`. Quoting (`"%SCRIPT_DIR%"`, trailing-backslash strip), `QT_QUICK_CONTROLS_STYLE=Basic`, delayed-expansion and `endlocal & exit /b %RC%` outside blocks all already correct | **PASS** |
+| `krita-anima-figma/preview/launch-preview.bat` | CRLF 61/61, 0 bare LF | Live: resolved Qt 6.8.0, MockLauncher window ran clean (killed by harness) | **Exit-code bug**: `endlocal & exit /b !errorlevel!` sat inside `if defined QML_EXE ( … )` — `endlocal` disables delayed expansion before same-line expansion, so `exit /b` received the literal `!errorlevel!` → launcher **always returned 0** even when qml crashed (empirically confirmed: expected 7, got 0). Fixed: launch/exit moved to top level with `set "RC=%errorlevel%"`; `endlocal & exit /b %RC%` (verified: propagates 7). Also added the aqtinstall `win64_msvc2022_64` fallback dir | **PASS** |
+| `krita-anima-figma/preview/launch-preview.sh` | **LF** 37, 0 CR · mode `100755` | `bash -n` OK | **CRLF checkout**: no `*.sh eol=lf` attribute + `core.autocrlf=true` handed bash a CRLF file (breaks `#!/usr/bin/env bash` shebang on Linux/macOS). Fixed via `.gitattributes` + index renormalize. Stale install hint `aqt … 6.7.0 win64_msvc2019_64` corrected to `6.8.0 win64_msvc2022_64 -O C:\Qt` (matches `auto-preview.bat`) | **PASS** |
+| `krita-anima-figma/scripts/upstream-check.sh` | **LF** 110, 0 CR · mode `100755` | `bash -n` OK · direct run **5 passed / 0 failed, exit 0** (no shim needed anymore) | **Windows Store-stub bug**: bare `python3` heredoc + `set -euo pipefail` aborted the whole gate at check 1 (exit 49) on stock Windows. Fixed: `PY=(python3|python|py -3)` probed with `-c 'import sys'`. **Dead tally bug**: `if [ $? -eq 0 ]` after a heredoc can never see python's status under `set -e`; rewritten as `if "${PY[@]}" - <<'PY' … PY then … else … fi` | **PASS** |
+| `packaging/android/anima-build-apk.sh` | **LF** 124, 0 CR · mode `100755` | `bash -n` OK · `--abi razzle-dazzle` now rejected (rc 1) · valid `--abi arm64-v8a` reaches CMake configure | **No `--abi` validation** (any string silently forwarded to CMake toolchain args). Fixed with explicit `arm64-v8a|x86_64` case guard. Signing is **env-var only** (`KEYSTORE_PATH/KEYSTORE_PASS/KEY_ALIAS/KEY_PASS`, 0 hardcoded passwords, 0 keystore files in repo). `--debug`/`--release`/`--build-dir` flags OK. Doc note: required kit is Qt **6.8+** (CMake `QT_ANDROID_BUILD_ALL_ABI`), usage example says 6.7.3 | **PASS** |
+| `.github/workflows/android-apk-draft.yml` | LF (index) | PyYAML parse OK · 6 steps · trigger `workflow_dispatch` only | No push trigger, no plaintext secrets (`env.QT_ANDROID_ROOT != ''` guard keeps template steps inert). Artifact path `build-android-qt6/**/*.apk` matches the build script default. Minor (accepted for a draft): build steps never run until a real Qt 6 Android kit step is added | **PASS** |
+| `.github/workflows/windows-exe-draft.yml` | LF (index) | PyYAML parse OK · 3 active steps · `workflow_dispatch` only | Valid, secrets-free, all build steps commented pending Craft/3rdparty cache. Note: commented step references `packaging/windows/krita-anima-setup.iss` which **does not exist yet** (upstream has `packaging/windows/installer/`) — must point at a real `.iss` before enabling | **PASS (draft)** |
+
+### Hygiene Confirms
+
+- **0** real `figd_` tokens tracked anywhere; **0** `.jks` / `.keystore` / `.pk8` files tracked.
+- Competitor-app-name scan across `krita-anima-figma/`, `specs-krita-anima/`, `qmlmodules/`, `packaging/android/`, `.github/`: **0** commercial app names. (Single coarse hit was `image/vnd.adobe.photoshop` MIME types in `AndroidManifest.xml` — a file format, not an app name; untouched per the `packaging/` ban.)
+- All three `.sh` files keep git mode `100755`.
+- `.gitattributes` now pins `*.sh text eol=lf` + `*.py text eol=lf` alongside the existing `*.bat/*.cmd eol=crlf`; index renormalized.
+
+### Post-fix Gates
+
+`G1 sync-figma-tokens --check` **0** · `G2 check-ui-parity` **0** · `G3 upstream-check.sh` **0 (5/5, direct — no shim)** · `G4 check-facade-contract` **0**.
+
+### Shippability Verdict
+
+| Layer | Verdict | Evidence |
+| :--- | :--- | :--- |
+| **Previewer (Windows)** | **YES** | Both `.bat` launchers live-verified offscreen this audit; 36-config smoke at alpha freeze was error-free |
+| **Previewer (Linux/macOS)** | **YES** (conditional: Qt 6 QML tools on PATH) | `launch-preview.sh` now LF + exec bit + correct Qt 6.8 hints; apt/brew guidance present |
+| **Compiled binary (Android APK / Windows exe)** | **NO** | Blockers below |
+
+### Remaining Binary Blockers (must close before a shippable build)
+
+1. `packaging/android/apk/AndroidManifest.xml` — no `org.qtproject.qt5.android.*` bindings remain (audit-confirmed); the only Qt 5-era relic is `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion="28"`, line 161) which should be dropped for a scoped-storage Qt 6 manifest, and the file must be regenerated by Qt 6 `androiddeployqt` for a real build.
+2. `packaging/android/apk/build.gradle` — still carries the `qt5AndroidDir` property fallback (line ~38; the `qtAndroidDir` Qt 6 path exists but the dual branch needs cleanup to Qt 6-only) and needs an AGP/Gradle bump validated against NDK r27. `MainActivity.java` is clean (0 Qt 5 refs, 0 `renderScript`).
+3. **0 live host wiring** — no file in `libs/` or `plugins/` references `kritaqmlcomponents` or any `Kis*Facade`; nothing instantiates `AnimaCanvasShell` inside Krita (`libs/ui` ↔ `qmlmodules/components` gap). All `sig*` signals emit into the void.
+4. **Never compiled** — Batch 15–17 C++ facades have only ever been QML-probed; first real CMake/Ninja desktop build will be the next validation gate (`WINDOWS_EASY_BUILD.md`), then `anima-build-apk.sh` (needs a Qt 6.8+ Android kit).
+5. `kritaqmlcomponents` has no `GENERATE_EXPORT_HEADER`/export header in its CMake — fine for static Linux/Android links, but a Windows DLL build will need `KRITAQMLCOMPONENTS_EXPORT` hygiene + a checked link order vs `kritaui`/`kritaqmlwidgets` (cycle caveat).
+6. `MockLauncher.qml` binds pre-Batch-16 facade set (comic/perspective verified via probe only) — cosmetic for preview, not a build blocker.
+
+
 
 
 

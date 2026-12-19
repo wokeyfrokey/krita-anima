@@ -7,12 +7,18 @@ if "%SCRIPT_DIR:~-1%"=="\" set "SCRIPT_DIR=%SCRIPT_DIR:~0,-1%"
 set "QT_DIR=C:\Qt"
 set "QT_VER=6.8.0"
 set "QT_ARCH=win64_msvc2022_64"
+rem Official installer layout is <ver>\msvc2022_64\bin; aqtinstall extracts <ver>\win64_msvc2022_64\bin.
 set "QT_BIN=%QT_DIR%\%QT_VER%\msvc2022_64\bin"
+set "QT_BIN_AQT=%QT_DIR%\%QT_VER%\%QT_ARCH%\bin"
 
 rem Qt 6 ships the QML viewer as qml.exe; qml6.exe only exists on Qt 5 / some distros.
 set "QML_EXE=%QT_BIN%\qml.exe"
 if exist "%QML_EXE%" goto :launch
+set "QML_EXE=%QT_BIN_AQT%\qml.exe"
+if exist "%QML_EXE%" goto :launch
 set "QML_EXE=%QT_BIN%\qml6.exe"
+if exist "%QML_EXE%" goto :launch
+set "QML_EXE=%QT_BIN_AQT%\qml6.exe"
 if exist "%QML_EXE%" goto :launch
 
 where qml.exe >nul 2>&1
@@ -48,10 +54,12 @@ if %errorlevel% neq 0 (
 
 set "QML_EXE=%QT_BIN%\qml.exe"
 if not exist "%QML_EXE%" set "QML_EXE=%QT_BIN%\qml6.exe"
+if not exist "%QML_EXE%" set "QML_EXE=%QT_BIN_AQT%\qml.exe"
+if not exist "%QML_EXE%" set "QML_EXE=%QT_BIN_AQT%\qml6.exe"
 
 :launch
 if not exist "%QML_EXE%" (
-    echo ERROR: Qt installed but no qml.exe was found in %QT_BIN%
+    echo ERROR: Qt installed but no qml.exe was found in %QT_BIN% or %QT_BIN_AQT%
     pause
     exit /b 1
 )

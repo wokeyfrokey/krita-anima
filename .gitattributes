@@ -2,6 +2,11 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 
+# Shell scripts must stay LF: cmd.exe/git checkout on Windows (core.autocrlf=true)
+# otherwise hands bash a CRLF file, which breaks the shebang on Linux/macOS.
+*.sh text eol=lf
+*.py text eol=lf
+
 # Make sure Windows .lnk shortcuts are binary
 *.lnk binary
 

@@ -18,8 +18,23 @@ fail() {
 
 echo "=== krita-anima Upstream Sync Boundary Check ==="
 
+# Resolve a working Python launcher. On Windows, bare python3 often hits the
+# Microsoft Store execution-alias stub (exits non-zero / opens the Store), so
+# probe python3 first, then fall back to python, then py -3.
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import sys' >/dev/null 2>&1; then
+    PY=(python3)
+elif command -v python >/dev/null 2>&1 && python -c 'import sys' >/dev/null 2>&1; then
+    PY=(python)
+elif command -v py >/dev/null 2>&1 && py -3 -c 'import sys' >/dev/null 2>&1; then
+    PY=(py -3)
+else
+    echo "FAIL: no working python3/python interpreter found on PATH"
+    FAIL=$((FAIL + 1))
+    PY=()
+fi
+
 # 1. Verify all Anima QML/C++ entries are inside Qt 6 blocks in qmlmodules/components/CMakeLists.txt
-python3 - <<'PY'
+if ((${#PY[@]})) && "${PY[@]}" - <<'PY'
 import pathlib, re, sys
 
 cmake_path = pathlib.Path("qmlmodules/components/CMakeLists.txt")
@@ -55,12 +70,11 @@ if bad:
     for b in bad:
         print("  ", b)
     sys.exit(1)
-print("PASS: All Anima QML/C++ entries are gated inside Qt 6 blocks")
 PY
-if [ $? -eq 0 ]; then
-    PASS=$((PASS + 1))
+then
+    pass "All Anima QML/C++ entries are gated inside Qt 6 blocks"
 else
-    FAIL=$((FAIL + 1))
+    fail "Anima entries found outside Qt 6 block (see output above) or Python unavailable"
 fi
 
 # 2. libs/resources/ must have 0 QMessageBox / Qt::Widgets references

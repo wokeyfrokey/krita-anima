@@ -23,21 +23,31 @@ if not defined QML_EXE (
 )
 
 rem 2) Fall back to standard Qt installs: C:\Qt\<version>\msvc2022_64\bin
+rem    and the aqtinstall layout C:\Qt\<version>\win64_msvc2022_64\bin.
+rem qml.exe is unguarded so the LAST (highest-numbered) version dir wins;
+rem qml6.exe only fills in when no qml.exe was found anywhere.
 if not defined QML_EXE (
     for /d %%D in ("C:\Qt\*") do (
         if exist "%%D\msvc2022_64\bin\qml.exe" set "QML_EXE=%%D\msvc2022_64\bin\qml.exe"
         if not defined QML_EXE if exist "%%D\msvc2022_64\bin\qml6.exe" set "QML_EXE=%%D\msvc2022_64\bin\qml6.exe"
+        if exist "%%D\win64_msvc2022_64\bin\qml.exe" set "QML_EXE=%%D\win64_msvc2022_64\bin\qml.exe"
+        if not defined QML_EXE if exist "%%D\win64_msvc2022_64\bin\qml6.exe" set "QML_EXE=%%D\win64_msvc2022_64\bin\qml6.exe"
     )
 )
 
-if defined QML_EXE (
-    echo Launching Krita Anima Preview with: !QML_EXE!
-    set "QT_QUICK_CONTROLS_STYLE=Basic"
-    "!QML_EXE!" -style Basic -I "%~dp0." "%~dp0MockLauncher.qml"
-    rem Delayed expansion required: %errorlevel% here would freeze at parse time (before qml exits).
-    endlocal & exit /b !errorlevel!
-)
+rem NOTE: launch/exit stay OUTSIDE any parenthesized block and use set RC first.
+rem `endlocal & exit /b !errorlevel!` inside a block is broken: endlocal runs
+rem before the same-line expansion, disabling delayed expansion, so the literal
+rem "!errorlevel!" reaches exit /b and the script always reports success (0).
+if not defined QML_EXE goto :noqml
 
+echo Launching Krita Anima Preview with: %QML_EXE%
+set "QT_QUICK_CONTROLS_STYLE=Basic"
+"%QML_EXE%" -style Basic -I "%~dp0." "%~dp0MockLauncher.qml"
+set "RC=%errorlevel%"
+endlocal & exit /b %RC%
+
+:noqml
 echo ERROR: qml.exe / qml6.exe was not found on your PATH or under C:\Qt\*\msvc2022_64\bin.
 echo.
 echo Run krita-anima-figma\preview\auto-preview.bat once to install Qt 6 automatically,

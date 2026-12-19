@@ -37,6 +37,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+case "$ABI" in
+    arm64-v8a|x86_64) ;;
+    *) echo "ERROR: --abi must be arm64-v8a or x86_64 (got: $ABI)" >&2; exit 1 ;;
+esac
+
 missing=()
 for var in QT_ANDROID_ROOT ANDROID_SDK_ROOT ANDROID_NDK_ROOT JAVA_HOME; do
     if [[ -z "${!var:-}" ]]; then
