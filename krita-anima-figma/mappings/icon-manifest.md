@@ -102,12 +102,16 @@ then. QML tints every icon dynamically:
 | Icon name | Slot | Planned fallback |
 |---|---|---|
 | `save` | Save row in Actions popover | `⇩` |
-| `rotate-cw` | Rotate canvas 90° CW | `⟳` |
-| `rotate-ccw` | Rotate canvas 90° CCW | `⟲` |
+| `rotate-cw` | Rotate canvas 90° CW; CCW renders the **same SVG mirrored** (`mirror: true`) | `⟳` |
 | `reset-rotation` | Reset canvas rotation | `0°` |
 | `mask-add` | Add paint/filter/transform mask | `+M` |
 | `inherit-alpha` | Inherit Alpha toggle (LayersDrawer) | `α↧` |
 | `select-contiguous` | Contiguous selection mode chip | `⬛` |
-| `frame-delete` | Delete current frame (timeline) | `⌫` |
 | `exit-fullscreen` | Canvas-only recovery pill | `Exit` |
 | `brush-library` | Brush preset chip (TopBar + phone) | `🖌` |
+
+**Batch 17 dedupe notes (Figma 08-5):** two of the original ten slots were dropped —
+`frame-delete` (timeline delete now renders the existing `trash` icon with `⌫`
+fallback, see `AnimationTimelineDock.qml`) and `rotate-ccw` (same artwork as
+`rotate-cw`, horizontally mirrored — single asset, no second export).
+Author **8** SVGs for this section, not 10.

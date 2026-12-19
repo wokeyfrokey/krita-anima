@@ -20,7 +20,9 @@ DesktopShortcuts 1.0 DesktopShortcuts.qml
 DoubleParseSpinBox 1.0 DoubleParseSpinBox.qml
 DoubleSliderSpinBox 1.0 DoubleSliderSpinBox.qml
 DoubleSpinBox 1.0 DoubleSpinBox.qml
+DrawerShell 1.0 DrawerShell.qml
 EyedropperLoupe 1.0 EyedropperLoupe.qml
+FloatingSurface 1.0 FloatingSurface.qml
 GalleryScreen 1.0 GalleryScreen.qml
 GlassSurface 1.0 GlassSurface.qml
 InformingTextInput 1.0 InformingTextInput.qml
@@ -34,6 +36,7 @@ PillButton 1.0 PillButton.qml
 PopoverCard 1.0 PopoverCard.qml
 PopupBase 1.0 PopupBase.qml
 RadialQuickMenu 1.0 RadialQuickMenu.qml
+ReadingOrderToggle 1.0 ReadingOrderToggle.qml
 ResourcePopup 1.0 ResourcePopup.qml
 ResourceView 1.0 ResourceView.qml
 SelectionBar 1.0 SelectionBar.qml

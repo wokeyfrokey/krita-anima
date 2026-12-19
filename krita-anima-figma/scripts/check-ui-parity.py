@@ -59,6 +59,9 @@ ANIMA_QML_NAMES = {
     "ComicPagesDrawer.qml",
     "ComicDialogueDrawer.qml",
     "PerspectivePopover.qml",
+    "DrawerShell.qml",
+    "FloatingSurface.qml",
+    "ReadingOrderToggle.qml",
 }
 
 PRIMITIVE_WRAPPERS = {"CapsuleSlider.qml", "IosSwitch.qml", "PillButton.qml"}

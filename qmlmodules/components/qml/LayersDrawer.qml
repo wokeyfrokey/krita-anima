@@ -11,100 +11,31 @@ import QtQuick.Layouts
  * Supports visibility, selection, drag-to-reorder, swipe-left quick actions
  * (Lock, Duplicate, Delete), Alpha Lock toggle, inline Blend Mode picker,
  * inline Opacity slider, and a "+" Smart Layer Menu.
+ * Batch 17: scaffold (geometry, glass, grabber, header) lives in DrawerShell.
  */
-Popup {
+DrawerShell {
     id: root
 
     property var layersModel: null
-    property real uiScale: 1.0
-    property bool pinned: false
-    readonly property bool isCompact: parent ? parent.width < 600 : false
-    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
-    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
-    readonly property color colorSurfaceCard: AnimaTokens.cardBg
-    readonly property color colorHairline: AnimaTokens.borderHairline
-    readonly property color colorTextPrimary: AnimaTokens.textPrimary
-    readonly property color colorTextSecondary: AnimaTokens.textSecondary
-    readonly property color colorAccent: AnimaTokens.accentBlue
-    readonly property color colorDanger: AnimaTokens.danger
-    //! Accent-derived selection/press tints (computed from AnimaTokens.accentBlue
-    //! so no literal hex is introduced; the raw translucent-accent values are
-    //! shared with out-of-scope files and cannot be minted as canonical tokens).
-    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
-    readonly property color accentTintStrong: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.27)
+
+    title: qsTr("Layers")
+    drawerWidth: 340
+    compactHeightFraction: 0.7
+    compactMaxHeight: 480
+    tabletMaxHeight: 600
 
     visible: layersModel ? layersModel.drawerOpen : false
-    modal: false
-    focus: !pinned
-    closePolicy: pinned ? Popup.CloseOnEscape : (Popup.CloseOnEscape | Popup.CloseOnPressOutside)
-    width: isCompact ? (parent ? parent.width : 360) : 340
-    height: isCompact ? Math.min(480, parent ? parent.height * 0.7 : 440)
-                      : Math.min(600, parent ? parent.height - 96 : 560)
-    x: isCompact ? 0 : (parent ? parent.width - width - 16 : 0)
-    y: isCompact ? (parent ? parent.height - height : 0) : 64
-    padding: 12
-
     onClosed: {
         if (root.layersModel && root.layersModel.drawerOpen) {
             root.layersModel.drawerOpen = false
         }
     }
 
-    enter: Transition {
-        ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "scale"; from: 0.94; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic }
-        }
-    }
-    exit: Transition {
-        ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "scale"; from: 1.0; to: 0.94; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.OutCubic }
-        }
-    }
+    headerActions: RowLayout {
+        spacing: 6
 
-    background: GlassSurface { radius: 18 }
-
-    ColumnLayout {
-        anchors.fill: parent
-        spacing: 8
-
-        // Compact phone swipe-down dismiss handle
-        Rectangle {
-            visible: root.isCompact
-            Layout.alignment: Qt.AlignHCenter
-            width: 40
-            height: 4
-            radius: 2
-            color: AnimaTokens.controlFillStrong
-
-            MouseArea {
-                anchors.fill: parent
-                anchors.margins: -12
-                property real startY: 0
-                onPressed: (mouse) => { startY = mouse.y }
-                onReleased: (mouse) => {
-                    if (mouse.y - startY > 40) {
-                        root.close()
-                    }
-                }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 6
-
-            Label {
-                text: qsTr("Layers")
-                color: root.colorTextPrimary
-                font.pixelSize: 16
-                font.weight: Font.DemiBold
-                Layout.fillWidth: true
-            }
-
-            // "+" Smart Layer Menu trigger
-            Button {
+        // "+" Smart Layer Menu trigger
+        Button {
                 text: qsTr("+")
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
@@ -451,5 +382,4 @@ Popup {
                 }
             }
         }
-    }
 }

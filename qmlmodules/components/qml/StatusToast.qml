@@ -8,26 +8,23 @@ import QtQuick.Controls
  * Non-blocking top-center status pill toast for transient gesture and tool feedback
  * (e.g., "Undid Paint Stroke", "Redid Paint Stroke", "Canvas-Only Mode",
  * "Alpha Lock On", "Copied to Clipboard").
+ * Batch 17: the pill chrome (glass fill + hairline rim + pill radius) is the
+ * shared FloatingSurface component, mirroring Figma 01_Components node 20:16.
  */
-Rectangle {
+FloatingSurface {
     id: root
 
     property string message: ""
     property int durationMs: 1800
     property real uiScale: 1.0
 
-    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
-    readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
 
     visible: opacity > 0.01
     opacity: 0
     enabled: false
     height: Math.max(36, Math.round(40 * uiScale))
-    radius: 20
-    color: colorSurfacePopover
-    border.width: 1
-    border.color: colorHairline
+    radius: height / 2
     implicitWidth: Math.min(parent ? parent.width - 32 : 360, toastLabel.implicitWidth + 32)
     width: implicitWidth
 

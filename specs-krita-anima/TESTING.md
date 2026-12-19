@@ -100,6 +100,18 @@ Also tracked for the same integration pass:
   binds only the pre-Batch-16 facades** — pass `comicPagesModel`,
   `comicDialogueModel`, `perspectiveFacade` from MockData when comic drawers
   are needed in the launcher preview (verified via offscreen probe instead).
+- **Batch 17 consolidation (no new host signals):** presentational extraction
+  mirroring Figma `01_Components` nodes 20:16/20:18/20:23 — `DrawerShell.qml`
+  now backs LayersDrawer (340dp, pinned-aware), ComicPagesDrawer and
+  ComicDialogueDrawer (280dp) with one scaffold; `ReadingOrderToggle.qml`
+  powers the Pages header (full LTR|RTL) and Dialogue sort arrow (compact);
+  `FloatingSurface.qml` is the chrome of StatusToast, the canvas-only Exit
+  pill and the phone brush mini-sheet popup. Icon-manifest dedupe: timeline
+  delete renders `trash` (fallback `⌫`), `rotate-ccw` = mirrored `rotate-cw`
+  → author 8 Batch-14 SVGs, not 10. All three components added to
+  `ANIMA_QML_NAMES` in BOTH check scripts (34 entries) and to the Qt 6 QML
+  source list; zero new tokens, zero MockData changes (purely presentational
+  by design, so G4 facade count stays 23).
 - **Export visibility (Batch 13 audit):** `kritaqmlcomponents` has no export
   header; keep libs/ui wiring QML-engine-side (`QQmlComponent` / context
   properties). Direct C++ instantiation requires

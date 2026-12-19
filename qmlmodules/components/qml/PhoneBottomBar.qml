@@ -126,11 +126,9 @@ Rectangle {
             x: Math.max(8, root.x + root.width - width - 8)
             y: root.y - height - 8
             padding: 12
-            background: Rectangle {
+            background: FloatingSurface {
                 radius: 16
-                color: AnimaTokens.popoverBg
-                border.width: 1
-                border.color: root.colorHairline
+                surfaceColor: AnimaTokens.popoverBg
             }
             contentItem: Column {
                 spacing: 6

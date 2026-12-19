@@ -206,6 +206,9 @@ if (QT_MAJOR_VERSION STREQUAL "6")
         qml/ComicPagesDrawer.qml
         qml/ComicDialogueDrawer.qml
         qml/PerspectivePopover.qml
+        qml/DrawerShell.qml
+        qml/FloatingSurface.qml
+        qml/ReadingOrderToggle.qml
         qml/SetupWizard.qml
         qml/DesktopShortcuts.qml
     )

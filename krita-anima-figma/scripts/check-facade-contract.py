@@ -38,7 +38,8 @@ ANIMA_QML_NAMES = {
     "AnimationTimelineDock.qml", "ComicModePill.qml", "AnimaCanvasShell.qml",
     "ColorDropOverlay.qml", "StatusToast.qml", "SetupWizard.qml",
     "DesktopShortcuts.qml", "ComicPagesDrawer.qml", "ComicDialogueDrawer.qml",
-    "PerspectivePopover.qml",
+    "PerspectivePopover.qml", "DrawerShell.qml", "FloatingSurface.qml",
+    "ReadingOrderToggle.qml",
 }
 
 # Explicit QML facade property -> C++ class name (not mechanically derivable,

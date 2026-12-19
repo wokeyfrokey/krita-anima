@@ -552,12 +552,7 @@ Item {
         rightPadding: 18
         Accessible.name: qsTr("Exit canvas-only view")
         onClicked: if (root.topBarFacade) root.topBarFacade.canvasOnly = false
-        background: Rectangle {
-            radius: 22
-            color: AnimaTokens.glassBg
-            border.width: 1
-            border.color: AnimaTokens.borderHairline
-        }
+        background: FloatingSurface { radius: 22 }
         contentItem: RowLayout {
             spacing: 6
             AnimaIcon {

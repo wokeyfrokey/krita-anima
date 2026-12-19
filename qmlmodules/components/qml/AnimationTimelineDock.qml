@@ -151,7 +151,7 @@ Rectangle {
                     Accessible.name: qsTr("Delete current frame")
                     onClicked: if (root.timelineFacade) root.timelineFacade.deleteCurrentFrame()
                     background: Rectangle { radius: 10; color: parent.pressed ? root.accentTint : AnimaTokens.borderHairline }
-                    contentItem: Label { id: delLbl; text: qsTr("⌫"); color: parent.enabled ? root.colorTextPrimary : root.colorTextSecondary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                    contentItem: AnimaIcon { id: delLbl; iconName: "trash"; size: AnimaTokens.iconSize; fallbackText: qsTr("⌫"); fallbackPixelSize: 12; color: parent.enabled ? root.colorTextPrimary : root.colorTextSecondary }
                 }
 
                 Button {

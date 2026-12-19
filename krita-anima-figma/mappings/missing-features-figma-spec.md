@@ -117,6 +117,12 @@ Add a page **`09_Future_v2_Roadmap`** containing only title frames + this list
 1.75–2px monoline). Fallback glyphs are defined in Batch 15 QML so preview
 works before SVG export.
 
+> **Batch 17 dedupe amendment (supersedes the list above for asset counts):**
+> `frame-delete` was dropped — the timeline delete button renders the existing
+> `trash` icon (`⌫` fallback); `rotate-ccw` was dropped — it reuses the
+> `rotate-cw` asset mirrored. Author **8** SVGs, not 10. See
+> `icon-manifest.md` § Missing-core-fixes icons.
+
 ## Token & gate compliance
 
 - Zero new tokens: all bindings resolve inside the existing 48-property
