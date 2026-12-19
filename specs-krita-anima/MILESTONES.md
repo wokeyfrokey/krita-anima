@@ -124,3 +124,7 @@ Remove `PUBLIC` widget dependencies from core engine libraries so headless or pu
 ## v2.5.0 — Final UI Sign-Off & Backend Handoff (`v2.5.0-handoff-ready`)
 - **Status:** UI & architecture signed off (static QA) — branch `chore/v2.5-backend-handoff`, tag `v2.5.0-handoff-ready`.
 - **Includes:** Final automated sweep recorded in `specs-krita-anima/TESTING.md` and complete 18-facade C++ integration contract in `specs-krita-anima/BACKEND_HANDOFF.md` (covering live `KisOpenGLCanvas2` mounting, Track B `AnimaBrushKeys.h`, Track C `CloudSyncProvider.h`, and future parity backlog).
+
+## v2.9.9.5 — Easy Windows Preview & Cloud Build Prep
+- **Status:** Complete (static QA) — branch `chore/v2.9.9.5-easy-build-preview`, tag `v2.9.9.5`.
+- **Includes:** `krita-anima-figma/preview/launch-preview.bat` (double-click zero-compile QML preview with auto `qml6.exe` discovery and aqtinstall fallback instructions), manual-only `.github/workflows/windows-exe-draft.yml` (cloud `krita.exe` build template: KDE Craft + `-DQT_MAJOR_VERSION=6 -DBUILD_TESTING=OFF` + `windeployqt` + Inno Setup steps pre-written and commented until the 3rdparty cache is attached), and `specs-krita-anima/WINDOWS_EASY_BUILD.md` (Option A preview / Option B `x64` & `arm64` `.exe` guide with the Qt 6 CMakeLists gating pre-compile note).

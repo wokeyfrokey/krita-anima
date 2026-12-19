@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Manual-only draft workflow template for building Windows krita.exe via KDE Craft / Qt 6.
+# Trigger manually from GitHub Actions (no push trigger to avoid unnecessary CI usage).
+
+name: Windows EXE Draft (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "Target Windows architecture"
+        required: false
+        default: "x64"
+        type: choice
+        options:
+          - x64
+          - arm64
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build environment note (draft template)
+        run: |
+          echo "This is a DRAFT template for building build\bin\krita.exe on Windows via KDE Craft + Qt 6."
+          echo "Requested arch: ${{ inputs.arch }} (x64 = AMD64; arm64 = Windows on ARM)"
+          echo "Planned CMake configure flags: -DQT_MAJOR_VERSION=6 -DBUILD_TESTING=OFF"
+          echo "Planned packaging step: windeployqt --qmldir qmlmodules\components\qml build\bin\krita.exe"
+          echo "The full Craft/CMake/windeployqt/Inno Setup steps below stay commented out until Krita's"
+          echo "3rdparty dependency cache is attached to this workflow (see commented steps)."
+
+      # ------------------------------------------------------------------
+      # Ready-to-enable steps: uncomment in order once the KDE Craft-based
+      # Qt 6 Windows toolchain and 3rdparty dependency cache are attached.
+      # ------------------------------------------------------------------
+      # - name: Install KDE Craft + Visual Studio toolchain
+      #   shell: pwsh
+      #   run: |
+      #     # Install the KDE Craft base and the 'critical' dev recipe set:
+      #     # craft init --non-interactive && craft install -y kde-structure.craft
+      #     # Then run: craft install -y dev\qt6 krita
+      #     Write-Host "TODO: attach Craft root + binary 3rdparty dependency cache for ${{ inputs.arch }}"
+      #
+      # - name: Configure with CMake (Qt 6, no tests)
+      #   shell: pwsh
+      #   run: |
+      #     cmake -S . -B build -G Ninja `
+      #       -DQT_MAJOR_VERSION=6 `
+      #       -DBUILD_TESTING=OFF `
+      #       -DCMAKE_BUILD_TYPE=Release
+      #
+      # - name: Build krita.exe
+      #   shell: pwsh
+      #   run: cmake --build build --target krita
+      #
+      # - name: Package Qt runtime with windeployqt
+      #   shell: cmd
+      #   run: windeployqt --qmldir qmlmodules\components\qml build\bin\krita.exe
+      #
+      # - name: Wrap build\bin into krita-anima-setup.exe (Inno Setup)
+      #   shell: pwsh
+      #   run: |
+      #     # choco install innosetup   # available on windows-latest runners
+      #     iscc packaging/windows/krita-anima-setup.iss
+
+      - name: Placeholder note (artifact upload disabled)
+        run: |
+          echo "No artifact produced yet: this draft only validates the workflow shape."
+          echo "Enable the commented steps above, then re-enable the upload-artifact step below."
+
+      # - name: Upload Windows build artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: krita-anima-windows-${{ inputs.arch }}
+      #     path: |
+      #       build/bin/krita.exe
+      #       dist/krita-anima-setup.exe
+      #     if-no-files-found: warn
