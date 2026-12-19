@@ -28,6 +28,8 @@ QtObject {
     readonly property color textSecondary: "#98989D"
     readonly property color handleResting: "#E5E5EA"
     readonly property color sliderFill: "#636366"
+    readonly property color controlFill: "#14FFFFFF"
+    readonly property color controlFillStrong: "#24FFFFFF"
     readonly property color canvasWell: "#0F0F10"
 
     // ---- layout ----
@@ -38,6 +40,8 @@ QtObject {
     readonly property int sidebarMargin: 12
     readonly property string sidebarPosition: "left"
     readonly property int sliderTrackWidth: 10
+    readonly property int sliderCapsuleWidth: 32
+    readonly property int sliderValueBarWidth: 24
     readonly property int sliderHandleWidth: 28
     readonly property int sliderHandleHeight: 12
     readonly property int touchTargetMin: 44

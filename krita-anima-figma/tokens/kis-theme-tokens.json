@@ -21,6 +21,8 @@
     "textSecondary": "#98989D",
     "handleResting": "#E5E5EA",
     "sliderFill": "#636366",
+    "controlFill": "#14FFFFFF",
+    "controlFillStrong": "#24FFFFFF",
     "canvasWell": "#0F0F10"
   },
   "layout": {
@@ -31,6 +33,8 @@
     "sidebarMargin": 12,
     "sidebarPosition": "left",
     "sliderTrackWidth": 10,
+    "sliderCapsuleWidth": 32,
+    "sliderValueBarWidth": 24,
     "sliderHandleWidth": 28,
     "sliderHandleHeight": 12,
     "touchTargetMin": 44,

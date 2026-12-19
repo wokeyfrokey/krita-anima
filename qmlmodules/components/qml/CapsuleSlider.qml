@@ -5,11 +5,13 @@ import QtQuick
 import QtQuick.Controls
 
 /**
- * AnimaGlass / CapsuleSlider — tablet-grade slider, no giant white balls.
- * Slim 10dp pill track (trackBg, fill sliderFill, accentBlue while dragging)
- * with a wide horizontal-bar thumb (28x12 on vertical sliders, handleResting
- * resting, accentBlue dragging) that springs on press and a floating
- * live-value badge that fades/slides in over badgeFadeMs while dragging.
+ * AnimaGlass / CapsuleSlider — 1:1 port of Figma "SliderCapsule"
+ * (xAiIHOCdzNChD6awdwaDH4 node 1:243: vertical capsule slider for Brush Size
+ * & Opacity in ThumbSidebar). 32dp pill container (controlFill, 1dp hairline
+ * rim that turns accentBlue while dragging) with a 24dp bottom-anchored value
+ * bar (controlFillStrong resting, accentBlue active) as the sole value
+ * indicator — the design has no separate thumb, so the handle is an invisible
+ * >=44dp hit target carrying the floating live-value badge (badgeFadeMs fade).
  * Keeps Slider's from/to/value/stepSize/orientation API.
  */
 Slider {
@@ -25,58 +27,53 @@ Slider {
         ? value.toFixed(badgeDecimals)
         : Math.round(value).toString()) + unit
 
-    implicitWidth: horizontal ? 180 : Math.max(44, 10 + 34)
-    implicitHeight: horizontal ? Math.max(44, 10 + 22) : 140
+    implicitWidth: horizontal ? 180 : Math.max(AnimaTokens.touchTargetMin, AnimaTokens.sliderCapsuleWidth + 12)
+    implicitHeight: horizontal ? Math.max(AnimaTokens.touchTargetMin, AnimaTokens.sliderCapsuleWidth + 12) : 140
 
     background: Rectangle {
         readonly property bool horiz: control.horizontal
         x: horiz ? control.leftPadding : control.leftPadding + (control.availableWidth - width) / 2
         y: horiz ? control.topPadding + (control.availableHeight - height) / 2 : control.topPadding
-        width: horiz ? control.availableWidth : AnimaTokens.sliderTrackWidth
-        height: horiz ? AnimaTokens.sliderTrackWidth : control.availableHeight
-        radius: AnimaTokens.radiusSliderTrack
-        color: AnimaTokens.trackBg
+        width: horiz ? control.availableWidth : AnimaTokens.sliderCapsuleWidth
+        height: horiz ? AnimaTokens.sliderCapsuleWidth : control.availableHeight
+        radius: AnimaTokens.radiusPill
+        color: AnimaTokens.controlFill
+        border.width: 1
+        border.color: control.pressed ? AnimaTokens.accentBlue : AnimaTokens.borderHairline
+        Behavior on border.color {
+            ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+        }
 
-        // Fill from the active end (bottom for vertical, left for horizontal).
+        // Value bar: 24dp pill anchored to the active end (bottom for
+        // vertical, left for horizontal); its length is the value read-out.
+        // Inset = Figma's 4dp container padding ((32 - 24) / 2).
+        readonly property real inset: (AnimaTokens.sliderCapsuleWidth - AnimaTokens.sliderValueBarWidth) / 2
         Rectangle {
-            width: parent.horiz ? Math.max(AnimaTokens.sliderTrackWidth, parent.width * control.position) : parent.width
-            height: parent.horiz ? parent.height : Math.max(AnimaTokens.sliderTrackWidth, parent.height * control.position)
-            x: 0
-            y: parent.horiz ? 0 : parent.height - height
-            radius: AnimaTokens.radiusSliderTrack
-            color: control.pressed ? AnimaTokens.accentBlue : AnimaTokens.sliderFill
+            width: parent.horiz ? Math.max(AnimaTokens.sliderValueBarWidth, (parent.width - 2 * parent.inset) * control.position) : AnimaTokens.sliderValueBarWidth
+            height: parent.horiz ? AnimaTokens.sliderValueBarWidth : Math.max(AnimaTokens.sliderValueBarWidth, (parent.height - 2 * parent.inset) * control.position)
+            x: parent.horiz ? parent.inset : (parent.width - width) / 2
+            y: parent.horiz ? (parent.height - height) / 2 : parent.height - parent.inset - height
+            radius: AnimaTokens.radiusPill
+            color: control.pressed ? AnimaTokens.accentBlue : AnimaTokens.controlFillStrong
             Behavior on color {
                 ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
             }
         }
     }
 
+    // Invisible >=44dp touch target (the design exposes no thumb); it still
+    // tracks visualPosition so the floating badge follows the value.
     handle: Rectangle {
         readonly property bool horiz: control.horizontal
-        // Wide pill BAR: 28x12 on vertical sliders, 12x28 on horizontal ones.
-        width: horiz ? AnimaTokens.sliderHandleHeight : AnimaTokens.sliderHandleWidth
-        height: horiz ? AnimaTokens.sliderHandleWidth : AnimaTokens.sliderHandleHeight
+        implicitWidth: AnimaTokens.touchTargetMin
+        implicitHeight: AnimaTokens.touchTargetMin
+        color: "transparent"
         x: horiz
            ? control.leftPadding + control.visualPosition * (control.availableWidth - width)
            : control.leftPadding + (control.availableWidth - width) / 2
         y: horiz
            ? control.topPadding + (control.availableHeight - height) / 2
            : control.topPadding + control.visualPosition * (control.availableHeight - height)
-        radius: AnimaTokens.radiusSliderHandle
-        color: control.pressed ? AnimaTokens.accentBlue : AnimaTokens.handleResting
-        border.width: 1
-        border.color: "#33000000"
-        scale: control.pressed ? 1.08 : 1.0
-        Behavior on color {
-            ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
-        }
-        Behavior on scale {
-            SpringAnimation {
-                spring: AnimaTokens.motionSpringStiffness
-                damping: AnimaTokens.motionSpringDamping
-                epsilon: 0.001
-            }
-        }
 
         // Floating live-value badge — fades/slides in as the drag starts and
         // back out on release (badgeFadeMs), instead of popping on/off.
