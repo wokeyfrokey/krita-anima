@@ -4,12 +4,19 @@ Zero manual C++ compiling is required to preview the UI; a full Windows `.exe` i
 
 ## Option A — Double-Click Preview (2 min)
 
-1. Double-click (or run from `cmd`) `krita-anima-figma\preview\launch-preview.bat`.
-2. The script locates `qml6.exe` on your `PATH` or in `C:\Qt\*\msvc2022_64\bin` and launches
-   `MockLauncher.qml` with the preview directory as its QML import path (`-I`).
-3. If Qt 6 is not installed yet, the script prints the two one-time install commands
-   (`pip install aqtinstall`, then `aqt install-qt windows desktop 6.8.0 win64_msvc2022_64 -O C:\Qt`)
-   — no Visual Studio, no C++ compiling, no CMake configure.
+**Primary — `auto-preview.bat` (self-installing):**
+
+1. Double-click `krita-anima-figma\preview\auto-preview.bat`.
+2. The script checks `C:\Qt\6.8.0\msvc2022_64\bin\qml6.exe` (then `qml6.exe` on your `PATH`).
+   If Qt 6 is missing it auto-installs it once: `python -m pip install aqtinstall`, then
+   `python -m aqt install-qt windows desktop 6.8.0 win64_msvc2022_64 -O C:\Qt`
+   (~700 MB–1.2 GB download, first run only — no Visual Studio, no C++ compiling, no CMake configure).
+3. It then launches `MockLauncher.qml` with the preview directory as its QML import path (`-I`).
+   The only prerequisite is Python from python.org on `PATH` for the one-time install.
+
+**Passive alternative — `launch-preview.bat`:** for PCs that already have Qt 6 installed.
+It only locates `qml6.exe` (`PATH` or `C:\Qt\*\msvc2022_64\bin`) and launches the preview,
+printing the two aqtinstall commands (without running them) if Qt 6 is missing.
 
 The launcher window shows the full interactive UI shell (top chrome, canvas viewport,
 gallery, thumb sidebar, layers drawer) driven entirely by `MockData.qml`.

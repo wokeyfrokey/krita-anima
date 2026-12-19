@@ -6,6 +6,18 @@ Launch and interactively test the real Qt 6 QML views (`qmlmodules/components/qm
 
 ## Launch Command
 
+Windows (recommended, one click):
+
+```bat
+krita-anima-figma\preview\auto-preview.bat
+```
+
+Auto-installs `aqtinstall` + Qt 6.8.0 (`win64_msvc2022_64`) into `C:\Qt` on first run if
+missing, then launches the preview. Use the passive `krita-anima-figma\preview\launch-preview.bat`
+instead if Qt 6 is already installed (it never downloads anything).
+
+macOS / Linux:
+
 ```bash
 bash krita-anima-figma/preview/launch-preview.sh
 ```
