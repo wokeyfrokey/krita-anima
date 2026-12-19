@@ -129,3 +129,37 @@ One QML codebase adapts cleanly across form factors once `AndroidManifest.xml` `
 
 ### Popup Implementation Note
 During Phase 2 (`KisQQuickWidget` host), popovers must handle the existing `qmlmodules/components/qml/+qquickwidget/PopupBase.qml` workaround. After moving to a full Qt Quick scene/underlay (if triggered by the Phase 2 Go/No-Go gate), migrate all popovers to native Qt Quick `Popup`/`Drawer` items with uniform backdrop dim and auto-dismiss behavior.
+
+---
+
+## 6. Direct-Manipulation & Krita-Exclusive Powerhouse Features
+
+### Additional Direct-Manipulation Interactions (Target Parity)
+- **Color Drop Fill:** Dragging the active color dot from the floating top bar directly onto an enclosed canvas area fills it; dragging left/right while holding adjusts the fill threshold live.
+- **Direct Layer Gestures:** Swipe-left on a layer row for quick actions (Lock, Duplicate, Delete); two-finger swipe-right on a layer row to toggle Alpha Lock; drag-and-drop to reorder or clip.
+- **Quick-Pinch Snap-to-Fit:** Fast two-finger inward pinch snaps the canvas cleanly to fit the viewport.
+
+### Krita-Exclusive Features — Touch-First Mobile Design
+
+These capabilities differentiate `krita-anima` from streamlined mobile illustration apps while staying strictly touch-first and free of shrunk desktop dialogs:
+
+| Krita-Exclusive Feature | Why Streamlined Mobile Apps Lack It | Touch-First Mobile Design for `krita-anima` |
+| :--- | :--- | :--- |
+| **1. Non-Destructive Filter Layers & Filter Masks** | Most mobile apps only apply destructive adjustments (baking blur/curves directly into pixels). | Inside the **Layers Drawer**, add a `+` quick-sheet option for **Filter Layer / Mask**. Tapping it opens the filter's compact QML slider bar docked at the bottom edge so users tweak live values over the canvas and toggle/reorder it like any normal layer. |
+| **2. True Vector Layers & Text Editing** | Mobile raster apps treat text and shapes as flattened or limited raster stamps. | Selecting a vector/text layer morphs the floating top bar contextually to show **Fill / Stroke / Node Edit / Alignment** icons—no permanent vector docker clutter. Reuse `plugins/dockers/textproperties`'s existing QML foundation (44 `.qml` files) as a bottom sheet. |
+| **3. Color-Managed Proofing & Deep Color Spaces (CMYK, LAB, 16/32-bit float, HDR)** | Mobile illustration apps stick mostly to sRGB/P3 8-bit raster canvases. | Place a clean **Color Profile & Soft Proof** pill inside **Actions → Canvas** with a one-tap **Gamut Warning / Soft Proof** toggle; keep ICC/bit-depth pickers tucked behind an "Advanced" disclosure in the **New Canvas** sheet. |
+| **4. Multi-Engine Brush Architecture (15+ Engines)** | Standard mobile apps run a single unified brush shader/engine. | Keep the streamlined 2-column **Brush Library** for browsing; inside **Brush Studio**, display only the relevant tab group for the *active* engine (backed by existing `lager::` paintop models in `plugins/paintops/libpaintop` [94 files]), hiding irrelevant parameters automatically. |
+| **5. Full 2D Frame-by-Frame Animation Timeline** | Most streamlined drawing apps omit full animation or split it into a separate app. | Add a **collapsible Animation Bar** anchored to the bottom edge (toggled from Actions or a 1-tap icon): horizontal filmstrip with large touchable keyframe cells, big Play/Pause + Prev/Next Frame buttons, and a slide-up **Onion Skin** slider drawer. |
+| **6. Full Transform Mask & Mesh / Cage Deform** | Mobile apps usually offer only basic Uniform/Freeform/Distort/Warp transforms. | Keep Transform as a single top-bar icon that opens a **bottom pill bar**: `Freeform · Distort · Warp · Cage · Mesh · Liquify`, plus an explicit **Non-Destructive (Transform Mask)** toggle beside Apply/Cancel. |
+| **7. Advanced Layer Types (Clone, File, Group Pass-Through, Colorize Mask)** | Typically limited to raster layers and basic groups/clipping. | In the **Layers Drawer** `+` menu, group standard **Paint / Group** at the top and a compact **Smart Layers** section (`Filter`, `Clone`, `Vector`, `Colorize Mask`). For **Colorize Mask**, show a single floating **Update / Convert to Paint** pill on canvas while editing. |
+| **8. Built-In Multibrush / Mirror / Perspective Assistants** | Usually limited to basic 2D symmetry guides (Vertical, Horizontal, Quadrant, Radial). | Expose Krita's **Assistants** (Vanishing Point, Fisheye, Curvilinear, Ellipse, Parallel Ruler) from **Actions → Drawing Guides** with a **Snap Strength** toggle and large circular touch drag handles directly on canvas. |
+| **9. Python Scripting / Custom Automation** | Mobile drawing apps rarely expose a real scripting engine. | Surface an optional **Quick Scripts / Macros** tab inside the **Radial Quick Menu** or **Actions** popover so users can pin custom Python/action automations as one-tap touch buttons. |
+| **10. Pop-Up Palette (Radial Favorite Ring)** | Streamlined mobile apps rely on rectangular popovers; Krita already has a native radial palette. | Rebuild `KisPopupPalette` (`libs/ui/kis_popup_palette.h`) in QML as a customizable thumb/stylus radial menu combining favorite brushes, color disc, and one-tap actions right where the stylus lands. |
+
+---
+
+## 7. Design Principle: Progressive Disclosure
+
+- On launch and during everyday sketching, `krita-anima` stays **clean, fast, and uncluttered** (canvas-first chrome, transient popovers, touch-sized controls).
+- One tap deeper—inside contextual bottom pills, smart layer sheets, and engine-aware brush drawers—artists unlock **100% of Krita's desktop-grade engine** without ever fighting a shrunk Qt Widgets dialog.
+
