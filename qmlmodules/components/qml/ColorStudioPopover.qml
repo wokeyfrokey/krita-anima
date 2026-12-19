@@ -26,6 +26,10 @@ Item {
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    //! Accent-derived press/active tints computed from AnimaTokens.accentBlue so
+    //! no literal hex is introduced (translucent-accent values are shared with
+    //! out-of-scope files and cannot be minted as canonical tokens).
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
     Popup {
         id: studioPopup
@@ -33,8 +37,8 @@ Item {
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        width: root.isCompact ? root.width : 360
-        height: root.isCompact ? Math.min(460, root.height * 0.65) : 440
+        width: root.isCompact ? root.width : 300
+        height: root.isCompact ? Math.min(460, root.height * 0.65) : 368
         x: root.isCompact ? 0 : root.width - width - 16
         y: root.isCompact ? root.height - height : 64
         padding: 12
@@ -47,14 +51,14 @@ Item {
 
         enter: Transition {
             ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
-                NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic }
             }
         }
         exit: Transition {
             ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 140; easing.type: Easing.OutCubic }
-                NumberAnimation { property: "scale"; from: 1.0; to: 0.96; duration: 140; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; from: 1.0; to: 0.96; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.OutCubic }
             }
         }
 
@@ -71,7 +75,7 @@ Item {
                 width: 40
                 height: 4
                 radius: 2
-                color: "#55FFFFFF"
+                color: AnimaTokens.controlFillStrong
 
                 MouseArea {
                     anchors.fill: parent
@@ -113,7 +117,7 @@ Item {
                             radius: 9
                             x: 16
                             y: 16
-                            color: root.colorFacade ? root.colorFacade.backgroundColor : "#FFFFFF"
+                            color: root.colorFacade ? root.colorFacade.backgroundColor : AnimaTokens.textPrimary
                             border.width: 1
                             border.color: root.colorHairline
                         }
@@ -125,7 +129,7 @@ Item {
                             y: 8
                             color: root.colorFacade ? root.colorFacade.foregroundColor : root.colorAccent
                             border.width: 1.5
-                            border.color: "#FFFFFF"
+                            border.color: AnimaTokens.textPrimary
                         }
                     }
                 }
@@ -149,7 +153,7 @@ Item {
                     }
                     background: Rectangle {
                         radius: 10
-                        color: (root.colorFacade && root.colorFacade.miniPaletteDetached) ? "#380A84FF" : root.colorSurfaceCard
+                        color: (root.colorFacade && root.colorFacade.miniPaletteDetached) ? root.accentTint : root.colorSurfaceCard
                         border.width: 1
                         border.color: root.colorHairline
                     }
@@ -172,7 +176,7 @@ Item {
                     onClicked: studioPopup.close()
                     background: Rectangle {
                         radius: 10
-                        color: parent.pressed ? "#33FFFFFF" : "transparent"
+                        color: parent.pressed ? AnimaTokens.controlFillStrong : "transparent"
                     }
                     contentItem: Label {
                         text: parent.text
@@ -202,7 +206,7 @@ Item {
                         }
                         background: Rectangle {
                             radius: 10
-                            color: parent.active ? "#380A84FF" : "transparent"
+                            color: parent.active ? root.accentTint : "transparent"
                         }
                         contentItem: Label {
                             text: modelData
