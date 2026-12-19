@@ -68,6 +68,12 @@ QVariant KisLayersDrawerModel::data(const QModelIndex &index, int role) const
         return m_nodeModel->data(srcIdx, KisNodeModel::AspectRatioRole);
     case InfoTextRole:
         return m_nodeModel->data(srcIdx, KisNodeModel::InfoTextRole);
+    case LockedRole:
+        return node ? node->userLocked() : false;
+    case AlphaLockedRole:
+        return false;
+    case BlendModeRole:
+        return node ? node->compositeOpId() : QStringLiteral("normal");
     default:
         return QVariant();
     }
@@ -81,7 +87,10 @@ QHash<int, QByteArray> KisLayersDrawerModel::roleNames() const
         { VisibleRole, "visible" },
         { OpacityRole, "opacity" },
         { AspectRatioRole, "aspectRatio" },
-        { InfoTextRole, "infoText" }
+        { InfoTextRole, "infoText" },
+        { LockedRole, "locked" },
+        { AlphaLockedRole, "alphaLocked" },
+        { BlendModeRole, "blendMode" }
     };
 }
 
@@ -97,6 +106,23 @@ int KisLayersDrawerModel::activeRow() const
         }
     }
     return -1;
+}
+
+QStringList KisLayersDrawerModel::blendModes() const
+{
+    return {
+        QStringLiteral("Normal"),
+        QStringLiteral("Multiply"),
+        QStringLiteral("Screen"),
+        QStringLiteral("Overlay"),
+        QStringLiteral("Darken"),
+        QStringLiteral("Lighten"),
+        QStringLiteral("Color Dodge"),
+        QStringLiteral("Color Burn"),
+        QStringLiteral("Soft Light"),
+        QStringLiteral("Hard Light"),
+        QStringLiteral("Add")
+    };
 }
 
 bool KisLayersDrawerModel::drawerOpen() const
@@ -139,6 +165,58 @@ void KisLayersDrawerModel::toggleVisibility(int row)
     if (node) {
         node->setVisible(!node->visible());
         Q_EMIT dataChanged(index(row, 0), index(row, 0), { VisibleRole });
+    }
+}
+
+void KisLayersDrawerModel::toggleLock(int row)
+{
+    if (!m_nodeModel || row < 0 || row >= m_nodeModel->rowCount()) {
+        return;
+    }
+    const QModelIndex srcIdx = m_nodeModel->index(row, 0);
+    const KisNodeSP node = m_nodeModel->nodeFromIndex(srcIdx);
+    if (node) {
+        node->setUserLocked(!node->userLocked());
+        Q_EMIT dataChanged(index(row, 0), index(row, 0), { LockedRole });
+    }
+}
+
+void KisLayersDrawerModel::toggleAlphaLock(int row)
+{
+    if (!m_nodeModel || row < 0 || row >= m_nodeModel->rowCount()) {
+        return;
+    }
+    Q_EMIT sigToggleAlphaLockRequested(row);
+}
+
+void KisLayersDrawerModel::setLayerBlendMode(int row, const QString &blendMode)
+{
+    if (!m_nodeModel || row < 0 || row >= m_nodeModel->rowCount()) {
+        return;
+    }
+    Q_EMIT sigSetBlendModeRequested(row, blendMode);
+}
+
+void KisLayersDrawerModel::duplicateLayer(int row)
+{
+    if (!m_nodeModel || row < 0 || row >= m_nodeModel->rowCount()) {
+        return;
+    }
+    Q_EMIT sigDuplicateLayerRequested(row);
+}
+
+void KisLayersDrawerModel::deleteLayer(int row)
+{
+    if (!m_nodeModel || row < 0 || row >= m_nodeModel->rowCount()) {
+        return;
+    }
+    Q_EMIT sigDeleteLayerRequested(row);
+}
+
+void KisLayersDrawerModel::addLayer(const QString &layerType)
+{
+    if (!layerType.isEmpty()) {
+        Q_EMIT sigAddLayerRequested(layerType);
     }
 }
 

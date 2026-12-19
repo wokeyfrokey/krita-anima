@@ -1,0 +1,109 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+#ifndef KIS_ACTIONS_FACADE_H
+#define KIS_ACTIONS_FACADE_H
+
+#include <QObject>
+#include <QString>
+#include <QtQml/qqmlregistration.h>
+
+/**
+ * @brief QML-facing facade for the v1.0.0 @c ActionsPopover (Canvas, Share/Export, Prefs).
+ */
+class KisActionsFacade : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+
+    Q_PROPERTY(bool popoverOpen READ popoverOpen WRITE setPopoverOpen NOTIFY popoverOpenChanged)
+    Q_PROPERTY(QString activeTab READ activeTab WRITE setActiveTab NOTIFY activeTabChanged)
+    Q_PROPERTY(bool referenceVisible READ referenceVisible WRITE setReferenceVisible NOTIFY referenceVisibleChanged)
+    Q_PROPERTY(bool guidesVisible READ guidesVisible WRITE setGuidesVisible NOTIFY guidesVisibleChanged)
+    Q_PROPERTY(bool softProofEnabled READ softProofEnabled WRITE setSoftProofEnabled NOTIFY softProofEnabledChanged)
+    Q_PROPERTY(bool transparentBackground READ transparentBackground WRITE setTransparentBackground NOTIFY transparentBackgroundChanged)
+    Q_PROPERTY(bool sidebarOnRight READ sidebarOnRight WRITE setSidebarOnRight NOTIFY sidebarOnRightChanged)
+    Q_PROPERTY(bool touchGesturesEnabled READ touchGesturesEnabled WRITE setTouchGesturesEnabled NOTIFY touchGesturesEnabledChanged)
+
+public:
+    explicit KisActionsFacade(QObject *parent = nullptr);
+    ~KisActionsFacade() override = default;
+
+    bool popoverOpen() const;
+    void setPopoverOpen(bool open);
+
+    QString activeTab() const;
+    void setActiveTab(const QString &tab);
+
+    bool referenceVisible() const;
+    void setReferenceVisible(bool visible);
+
+    bool guidesVisible() const;
+    void setGuidesVisible(bool visible);
+
+    bool softProofEnabled() const;
+    void setSoftProofEnabled(bool enabled);
+
+    bool transparentBackground() const;
+    void setTransparentBackground(bool enabled);
+
+    bool sidebarOnRight() const;
+    void setSidebarOnRight(bool right);
+
+    bool touchGesturesEnabled() const;
+    void setTouchGesturesEnabled(bool enabled);
+
+    /** @brief Requests opening the Crop/Resize canvas dialog. */
+    Q_INVOKABLE void requestCropResize();
+
+    /** @brief Requests flipping the canvas view horizontally. */
+    Q_INVOKABLE void flipHorizontal();
+
+    /** @brief Requests flipping the canvas view vertically. */
+    Q_INVOKABLE void flipVertical();
+
+    /** @brief Requests showing document info (dimensions, DPI, color space). */
+    Q_INVOKABLE void requestCanvasInfo();
+
+    /**
+     * @brief Requests exporting the active document in the specified format.
+     * @param format One of @c "png", @c "jpg", @c "psd", or @c "kra".
+     */
+    Q_INVOKABLE void exportDocument(const QString &format);
+
+    /** @brief Requests opening the stylus pressure curve settings view. */
+    Q_INVOKABLE void openPressureCurve();
+
+    /** @brief Dismisses the popover on outside canvas touch. */
+    Q_INVOKABLE void dismiss();
+
+Q_SIGNALS:
+    void popoverOpenChanged();
+    void activeTabChanged();
+    void referenceVisibleChanged();
+    void guidesVisibleChanged();
+    void softProofEnabledChanged();
+    void transparentBackgroundChanged();
+    void sidebarOnRightChanged();
+    void touchGesturesEnabledChanged();
+
+    void sigCropResizeRequested();
+    void sigFlipHorizontalRequested();
+    void sigFlipVerticalRequested();
+    void sigCanvasInfoRequested();
+    void sigExportRequested(const QString &format, bool transparentBackground);
+    void sigPressureCurveRequested();
+
+private:
+    bool m_popoverOpen = false;
+    QString m_activeTab = QStringLiteral("Canvas");
+    bool m_referenceVisible = false;
+    bool m_guidesVisible = false;
+    bool m_softProofEnabled = false;
+    bool m_transparentBackground = false;
+    bool m_sidebarOnRight = false;
+    bool m_touchGesturesEnabled = true;
+};
+
+#endif // KIS_ACTIONS_FACADE_H

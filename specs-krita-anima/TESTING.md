@@ -227,6 +227,20 @@ Exact read-only counts recorded before Phase 1 modifications:
 - [ ] **Detachable Mini-Palette:** Only visible in expanded mode (`width >= 600dp`), drags cleanly, and swaps active foreground color.
 - [ ] **Phone / Tablet Layouts:** Compact mode (`width < 600dp`) renders bottom-anchored sheets with swipe-down dismiss on Color Studio; all interactive controls `>= 44–48dp`.
 
+---
+
+## v1.0.0 Core UI Verification (`2026-12-19`, branch `feat/v1-core-ui-complete`)
+
+- [ ] **`TopBar.qml`:** Left cluster (Gallery, Actions, Adjust, Select, Xform) and Right cluster (B, S, E, L, Active Color dot) trigger corresponding facades/popovers; middle gap passes events to canvas.
+- [ ] **`ActionsPopover.qml`:** Canvas, Export (`PNG`, `JPG`, `PSD`, `KRA`), and Prefs tabs render cleanly and auto-dismiss on outside canvas touch.
+- [ ] **`AdjustmentsPopover.qml`:** Selecting any adjustment opens the live bottom slider bar; `Filter Layer` toggle emits `asFilterLayer` accurately on Apply.
+- [ ] **`SelectionBar.qml`:** Modes and actions emit cleanly; `Done` hides the floating pill.
+- [ ] **`TransformBar.qml`:** Modes, `Mask` toggle, Flip H/V, Reset, Cancel, and Apply emit cleanly; `Apply`/`Cancel` hide the floating pill.
+- [ ] **`LayersDrawer.qml`:** Swipe-left reveals `Lock`/`Dup`/`Del`; `+` opens Smart Layer menu (`Paint`, `Group`, `Filter Layer`, `Vector Layer`, `Clone Layer`, `Colorize Mask`); inline Blend Mode picker and Alpha Lock toggle work cleanly.
+- [ ] **`PhoneBottomBar.qml`:** Displays only when `width < 600dp`; `TopBar` and `ThumbSidebar` hide automatically in compact mode.
+- [ ] **`AnimaCanvasShell.qml`:** All 10 v1.0.0 components + Phase 4 popovers mount cleanly; `dismissAllPopovers()` dismisses every unpinned overlay; `showToast()` displays non-blocking pill toast.
+
+
 
 
 

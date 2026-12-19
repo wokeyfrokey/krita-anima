@@ -41,6 +41,16 @@ if (QT_MAJOR_VERSION STREQUAL "6")
             KisRadialMenuFacade.h
             KisEyedropperLoupeFacade.cpp
             KisEyedropperLoupeFacade.h
+            KisTopBarFacade.cpp
+            KisTopBarFacade.h
+            KisActionsFacade.cpp
+            KisActionsFacade.h
+            KisAdjustmentsFacade.cpp
+            KisAdjustmentsFacade.h
+            KisSelectionBarFacade.cpp
+            KisSelectionBarFacade.h
+            KisTransformBarFacade.cpp
+            KisTransformBarFacade.h
 
     )
 
@@ -154,6 +164,15 @@ if (QT_MAJOR_VERSION STREQUAL "6")
         qml/ColorStudioPopover.qml
         qml/RadialQuickMenu.qml
         qml/EyedropperLoupe.qml
+        qml/TopBar.qml
+        qml/ActionsPopover.qml
+        qml/AdjustmentsPopover.qml
+        qml/SelectionBar.qml
+        qml/TransformBar.qml
+        qml/ColorDropOverlay.qml
+        qml/StatusToast.qml
+        qml/PhoneBottomBar.qml
+        qml/AnimaCanvasShell.qml
     )
     target_link_libraries(kritaqmlcomponents
         PRIVATE
