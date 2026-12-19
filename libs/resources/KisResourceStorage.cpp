@@ -7,7 +7,7 @@
 
 #include "KisResourceStorage.h"
 
-#include <QApplication>
+#include <QCoreApplication>
 #include <QDebug>
 #include <QFileInfo>
 #include <QUuid>

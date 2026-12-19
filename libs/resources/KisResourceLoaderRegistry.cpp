@@ -6,7 +6,7 @@
 
 #include "KisResourceLoaderRegistry.h"
 
-#include <QApplication>
+#include <QCoreApplication>
 #include <QString>
 #include <QDebug>
 

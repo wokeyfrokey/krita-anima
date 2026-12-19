@@ -6,13 +6,12 @@
 
 #include "KisResourceLocator.h"
 
-#include <QApplication>
+#include <QCoreApplication>
 #include <QDebug>
 #include <QList>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
-#include <QMessageBox>
 #include <QVersionNumber>
 #include <QSqlQuery>
 #include <QSqlError>

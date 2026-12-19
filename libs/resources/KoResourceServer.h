@@ -17,7 +17,7 @@
 #include <QString>
 #include <QList>
 #include <QFileInfo>
-#include <QApplication>
+#include <QCoreApplication>
 #include <QThread>
 #include <QDir>
 #include <QTemporaryFile>

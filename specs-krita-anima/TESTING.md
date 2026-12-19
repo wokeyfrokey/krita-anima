@@ -155,5 +155,18 @@ Exact read-only counts recorded before Phase 1 modifications:
 - [ ] **Touch Target Audit:** All interactive controls use `>= 44dp` (`48dp` for Gallery `+` button, preset rows, and Thumb Sidebar buttons/sliders).
 - [ ] **Environment Build Note:** Full Qt 6 Android CMake/Gradle compile not run in this container (Qt 6 SDK/NDK not pre-installed).
 
+---
+
+## Phase 3 — PR #1 Verification (`kritaresources`, `2026-12-19`, branch `phase-3/decouple-kritaresources`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **No `QMessageBox` / `QApplication` / `Qt::Widgets`** | `rg -n "QMessageBox\|#include\s*<QApplication>\|Qt::Widgets\|Qt\\\$\{QT_MAJOR_VERSION\}::Widgets" libs/resources/` | **PASS — 0 matches** |
+| **CMake link removal** | `libs/resources/CMakeLists.txt` | **PASS** — `Qt${QT_MAJOR_VERSION}::Widgets` removed from `PUBLIC` link libraries |
+| **Headless error handling** | `libs/resources/KisResourceCacheDb.cpp:352` | **PASS** — `QMessageBox::critical(...)` replaced with `qCritical().noquote()` |
+| **Dead includes removed** | `KisResourceLocator.cpp`, `KoResourceBundle.cpp` | **PASS** — 2 unused `#include <QMessageBox>` lines deleted |
+| **QCoreApplication swap** | `KisResourceStorage.cpp`, `KisResourceLoaderRegistry.cpp`, `KoResourceServer.h`, `KisResourceLocator.cpp`, `KisRequiredResourcesOperators.cpp` | **PASS** — 5 `#include <QApplication>` replaced with `#include <QCoreApplication>` |
+
+
 
 

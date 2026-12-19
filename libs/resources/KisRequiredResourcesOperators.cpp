@@ -6,7 +6,7 @@
 
 #include "KisRequiredResourcesOperators.h"
 
-#include <QApplication>
+#include <QCoreApplication>
 #include <QBuffer>
 #include <QThread>
 #include <KisLocalStrokeResources.h>
