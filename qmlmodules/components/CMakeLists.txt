@@ -172,6 +172,7 @@ ecm_target_qml_sources(kritaqmlcomponents SOURCES
 if (QT_MAJOR_VERSION STREQUAL "6")
     ecm_target_qml_sources(kritaqmlcomponents SOURCES
         qml/AnimaIcon.qml
+        qml/AnimaTokens.qml
         qml/PillButton.qml
         qml/CapsuleSlider.qml
         qml/IosSwitch.qml

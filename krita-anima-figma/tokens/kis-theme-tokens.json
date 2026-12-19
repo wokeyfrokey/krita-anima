@@ -3,193 +3,94 @@
   "meta": {
     "name": "krita-anima KisTheme Design Tokens",
     "sourceSpec": "specs-krita-anima/UI_SPEC.md",
-    "targetHeader": "qmlmodules/components/KisTheme.h",
-    "units": "dp / sp (Qt 6 standard devicePixelRatio scaling)"
+    "targetSingleton": "qmlmodules/components/qml/AnimaTokens.qml",
+    "syncScript": "krita-anima-figma/scripts/sync-figma-tokens.py",
+    "units": "dp / sp / ms (Qt 6 standard devicePixelRatio scaling)",
+    "note": "Figma Variables / Tokens Studio export targets the five flat groups below (color, layout, radius, motion, opacity). Everything under 'extended' is reference-only and not code-generated."
   },
   "color": {
-    "surface": {
-      "canvasChrome": {
-        "$value": "#D81C1C1E",
-        "$type": "color",
-        "$description": "Translucent frosted-dark floating top bar and edge thumb sidebar (ARGB, 85% alpha)"
-      },
-      "popover": {
-        "$value": "#F0242426",
-        "$type": "color",
-        "$description": "Elevated translucent dark surface for popovers, drawers, and bottom sheets (ARGB, 94% alpha)"
-      },
-      "card": {
-        "$value": "#323234",
-        "$type": "color",
-        "$description": "Brush stroke preview cards, gallery artwork tiles, grouped rows"
-      },
-      "cardHover": {
-        "$value": "#3E3E42",
-        "$type": "color",
-        "$description": "Elevated hover state for cards, list rows, and popover buttons"
-      },
-      "backdropDim": {
-        "$value": "rgba(0, 0, 0, 0.45)",
-        "$type": "color",
-        "$description": "Subtle canvas dim behind modal sheets"
-      }
-    },
-    "border": {
-      "hairline": {
-        "$value": "#22FFFFFF",
-        "$type": "color",
-        "$description": "1dp translucent glass rim (ARGB, ~13% white) and chrome divider"
-      }
-    },
-    "text": {
-      "primary": {
-        "$value": "#F2F2F7",
-        "$type": "color"
-      },
-      "secondary": {
-        "$value": "#98989D",
-        "$type": "color"
-      },
-      "disabled": {
-        "$value": "#626470",
-        "$type": "color"
-      }
-    },
-    "accent": {
-      "activeTool": {
-        "$value": "#0A84FF",
-        "$type": "color",
-        "$description": "High-contrast highlight for active tool icon/pill, selected cards, and slider fills"
-      },
-      "activeToolBg": {
-        "$value": "rgba(10, 132, 255, 0.22)",
-        "$type": "color"
-      }
-    },
-    "semantic": {
-      "success": {
-        "$value": "#3CCB7F",
-        "$type": "color"
-      },
-      "warning": {
-        "$value": "#F5B841",
-        "$type": "color"
-      },
-      "danger": {
-        "$value": "#F06464",
-        "$type": "color"
-      },
-      "info": {
-        "$value": "#56B4E9",
-        "$type": "color"
-      }
-    }
+    "glassBg": "#D81C1C1E",
+    "popoverBg": "#F0242426",
+    "cardBg": "#323234",
+    "cardHover": "#3E3E42",
+    "trackBg": "#3A3A3C",
+    "borderHairline": "#24FFFFFF",
+    "innerHighlight": "#1FFFFFFF",
+    "accentBlue": "#0A84FF",
+    "textPrimary": "#F2F2F7",
+    "textSecondary": "#98989D",
+    "handleResting": "#E5E5EA",
+    "sliderFill": "#636366",
+    "canvasWell": "#0F0F10"
   },
-  "size": {
-    "touchTarget": {
-      "min": {
-        "$value": "44dp",
-        "$type": "dimension",
-        "$description": "Absolute minimum interactive hit target"
-      },
-      "recommended": {
-        "$value": "48dp",
-        "$type": "dimension",
-        "$description": "Primary toolbar icons, floating buttons, and thumb controls"
-      }
-    },
-    "borderWidth": {
-      "hairline": {
-        "$value": "1dp",
-        "$type": "dimension"
+  "layout": {
+    "topBarHeight": 46,
+    "topBarPaddingX": 14,
+    "topBarItemSpacing": 12,
+    "sidebarWidth": 50,
+    "sidebarMargin": 12,
+    "sidebarPosition": "left",
+    "sliderTrackWidth": 10,
+    "sliderHandleWidth": 28,
+    "sliderHandleHeight": 12,
+    "touchTargetMin": 44,
+    "popoverClearance": 10,
+    "iconSize": 20,
+    "iconGrid": 24
+  },
+  "radius": {
+    "glass": 16,
+    "popover": 16,
+    "card": 12,
+    "button": 10,
+    "pill": 999,
+    "sliderTrack": 5,
+    "sliderHandle": 6
+  },
+  "motion": {
+    "popoverEnterMs": 170,
+    "popoverExitMs": 120,
+    "switchMs": 160,
+    "buttonMs": 110,
+    "pressScale": 0.95,
+    "springStiffness": 3.2,
+    "springDamping": 0.32,
+    "badgeFadeMs": 140
+  },
+  "opacity": {
+    "glass": 0.85,
+    "popover": 0.94,
+    "disabled": 0.4
+  },
+  "extended": {
+    "color": {
+      "backdropDim": "rgba(0, 0, 0, 0.45)",
+      "activeToolBg": "rgba(10, 132, 255, 0.22)",
+      "textDisabled": "#626470",
+      "semantic": {
+        "success": "#3CCB7F",
+        "warning": "#F5B841",
+        "danger": "#F06464",
+        "info": "#56B4E9"
       }
     },
     "icon": {
-      "grid": {
-        "$value": "24dp",
-        "$type": "dimension",
-        "$description": "Figma frame / viewBox every custom tool icon is exported on"
-      },
-      "safePadding": {
-        "$value": "2dp",
-        "$type": "dimension",
-        "$description": "Inner padding; keeps 20x20 optical artwork inside the 24x24 grid"
-      },
-      "strokeWeight": {
-        "$value": "2dp",
-        "$type": "dimension",
-        "$description": "Monoline stroke; 1.75dp acceptable for fine detail"
-      },
-      "defaultRender": {
-        "$value": "24dp",
-        "$type": "dimension",
-        "$description": "AnimaIcon.size default inside 44-48dp touch targets"
-      },
-      "tintResting": { "$value": "#F2F2F7", "$type": "color" },
-      "tintActive": { "$value": "#0A84FF", "$type": "color" },
-      "tintDisabled": { "$value": "#98989D", "$type": "color" }
-    }
-  },
-  "spacing": {
-    "xs": { "$value": "4dp", "$type": "dimension" },
-    "sm": { "$value": "8dp", "$type": "dimension" },
-    "md": { "$value": "12dp", "$type": "dimension" },
-    "lg": { "$value": "16dp", "$type": "dimension" },
-    "xl": { "$value": "24dp", "$type": "dimension" },
-    "2xl": { "$value": "32dp", "$type": "dimension" }
-  },
-  "radius": {
-    "sm": { "$value": "8dp", "$type": "dimension" },
-    "md": { "$value": "12dp", "$type": "dimension" },
-    "lg": { "$value": "18dp", "$type": "dimension" },
-    "bar": { "$value": "16dp", "$type": "dimension" },
-    "pill": { "$value": "999dp", "$type": "dimension" }
-  },
-  "blur": {
-    "chromeBackdrop": {
-      "$value": "16dp",
-      "$type": "dimension",
-      "$description": "Optional backdrop blur radius when GPU frame-budget permits"
+      "safePadding": 2,
+      "strokeWeight": 2,
+      "defaultRender": 24,
+      "tintResting": "#F2F2F7",
+      "tintActive": "#0A84FF",
+      "tintDisabled": "#98989D"
     },
-    "popoverBackdrop": {
-      "$value": "24dp",
-      "$type": "dimension"
-    }
-  },
-  "typography": {
-    "fontFamily": {
-      "$value": "system-ui, sans-serif",
-      "$type": "fontFamily"
+    "spacing": { "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "2xl": 32 },
+    "blur": { "chromeBackdrop": 16, "popoverBackdrop": 24 },
+    "typography": {
+      "fontFamily": "system-ui, sans-serif",
+      "badge": 11,
+      "body": 13,
+      "section": 15,
+      "title": 20
     },
-    "badge": {
-      "$value": "11sp",
-      "$type": "dimension",
-      "$description": "Numeric slider badges and blend-mode chips (tabular numerals)"
-    },
-    "body": {
-      "$value": "13sp",
-      "$type": "dimension"
-    },
-    "section": {
-      "$value": "15sp",
-      "$type": "dimension"
-    },
-    "title": {
-      "$value": "20sp",
-      "$type": "dimension"
-    }
-  },
-  "breakpoint": {
-    "compact": {
-      "$value": "0dp",
-      "$maxValue": "599dp",
-      "$type": "dimension",
-      "$description": "Phone mode: bottom thumb toolbar + swipe-down bottom sheets"
-    },
-    "expanded": {
-      "$value": "600dp",
-      "$type": "dimension",
-      "$description": "Tablet mode: floating top bar + flippable edge thumb sidebar + anchored popovers"
-    }
+    "breakpoint": { "compact": 0, "compactMax": 599, "expanded": 600 }
   }
 }

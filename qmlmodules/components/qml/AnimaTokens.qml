@@ -1,0 +1,72 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * !! GENERATED FILE - DO NOT EDIT BY HAND !!
+ * Source of truth : krita-anima-figma/tokens/kis-theme-tokens.json
+ * Regenerate with : python krita-anima-figma/scripts/sync-figma-tokens.py
+ *
+ * AnimaGlass design tokens exposed to every QML component: colors, layout
+ * dimensions, corner radii, motion durations and opacity steps. Edit the
+ * JSON (or export it from Figma Variables / Tokens Studio) and re-run the
+ * sync script - the whole UI follows.
+ */
+pragma Singleton
+import QtQuick
+
+QtObject {
+
+    // ---- color ----
+    readonly property color glassBg: "#D81C1C1E"
+    readonly property color popoverBg: "#F0242426"
+    readonly property color cardBg: "#323234"
+    readonly property color cardHover: "#3E3E42"
+    readonly property color trackBg: "#3A3A3C"
+    readonly property color borderHairline: "#24FFFFFF"
+    readonly property color innerHighlight: "#1FFFFFFF"
+    readonly property color accentBlue: "#0A84FF"
+    readonly property color textPrimary: "#F2F2F7"
+    readonly property color textSecondary: "#98989D"
+    readonly property color handleResting: "#E5E5EA"
+    readonly property color sliderFill: "#636366"
+    readonly property color canvasWell: "#0F0F10"
+
+    // ---- layout ----
+    readonly property int topBarHeight: 46
+    readonly property int topBarPaddingX: 14
+    readonly property int topBarItemSpacing: 12
+    readonly property int sidebarWidth: 50
+    readonly property int sidebarMargin: 12
+    readonly property string sidebarPosition: "left"
+    readonly property int sliderTrackWidth: 10
+    readonly property int sliderHandleWidth: 28
+    readonly property int sliderHandleHeight: 12
+    readonly property int touchTargetMin: 44
+    readonly property int popoverClearance: 10
+    readonly property int iconSize: 20
+    readonly property int iconGrid: 24
+
+    // ---- radius ----
+    readonly property int radiusGlass: 16
+    readonly property int radiusPopover: 16
+    readonly property int radiusCard: 12
+    readonly property int radiusButton: 10
+    readonly property int radiusPill: 999
+    readonly property int radiusSliderTrack: 5
+    readonly property int radiusSliderHandle: 6
+
+    // ---- motion ----
+    readonly property int motionPopoverEnterMs: 170
+    readonly property int motionPopoverExitMs: 120
+    readonly property int motionSwitchMs: 160
+    readonly property int motionButtonMs: 110
+    readonly property real motionPressScale: 0.95
+    readonly property real motionSpringStiffness: 3.2
+    readonly property real motionSpringDamping: 0.32
+    readonly property int motionBadgeFadeMs: 140
+
+    // ---- opacity ----
+    readonly property real opacityGlass: 0.85
+    readonly property real opacityPopover: 0.94
+    readonly property real opacityDisabled: 0.4
+
+}

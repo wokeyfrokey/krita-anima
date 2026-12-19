@@ -10,6 +10,12 @@ import QtQuick.Layouts
  * Includes a frosted-glass Mode Switcher Pill (Illustration | Animation | Comic)
  * next to Gallery and morphs left/right clusters cleanly with zero document reload.
  * Empty gap between clusters passes all events straight through to the canvas.
+ *
+ * PERFORMANCE DISCIPLINE: never set `layer.enabled: true` on this overlay or its
+ * children. The canvas (KisOpenGLCanvas2) is color-managed, and an explicit
+ * layer would force an extra offscreen FBO + texture copy per frame on Android
+ * GLES3. Spring/tint animations above only touch scale/opacity/color — these are
+ * GPU-cheap and need no layer. Keep `layer.enabled: false` (the default).
  */
 Item {
     id: root
@@ -26,19 +32,20 @@ Item {
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property bool modesEnabled: studioModeFacade ? studioModeFacade.v2ModesEnabled : false
     readonly property string modeLabel: activeMode === 1 ? qsTr("Anim") : (activeMode === 2 ? qsTr("Comic") : qsTr("Draw"))
-    readonly property color colorSurfaceChrome: "#D81C1C1E"
-    readonly property color colorSurfacePopover: "#F0242426"
-    readonly property color colorHairline: "#22FFFFFF"
-    readonly property color colorTextPrimary: "#F2F2F7"
-    readonly property color colorAccent: "#0A84FF"
+    readonly property color colorSurfaceChrome: AnimaTokens.glassBg
+    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
+    readonly property color colorHairline: AnimaTokens.borderHairline
+    readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorAccent: AnimaTokens.accentBlue
 
     readonly property bool isHidden: facade && facade.canvasOnly
     visible: opacity > 0.01
     opacity: isHidden ? 0.0 : 1.0
     enabled: !isHidden
-    Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
     implicitHeight: root.minTouch + 12
     height: implicitHeight
+    layer.enabled: false // see PERFORMANCE DISCIPLINE above - do not enable
 
     // Single edge-to-edge frosted bar (Apple-style: icons breathe directly on
     // one glass surface instead of two boxed pill clusters). GlassSurface
@@ -86,8 +93,8 @@ Item {
             Button {
                 implicitHeight: root.minTouch
                 implicitWidth: Math.max(root.minTouch, galIcon.implicitWidth + (root.isNarrowTablet ? 10 : 16))
-                scale: pressed ? 0.93 : 1.0
-                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
+                scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                 Accessible.name: qsTr("Gallery")
                 onClicked: if (root.facade) root.facade.requestGallery()
                 background: Rectangle { radius: 12; color: parent.pressed ? "#330A84FF" : "transparent" }
@@ -108,8 +115,8 @@ Item {
                 visible: root.modesEnabled
                 implicitHeight: 44
                 implicitWidth: Math.max(root.isNarrowTablet ? 64 : 76, modeLbl.implicitWidth + 18)
-                scale: pressed ? 0.93 : 1.0
-                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
+                scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                 Accessible.name: qsTr("Switch Studio Mode")
                 onClicked: modeMenu.open()
                 background: Rectangle {
@@ -137,14 +144,14 @@ Item {
 
                     enter: Transition {
                         ParallelAnimation {
-                            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 140; easing.type: Easing.OutCubic }
-                            NumberAnimation { property: "scale"; from: 0.95; to: 1.0; duration: 140; easing.type: Easing.OutCubic }
+                            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutQuint }
+                            NumberAnimation { property: "scale"; from: 0.94; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutQuint }
                         }
                     }
                     exit: Transition {
                         ParallelAnimation {
-                            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 120; easing.type: Easing.OutCubic }
-                            NumberAnimation { property: "scale"; from: 1.0; to: 0.95; duration: 120; easing.type: Easing.OutCubic }
+                            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.InCubic }
+                            NumberAnimation { property: "scale"; from: 1.0; to: 0.94; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.InCubic }
                         }
                     }
 
@@ -220,8 +227,8 @@ Item {
                         || (modelData.id === "tool_opts" && Boolean(root.toolOptionsFacade && root.toolOptionsFacade.popoverOpen))
                     implicitHeight: root.minTouch
                     implicitWidth: Math.max(root.minTouch, actIcon.implicitWidth + (root.isNarrowTablet ? 8 : 14))
-                    scale: pressed ? 0.93 : 1.0
-                    Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
+                    scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                    Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                     Accessible.name: modelData.label
                     onClicked: {
                         if (modelData.id === "actions" && root.facade) root.facade.toggleActions()
@@ -244,6 +251,10 @@ Item {
                         fallbackPixelSize: root.isNarrowTablet ? 11 : 13
                         fallbackFontWeight: Font.Normal
                         color: parent.isActive ? root.colorAccent : root.colorTextPrimary
+                        // Active-tool tint cross-fades smoothly (110ms token).
+                        Behavior on color {
+                            ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+                        }
                     }
                 }
             }
@@ -295,8 +306,8 @@ Item {
                     implicitWidth: root.minTouch
                     implicitHeight: root.minTouch
                     hoverEnabled: true
-                    scale: pressed ? 0.93 : 1.0
-                    Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
+                    scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                    Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                     ToolTip.visible: hovered
                     ToolTip.delay: 400
                     ToolTip.text: modelData.id === "brush" ? qsTr("%1 (B)").arg(modelData.name)
@@ -329,6 +340,10 @@ Item {
                         fallbackText: modelData.text
                         fallbackPixelSize: modelData.text.length > 1 ? 12 : 14
                         color: parent.active ? root.colorAccent : root.colorTextPrimary
+                        // Active-tool tint cross-fades smoothly (110ms token).
+                        Behavior on color {
+                            ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+                        }
                     }
                 }
             }
@@ -337,8 +352,8 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
-                scale: pressed ? 0.93 : 1.0
-                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
+                scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: qsTr("Layers")
@@ -352,8 +367,8 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
-                scale: pressed ? 0.93 : 1.0
-                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
+                scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: qsTr("Active Color")

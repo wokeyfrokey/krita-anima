@@ -6,22 +6,26 @@ import QtQuick.Controls
 
 /**
  * AnimaGlass / PopoverCard — elevated glass popup wrapper: deep charcoal
- * translucent surface (#F0242426), continuous 16dp corners, 1px specular rim,
- * soft ambient shadow, and 160ms OutCubic opacity+scale (0.94 -> 1.0)
- * enter/exit transitions. Optional upward triangular caret aligned to the
+ * translucent surface (popoverBg token), continuous 16dp corners, 1px specular
+ * rim, soft ambient shadow. Enter springs the card open from the top caret:
+ * opacity + background scale 0.94 -> 1.0 (OutQuint, motionPopoverEnterMs),
+ * anchored via transformOrigin: Item.Top; exit collapses (InCubic,
+ * motionPopoverExitMs). Optional upward triangular caret aligned to the
  * triggering toolbar icon. Use as the ROOT type of transient popovers; add
  * content to contentItem / children as with Popup.
  */
 Popup {
     id: card
 
-    property real cornerRadius: 16
-    property color surfaceColor: "#F0242426"
+    property real cornerRadius: AnimaTokens.radiusPopover
+    property color surfaceColor: AnimaTokens.popoverBg
     //! Caret points up toward the trigger button.
     property bool showCaret: false
     //! Caret center, in popup-local coordinates (caller binds trigger-x).
     property real caretX: width / 2
-    property int animDuration: 160
+    //! Enter duration; callers may override, exit uses the dedicated token.
+    property int animDuration: AnimaTokens.motionPopoverEnterMs
+    property int exitAnimDuration: AnimaTokens.motionPopoverExitMs
 
     padding: 14
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
@@ -32,21 +36,25 @@ Popup {
     enter: Transition {
         ParallelAnimation {
             NumberAnimation { property: "opacity"; from: 0.0; to: 1.0;
-                              duration: card.animDuration; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "scale"; from: 0.94; to: 1.0;
-                              duration: card.animDuration; easing.type: Easing.OutCubic }
+                              duration: card.animDuration; easing.type: Easing.OutQuint }
+            NumberAnimation { target: bgHost; property: "scale"; from: 0.94; to: 1.0;
+                              duration: card.animDuration; easing.type: Easing.OutQuint }
         }
     }
     exit: Transition {
         ParallelAnimation {
             NumberAnimation { property: "opacity"; from: 1.0; to: 0.0;
-                              duration: Math.round(card.animDuration * 0.8); easing.type: Easing.OutCubic }
-            NumberAnimation { property: "scale"; from: 1.0; to: 0.94;
-                              duration: Math.round(card.animDuration * 0.8); easing.type: Easing.OutCubic }
+                              duration: card.exitAnimDuration; easing.type: Easing.InCubic }
+            NumberAnimation { target: bgHost; property: "scale"; from: 1.0; to: 0.94;
+                              duration: card.exitAnimDuration; easing.type: Easing.InCubic }
         }
     }
 
     background: Item {
+        id: bgHost
+        //! Collapse toward the top caret instead of the card center.
+        transformOrigin: Item.Top
+
         GlassSurface {
             anchors.fill: parent
             cornerRadius: card.cornerRadius

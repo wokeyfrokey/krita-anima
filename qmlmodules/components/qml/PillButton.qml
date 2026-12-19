@@ -15,7 +15,7 @@ import QtQuick.Templates as T
 T.AbstractButton {
     id: control
 
-    property color accentColor: "#0A84FF"
+    property color accentColor: AnimaTokens.accentBlue
     property bool active: false
     //! Smaller visual pill; touch target stays >= 44.
     property bool compact: false
@@ -43,13 +43,24 @@ T.AbstractButton {
                    : control.active
                      ? control.accentColor
                      : control.pressed
-                       ? (control.flat ? "#33FFFFFF" : "#3A3A3C")
+                       ? (control.flat ? "#33FFFFFF" : AnimaTokens.trackBg)
                        : control.hovered && !control.flat
-                         ? "#3A3A3C"
+                         ? AnimaTokens.trackBg
                          : control.flat ? "transparent" : "#2C2C2E"
         border.width: !control.flat && !control.active ? 1 : 0
-        border.color: "#22FFFFFF"
-        Behavior on color { ColorAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        border.color: AnimaTokens.borderHairline
+        Behavior on color {
+            ColorAnimation {
+                duration: AnimaTokens.motionButtonMs
+                easing.type: Easing.OutCubic
+            }
+        }
+        Behavior on border.color {
+            ColorAnimation {
+                duration: AnimaTokens.motionButtonMs
+                easing.type: Easing.OutCubic
+            }
+        }
     }
 
     contentItem: Item {
@@ -65,7 +76,13 @@ T.AbstractButton {
             fallbackText: control.fallbackText.length > 0 ? control.fallbackText : control.text
             fallbackPixelSize: control.compact ? 13 : 14
             size: control.iconSize
-            color: control.active ? "#FFFFFF" : "#F2F2F7"
+            color: control.active ? "#FFFFFF" : AnimaTokens.textPrimary
+            Behavior on color {
+                ColorAnimation {
+                    duration: AnimaTokens.motionButtonMs
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
 
         Text {
@@ -75,11 +92,25 @@ T.AbstractButton {
             text: control.text
             color: control.active
                    ? "#FFFFFF"
-                   : control.enabled ? "#F2F2F7" : "#98989D"
+                   : control.enabled ? AnimaTokens.textPrimary : AnimaTokens.textSecondary
             font: control.font
+            Behavior on color {
+                ColorAnimation {
+                    duration: AnimaTokens.motionButtonMs
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
     }
 
-    scale: pressed ? 0.96 : 1.0
-    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+    // Tactile spring press: compresses to the token press-scale and springs
+    // back on release (GPU transform only — no extra FBOs, no shaders).
+    scale: pressed ? AnimaTokens.motionPressScale : 1.0
+    Behavior on scale {
+        SpringAnimation {
+            spring: AnimaTokens.motionSpringStiffness
+            damping: AnimaTokens.motionSpringDamping
+            epsilon: 0.001
+        }
+    }
 }

@@ -19,17 +19,23 @@ Item {
     property real uiScale: 1.0
     readonly property bool alignRight: facade ? facade.alignRight : false
     readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
-    readonly property color colorSurfaceChrome: "#D81C1C1E"
-    readonly property color colorHairline: "#22FFFFFF"
-    readonly property color colorTextPrimary: "#F2F2F7"
-    readonly property color colorAccent: "#0A84FF"
+    readonly property color colorSurfaceChrome: AnimaTokens.glassBg
+    readonly property color colorHairline: AnimaTokens.borderHairline
+    readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorAccent: AnimaTokens.accentBlue
 
-    Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    // PERFORMANCE DISCIPLINE: never set `layer.enabled: true` here (or on any
+    // child) - an explicit layer forces an extra offscreen FBO + texture copy
+    // per frame on Android GLES3 and fights the color-managed KisOpenGLCanvas2
+    // context. All motion below is scale/opacity/color only, which is GPU-cheap.
+    layer.enabled: false
+
+    Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
 
     GlassSurface {
         id: chromePanel
-        width: Math.max(48, Math.round(50 * root.uiScale))
-        cornerRadius: 16
+        width: Math.max(48, Math.round(AnimaTokens.sidebarWidth * root.uiScale))
+        cornerRadius: AnimaTokens.radiusGlass
         surfaceColor: root.colorSurfaceChrome
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: root.alignRight ? undefined : parent.left
@@ -70,8 +76,8 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
-                scale: pressed ? 0.93 : 1.0
-                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
+                scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: root.animationMode ? qsTr("Play / Pause (Space)") : qsTr("Eyedropper")
@@ -96,7 +102,11 @@ Item {
                     size: Math.max(20, Math.round(24 * root.uiScale))
                     fallbackText: middleButton.text
                     fallbackPixelSize: 18
-                    color: root.colorTextPrimary
+                    color: root.animationMode ? root.colorAccent : root.colorTextPrimary
+                    // Animated mode-switch glyph tint cross-fades (token ms).
+                    Behavior on color {
+                        ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+                    }
                 }
             }
 
@@ -127,8 +137,8 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
-                scale: pressed ? 0.93 : 1.0
-                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
+                scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: root.animationMode ? qsTr("Previous Frame") : qsTr("Undo (Ctrl+Z)")
@@ -161,8 +171,8 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
-                scale: pressed ? 0.93 : 1.0
-                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
+                scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: root.animationMode ? qsTr("Next Frame") : qsTr("Redo (Ctrl+Shift+Z)")
@@ -189,20 +199,28 @@ Item {
         }
     }
 
-    // Live numeric badge shown only while dragging Brush Size
+    // Live numeric badge shown while dragging Brush Size (fades/slides over
+    // badgeFadeMs instead of popping).
     Rectangle {
-        visible: sizeSlider.pressed
+        opacity: sizeSlider.pressed ? 1.0 : 0.0
+        visible: opacity > 0.01
         width: 68
         height: 36
         radius: 10
-        color: "#F0242426"
+        color: AnimaTokens.popoverBg
         border.width: 1
         border.color: root.colorHairline
         anchors.top: chromePanel.top
-        anchors.topMargin: 28
+        anchors.topMargin: sizeSlider.pressed ? 28 : 34
         anchors.left: root.alignRight ? undefined : chromePanel.right
         anchors.right: root.alignRight ? chromePanel.left : undefined
         anchors.margins: 12
+        Behavior on opacity {
+            NumberAnimation { duration: AnimaTokens.motionBadgeFadeMs; easing.type: Easing.OutCubic }
+        }
+        Behavior on anchors.topMargin {
+            NumberAnimation { duration: AnimaTokens.motionBadgeFadeMs; easing.type: Easing.OutCubic }
+        }
 
         Label {
             anchors.centerIn: parent
@@ -214,20 +232,28 @@ Item {
         }
     }
 
-    // Live numeric badge shown only while dragging Brush Opacity
+    // Live numeric badge shown while dragging Brush Opacity (fades/slides over
+    // badgeFadeMs instead of popping).
     Rectangle {
-        visible: opacitySlider.pressed
+        opacity: opacitySlider.pressed ? 1.0 : 0.0
+        visible: opacity > 0.01
         width: 68
         height: 36
         radius: 10
-        color: "#F0242426"
+        color: AnimaTokens.popoverBg
         border.width: 1
         border.color: root.colorHairline
         anchors.verticalCenter: chromePanel.verticalCenter
-        anchors.verticalCenterOffset: 68
+        anchors.verticalCenterOffset: opacitySlider.pressed ? 68 : 74
         anchors.left: root.alignRight ? undefined : chromePanel.right
         anchors.right: root.alignRight ? chromePanel.left : undefined
         anchors.margins: 12
+        Behavior on opacity {
+            NumberAnimation { duration: AnimaTokens.motionBadgeFadeMs; easing.type: Easing.OutCubic }
+        }
+        Behavior on anchors.verticalCenterOffset {
+            NumberAnimation { duration: AnimaTokens.motionBadgeFadeMs; easing.type: Easing.OutCubic }
+        }
 
         Label {
             anchors.centerIn: parent

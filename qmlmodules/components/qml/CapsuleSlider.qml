@@ -6,10 +6,11 @@ import QtQuick.Controls
 
 /**
  * AnimaGlass / CapsuleSlider — tablet-grade slider, no giant white balls.
- * Slim 10dp pill track (#3A3A3C, fill #636366, #0A84FF while dragging) with a
- * wide horizontal-bar thumb (28x12 on vertical sliders, #E5E5EA resting,
- * #0A84FF dragging) and a floating live-value badge that only appears while
- * the user drags. Keeps Slider's from/to/value/stepSize/orientation API.
+ * Slim 10dp pill track (trackBg, fill sliderFill, accentBlue while dragging)
+ * with a wide horizontal-bar thumb (28x12 on vertical sliders, handleResting
+ * resting, accentBlue dragging) that springs on press and a floating
+ * live-value badge that fades/slides in over badgeFadeMs while dragging.
+ * Keeps Slider's from/to/value/stepSize/orientation API.
  */
 Slider {
     id: control
@@ -31,57 +32,87 @@ Slider {
         readonly property bool horiz: control.horizontal
         x: horiz ? control.leftPadding : control.leftPadding + (control.availableWidth - width) / 2
         y: horiz ? control.topPadding + (control.availableHeight - height) / 2 : control.topPadding
-        width: horiz ? control.availableWidth : 10
-        height: horiz ? 10 : control.availableHeight
-        radius: 5
-        color: "#3A3A3C"
+        width: horiz ? control.availableWidth : AnimaTokens.sliderTrackWidth
+        height: horiz ? AnimaTokens.sliderTrackWidth : control.availableHeight
+        radius: AnimaTokens.radiusSliderTrack
+        color: AnimaTokens.trackBg
 
         // Fill from the active end (bottom for vertical, left for horizontal).
         Rectangle {
-            width: parent.horiz ? Math.max(10, parent.width * control.position) : parent.width
-            height: parent.horiz ? parent.height : Math.max(10, parent.height * control.position)
+            width: parent.horiz ? Math.max(AnimaTokens.sliderTrackWidth, parent.width * control.position) : parent.width
+            height: parent.horiz ? parent.height : Math.max(AnimaTokens.sliderTrackWidth, parent.height * control.position)
             x: 0
             y: parent.horiz ? 0 : parent.height - height
-            radius: 5
-            color: control.pressed ? "#0A84FF" : "#636366"
-            Behavior on color { ColorAnimation { duration: 120 } }
+            radius: AnimaTokens.radiusSliderTrack
+            color: control.pressed ? AnimaTokens.accentBlue : AnimaTokens.sliderFill
+            Behavior on color {
+                ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+            }
         }
     }
 
     handle: Rectangle {
         readonly property bool horiz: control.horizontal
         // Wide pill BAR: 28x12 on vertical sliders, 12x28 on horizontal ones.
-        width: horiz ? 12 : 28
-        height: horiz ? 28 : 12
+        width: horiz ? AnimaTokens.sliderHandleHeight : AnimaTokens.sliderHandleWidth
+        height: horiz ? AnimaTokens.sliderHandleWidth : AnimaTokens.sliderHandleHeight
         x: horiz
            ? control.leftPadding + control.visualPosition * (control.availableWidth - width)
            : control.leftPadding + (control.availableWidth - width) / 2
         y: horiz
            ? control.topPadding + (control.availableHeight - height) / 2
            : control.topPadding + control.visualPosition * (control.availableHeight - height)
-        radius: 6
-        color: control.pressed ? "#0A84FF" : "#E5E5EA"
+        radius: AnimaTokens.radiusSliderHandle
+        color: control.pressed ? AnimaTokens.accentBlue : AnimaTokens.handleResting
         border.width: 1
         border.color: "#33000000"
         scale: control.pressed ? 1.08 : 1.0
-        Behavior on color { ColorAnimation { duration: 120 } }
-        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        Behavior on color {
+            ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+        }
+        Behavior on scale {
+            SpringAnimation {
+                spring: AnimaTokens.motionSpringStiffness
+                damping: AnimaTokens.motionSpringDamping
+                epsilon: 0.001
+            }
+        }
 
-        // Floating live-value badge — only while dragging, beside the thumb.
+        // Floating live-value badge — fades/slides in as the drag starts and
+        // back out on release (badgeFadeMs), instead of popping on/off.
         Rectangle {
-            visible: control.showBadge && control.pressed
+            opacity: control.pressed ? 1.0 : 0.0
+            visible: control.showBadge && opacity > 0.01
             anchors.right: control.horizontal ? undefined : parent.left
             anchors.bottom: control.horizontal ? parent.top : undefined
             anchors.verticalCenter: control.horizontal ? undefined : parent.verticalCenter
             anchors.horizontalCenter: control.horizontal ? parent.horizontalCenter : undefined
-            anchors.rightMargin: 12
-            anchors.bottomMargin: 12
+            anchors.rightMargin: control.pressed ? 12 : 18
+            anchors.bottomMargin: control.pressed ? 12 : 18
             width: badgeLabel.implicitWidth + 14
             height: 24
             radius: 8
-            color: "#F01C1C1E"
+            color: AnimaTokens.popoverBg
             border.width: 1
-            border.color: "#22FFFFFF"
+            border.color: AnimaTokens.borderHairline
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: AnimaTokens.motionBadgeFadeMs
+                    easing.type: Easing.OutCubic
+                }
+            }
+            Behavior on anchors.rightMargin {
+                NumberAnimation {
+                    duration: AnimaTokens.motionBadgeFadeMs
+                    easing.type: Easing.OutCubic
+                }
+            }
+            Behavior on anchors.bottomMargin {
+                NumberAnimation {
+                    duration: AnimaTokens.motionBadgeFadeMs
+                    easing.type: Easing.OutCubic
+                }
+            }
 
             Text {
                 id: badgeLabel
@@ -100,7 +131,7 @@ Slider {
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
         text: control.label
-        color: "#98989D"
+        color: AnimaTokens.textSecondary
         font.pixelSize: 11
         font.features: ({ tnum: true })
     }
