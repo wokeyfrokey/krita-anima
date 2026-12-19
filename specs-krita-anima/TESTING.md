@@ -103,3 +103,24 @@ Run on physical touch + active stylus hardware after Phase 2 and again after Pha
 | **Phase 3** | Section 1.4 passes; full desktop + Android build and existing unit tests stay green. |
 | **Phase 4** | Brush Library & Studio, Color Studio + mini-palette, QML Radial Quick Menu, and `OneFingerHold` loupe complete; Section 3 QA Matrix passes (except Phase 5 shape snapping). |
 | **Phase 5** | Section 4 checklist passes on both tablet and phone form factors; `<supports-screens>` enables normal/small screens; SAF zero-copy URI handling replaces `KisAndroidFileProxy` cloning; draw-and-hold shape snapping passes Section 3 test case. |
+
+---
+
+## Phase 0 Baseline Snapshot (`2026-12-19`, tag `pre-refactor-baseline` at `6480b9f`)
+
+Exact read-only counts recorded before Phase 1 modifications:
+
+| Metric | Baseline Value | Location / Detail |
+| :--- | :--- | :--- |
+| **`QT_MAJOR_VERSION` default** | `5` (`"5.4.0-prealpha"`) | `CMakeLists.txt:140, 476` (Qt 6 branch: `CMakeLists.txt:134, 473`, `"6.1.0-prealpha"`) |
+| **`org.qtproject.qt5.android` refs** | **10** (across 5 files) | `MainActivity.java` (4: lines 38, 39, 252, 263), `ConfigsManager.java` (2: lines 25, 26), `AndroidManifest.xml` (2: lines 7, 140), `DonationHelper.java` (1: line 26), `proguard-rules.pro` (1: line 8) |
+| **`Q_OS_ANDROID` in `libs/ui/`** | **169** occurrences | Concentrated in `KisDlgAnimationRenderer.cpp` (32), `KisMainWindow.cpp` (20), `KisApplication.cpp` (15) |
+| **`lager::` files in `libs/` + `plugins/`** | **237** files | Concentrated in `plugins/paintops/libpaintop` (94), `libs/flake/text` (20), paintops, `libs/ui/dialogs` (7) |
+| **`PUBLIC` widget links — `libs/image`** | `kritawidgets`, `kritawidgetutils` | `libs/image/CMakeLists.txt` (`kritalibbrush` inherits transitively) |
+| **`PUBLIC` widget links — `libs/flake`** | `kritawidgetutils`, `KF${KF_MAJOR}::WidgetsAddons` | `libs/flake/CMakeLists.txt` (also `PRIVATE` `Qt${QT_MAJOR_VERSION}::OpenGLWidgets`) |
+| **`PUBLIC` widget links — `libs/resources`** | `Qt${QT_MAJOR_VERSION}::Widgets` | `libs/resources/CMakeLists.txt` |
+| **`PUBLIC` widget links — `libs/command`** | `kritawidgetutils`, `Qt${QT_MAJOR_VERSION}::Widgets` | `libs/command/CMakeLists.txt` |
+| **`<supports-screens>`** | Tablet-only (`normalScreens="false"`, `smallScreens="false"`) | `packaging/android/apk/AndroidManifest.xml:149-153` (`xlargeScreens="true"`, `largeScreens="true"`) |
+| **`WRITE_EXTERNAL_STORAGE`** | Present | `packaging/android/apk/AndroidManifest.xml:161` |
+| **`renderScript`** | Enabled (`renderScript true`) | `packaging/android/apk/build.gradle:230` |
+
