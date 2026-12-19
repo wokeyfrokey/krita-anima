@@ -17,13 +17,14 @@ ApplicationWindow {
     visible: true
     width: 1280
     height: 920
-    title: qsTr("Krita Anima — v2.0.0-alpha.3 (3-Mode Studio Preview)")
+    title: qsTr("Krita Anima — v2.0.0-alpha.4-preview")
     color: "#0C0C10"
 
     property int simWidth: 1180
     property int simHeight: 820
     property string simPresetName: "Tablet (1180×820)"
     property string screenMode: "canvas" // "gallery" | "canvas"
+    property string canvasBgMode: "checker" // "checker" | "paper" | "grid"
 
     Component.onCompleted: {
         MockData.toastHandler = function(msg) {
@@ -72,12 +73,60 @@ ApplicationWindow {
                         onClicked: { win.simWidth = 390; win.simHeight = 844; win.simPresetName = "Phone (390×844)" }
                     }
                     Button {
+                        text: qsTr("Narrow (600×800)")
+                        onClicked: { win.simWidth = 600; win.simHeight = 800; win.simPresetName = "Narrow Tablet (600×800)" }
+                    }
+                    Button {
                         text: qsTr("Tablet (1180×820)")
                         onClicked: { win.simWidth = 1180; win.simHeight = 820; win.simPresetName = "Tablet (1180×820)" }
                     }
                     Button {
                         text: qsTr("Desktop (1536×864)")
                         onClicked: { win.simWidth = 1536; win.simHeight = 864; win.simPresetName = "Desktop (1536×864)" }
+                    }
+
+                    Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
+
+                    Label {
+                        text: qsTr("Scale:")
+                        color: "#A9ABB8"
+                        font.pixelSize: 12
+                    }
+                    Repeater {
+                        model: [
+                            { val: 0.75, label: "75%" },
+                            { val: 1.00, label: "100%" },
+                            { val: 1.25, label: "125%" },
+                            { val: 1.50, label: "150%" }
+                        ]
+                        delegate: Button {
+                            text: modelData.label
+                            highlighted: Math.abs(MockData.actionsFacade.uiScale - modelData.val) < 0.025
+                            onClicked: MockData.actionsFacade.setUiScale(modelData.val)
+                        }
+                    }
+
+                    Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
+
+                    Label {
+                        text: qsTr("BG:")
+                        color: "#A9ABB8"
+                        font.pixelSize: 12
+                    }
+                    Button {
+                        text: qsTr("Checker")
+                        highlighted: win.canvasBgMode === "checker"
+                        onClicked: win.canvasBgMode = "checker"
+                    }
+                    Button {
+                        text: qsTr("Paper")
+                        highlighted: win.canvasBgMode === "paper"
+                        onClicked: win.canvasBgMode = "paper"
+                    }
+                    Button {
+                        text: qsTr("Grid")
+                        highlighted: win.canvasBgMode === "grid"
+                        onClicked: win.canvasBgMode = "grid"
                     }
 
                     Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
@@ -92,6 +141,10 @@ ApplicationWindow {
                         highlighted: win.screenMode === "canvas"
                         onClicked: win.screenMode = "canvas"
                     }
+                    Button {
+                        text: qsTr("Setup Wizard")
+                        onClicked: MockData.notify("Setup Wizard (available in v2.0.0-beta.1-setup)")
+                    }
 
                     Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
 
@@ -102,6 +155,10 @@ ApplicationWindow {
                     Button {
                         text: qsTr("Transform Bar")
                         onClicked: MockData.transformFacade.active = !MockData.transformFacade.active
+                    }
+                    Button {
+                        text: qsTr("Adjustments")
+                        onClicked: MockData.adjustmentsFacade.popoverOpen = !MockData.adjustmentsFacade.popoverOpen
                     }
                     Button {
                         text: qsTr("Color-Drop")
@@ -180,7 +237,7 @@ ApplicationWindow {
                 border.color: "#33FFFFFF"
                 clip: true
 
-                // Simulated dark checkerboard + sample artwork canvas
+                // Simulated interactive canvas background: checkerboard / paper / grid
                 Grid {
                     visible: win.screenMode === "canvas"
                     anchors.centerIn: parent
@@ -196,7 +253,13 @@ ApplicationWindow {
                             height: parent.height / 12
                             readonly property int row: Math.floor(index / 16)
                             readonly property int col: index % 16
-                            color: ((row + col) % 2 === 0) ? "#2B2B34" : "#22222A"
+                            color: win.canvasBgMode === "paper"
+                                   ? "#F7F7FA"
+                                   : (win.canvasBgMode === "grid"
+                                      ? "#1E222B"
+                                      : (((row + col) % 2 === 0) ? "#2B2B34" : "#22222A"))
+                            border.width: win.canvasBgMode === "grid" ? 1 : 0
+                            border.color: win.canvasBgMode === "grid" ? "#334DA3FF" : "transparent"
                         }
                     }
                 }
