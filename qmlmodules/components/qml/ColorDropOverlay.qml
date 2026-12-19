@@ -62,7 +62,7 @@ Rectangle {
             Layout.fillWidth: true
             height: 6
             radius: 3
-            color: "#33FFFFFF"
+            color: AnimaTokens.controlFillStrong
 
             Rectangle {
                 height: parent.height

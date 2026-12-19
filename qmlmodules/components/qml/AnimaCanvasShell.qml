@@ -42,6 +42,10 @@ Item {
     // Persistent UI Scale (0.75..1.50, default 1.0)
     readonly property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
 
+    // Accent overlay states (TopBar/RadialQuickMenu convention; Figma --accent-primary-soft family)
+    readonly property color accentTint: Qt.rgba(AnimaTokens.accentBlue.r, AnimaTokens.accentBlue.g, AnimaTokens.accentBlue.b, 0.22)
+    readonly property color accentTintStrong: Qt.rgba(AnimaTokens.accentBlue.r, AnimaTokens.accentBlue.g, AnimaTokens.accentBlue.b, 0.27)
+
     // Active bottom mode dock height calculation for collision-free contextual bar positioning
     readonly property int activeModeDockHeight: {
         if (root.topBarFacade && root.topBarFacade.canvasOnly) return 0
@@ -178,7 +182,7 @@ Item {
                 width: Math.max(phoneTopMicroBar.btnHeight, phoneGalTxt.implicitWidth + 16)
                 height: phoneTopMicroBar.btnHeight
                 radius: 12
-                color: phoneGalMouse.pressed ? "#330A84FF" : "transparent"
+                color: phoneGalMouse.pressed ? root.accentTint : "transparent"
                 Text {
                     id: phoneGalTxt
                     anchors.centerIn: parent
@@ -200,7 +204,7 @@ Item {
                 width: Math.max(68, phoneModeTxt.implicitWidth + 20)
                 height: phoneTopMicroBar.btnHeight
                 radius: 22
-                color: phoneModeMouse.pressed ? "#440A84FF" : "#2E0A84FF"
+                color: phoneModeMouse.pressed ? root.accentTintStrong : root.accentTint
                 border.width: 1
                 border.color: AnimaTokens.accentBlue
                 Text {
@@ -227,7 +231,7 @@ Item {
                 width: Math.max(phoneTopMicroBar.btnHeight, phoneOptTxt.implicitWidth + 16)
                 height: phoneTopMicroBar.btnHeight
                 radius: 12
-                color: phoneOptMouse.pressed ? "#330A84FF" : "transparent"
+                color: phoneOptMouse.pressed ? root.accentTint : "transparent"
                 Text {
                     id: phoneOptTxt
                     anchors.centerIn: parent
@@ -247,7 +251,7 @@ Item {
                 width: Math.max(phoneTopMicroBar.btnHeight, phoneActTxt.implicitWidth + 16)
                 height: phoneTopMicroBar.btnHeight
                 radius: 12
-                color: phoneActMouse.pressed ? "#330A84FF" : "transparent"
+                color: phoneActMouse.pressed ? root.accentTint : "transparent"
                 Text {
                     id: phoneActTxt
                     anchors.centerIn: parent

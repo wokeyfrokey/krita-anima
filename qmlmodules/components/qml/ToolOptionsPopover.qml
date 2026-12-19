@@ -24,6 +24,7 @@ Popup {
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
     visible: toolOptionsFacade ? toolOptionsFacade.popoverOpen : false
     modal: false
@@ -67,7 +68,7 @@ Popup {
             width: 40
             height: 4
             radius: 2
-            color: "#55FFFFFF"
+            color: AnimaTokens.controlFillStrong
 
             MouseArea {
                 anchors.fill: parent
@@ -101,7 +102,7 @@ Popup {
                 onClicked: root.close()
                 background: Rectangle {
                     radius: 10
-                    color: parent.pressed ? "#33FFFFFF" : "transparent"
+                    color: parent.pressed ? AnimaTokens.controlFillStrong : "transparent"
                 }
                 contentItem: Label {
                     text: parent.text
@@ -140,7 +141,7 @@ Popup {
                         onClicked: if (root.toolOptionsFacade) root.toolOptionsFacade.activeToolId = modelData.id
                         background: Rectangle {
                             radius: 10
-                            color: parent.active ? "#380A84FF" : root.colorSurfaceCard
+                            color: parent.active ? root.accentTint : root.colorSurfaceCard
                             border.width: 1
                             border.color: parent.active ? root.colorAccent : root.colorHairline
                         }
@@ -183,7 +184,7 @@ Popup {
                     onClicked: if (root.toolOptionsFacade) root.toolOptionsFacade.updateOption(modelData.key, true)
                     background: Rectangle {
                         radius: 10
-                        color: parent.pressed ? "#380A84FF" : root.colorSurfaceCard
+                        color: parent.pressed ? root.accentTint : root.colorSurfaceCard
                         border.width: 1
                         border.color: root.colorHairline
                     }

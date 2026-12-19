@@ -11,14 +11,14 @@
   "color": {
     "glassBg": "#D81C1C1E",
     "popoverBg": "#F0242426",
-    "cardBg": "#323234",
+    "cardBg": "#EB323236",
     "cardHover": "#3E3E42",
     "trackBg": "#3A3A3C",
-    "borderHairline": "#24FFFFFF",
+    "borderHairline": "#1FFFFFFF",
     "innerHighlight": "#1FFFFFFF",
     "accentBlue": "#0A84FF",
     "textPrimary": "#F2F2F7",
-    "textSecondary": "#98989D",
+    "textSecondary": "#ADEBEBF5",
     "handleResting": "#E5E5EA",
     "sliderFill": "#636366",
     "controlFill": "#14FFFFFF",
@@ -26,6 +26,7 @@
     "canvasWell": "#0F0F10",
     "surfaceCanvas": "#121214",
     "scrimShadow": "#88000000",
+    "glassShadow": "#73000000",
     "semanticSuccess": "#3CCB7F",
     "danger": "#F06464"
   },
@@ -36,11 +37,8 @@
     "sidebarWidth": 50,
     "sidebarMargin": 12,
     "sidebarPosition": "left",
-    "sliderTrackWidth": 10,
     "sliderCapsuleWidth": 32,
     "sliderValueBarWidth": 24,
-    "sliderHandleWidth": 28,
-    "sliderHandleHeight": 12,
     "touchTargetMin": 44,
     "popoverClearance": 10,
     "iconSize": 20,
@@ -51,9 +49,7 @@
     "popover": 16,
     "card": 12,
     "button": 10,
-    "pill": 999,
-    "sliderTrack": 5,
-    "sliderHandle": 6
+    "pill": 999
   },
   "motion": {
     "popoverEnterMs": 170,

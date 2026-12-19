@@ -34,7 +34,7 @@ Item {
         visible: surface.showShadow
         source: panel
         shadowEnabled: true
-        shadowColor: "#73000000"
+        shadowColor: AnimaTokens.glassShadow
         shadowBlur: 0.6
         shadowVerticalOffset: 5
         shadowHorizontalOffset: 0

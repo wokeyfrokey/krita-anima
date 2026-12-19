@@ -18,14 +18,14 @@ QtObject {
     // ---- color ----
     readonly property color glassBg: "#D81C1C1E"
     readonly property color popoverBg: "#F0242426"
-    readonly property color cardBg: "#323234"
+    readonly property color cardBg: "#EB323236"
     readonly property color cardHover: "#3E3E42"
     readonly property color trackBg: "#3A3A3C"
-    readonly property color borderHairline: "#24FFFFFF"
+    readonly property color borderHairline: "#1FFFFFFF"
     readonly property color innerHighlight: "#1FFFFFFF"
     readonly property color accentBlue: "#0A84FF"
     readonly property color textPrimary: "#F2F2F7"
-    readonly property color textSecondary: "#98989D"
+    readonly property color textSecondary: "#ADEBEBF5"
     readonly property color handleResting: "#E5E5EA"
     readonly property color sliderFill: "#636366"
     readonly property color controlFill: "#14FFFFFF"
@@ -33,6 +33,7 @@ QtObject {
     readonly property color canvasWell: "#0F0F10"
     readonly property color surfaceCanvas: "#121214"
     readonly property color scrimShadow: "#88000000"
+    readonly property color glassShadow: "#73000000"
     readonly property color semanticSuccess: "#3CCB7F"
     readonly property color danger: "#F06464"
 
@@ -43,11 +44,8 @@ QtObject {
     readonly property int sidebarWidth: 50
     readonly property int sidebarMargin: 12
     readonly property string sidebarPosition: "left"
-    readonly property int sliderTrackWidth: 10
     readonly property int sliderCapsuleWidth: 32
     readonly property int sliderValueBarWidth: 24
-    readonly property int sliderHandleWidth: 28
-    readonly property int sliderHandleHeight: 12
     readonly property int touchTargetMin: 44
     readonly property int popoverClearance: 10
     readonly property int iconSize: 20
@@ -59,8 +57,6 @@ QtObject {
     readonly property int radiusCard: 12
     readonly property int radiusButton: 10
     readonly property int radiusPill: 999
-    readonly property int radiusSliderTrack: 5
-    readonly property int radiusSliderHandle: 6
 
     // ---- motion ----
     readonly property int motionPopoverEnterMs: 170

@@ -52,7 +52,7 @@ Switch {
             width: control.pressed ? 24 : 20
             height: 20
             radius: height / 2
-            color: "#FFFFFF"
+            color: AnimaTokens.handleResting
             Behavior on x {
                 SpringAnimation {
                     spring: AnimaTokens.motionSpringStiffness
