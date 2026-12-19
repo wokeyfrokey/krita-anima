@@ -58,6 +58,7 @@ if (QT_MAJOR_VERSION STREQUAL "6")
             KisStudioModeFacade.cpp
             KisStudioModeFacade.h
             AnimaBrushKeys.h
+            AnimaFeatureFlags.h
             CloudSyncProvider.h
 
     )

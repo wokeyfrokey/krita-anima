@@ -278,6 +278,21 @@ qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
 - **Figma MCP Config Audit:** `figma-mcp-config.json` contains `${FIGMA_ACCESS_TOKEN}` and `${FIGMA_FILE_KEY}` placeholders only (0 real `figd_` tokens).
 - **Preview Viewports:** `Phone (390×844)` · `Tablet (1180×820)` · `Desktop (1536×864)` · `Gallery` & `Canvas Shell` modes.
 
+---
+
+## v1.7.5 Upstream Krita Sync Preparation (`2026-12-19`, branch `chore/v1.7.5-upstream-sync-prep`, tag `v1.7.5-sync-ready`)
+
+```text
+=== krita-anima Upstream Sync Boundary Check ===
+PASS: All Anima QML/C++ entries are gated inside Qt 6 blocks
+PASS: libs/resources/ has 0 QMessageBox / Qt::Widgets references
+PASS: libs/command/ has 0 kritawidgetutils / kactioncollection code/CMake links
+PASS: AndroidManifest.xml has normalScreens=true and smallScreens=true
+PASS: krita-anima-figma/figma-mcp-config.json contains no real figd_ tokens
+=== Summary: 5 passed, 0 failed ===
+```
+
+
 
 
 
