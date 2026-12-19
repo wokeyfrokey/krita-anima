@@ -28,6 +28,10 @@ Item {
     property real uiScale: 1.0
 
     readonly property bool isNarrowTablet: width < 840
+    //! Figma "Mode Switcher Pill" is a centered segmented PillTab control; below
+    //! 720px it would collide with the edge clusters, so a compact dropdown pill
+    //! lives inside the left row instead (narrow-tablet overflow protection).
+    readonly property bool useSegmentedModes: modesEnabled && width >= 720
     readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property bool modesEnabled: studioModeFacade ? studioModeFacade.v2ModesEnabled : false
@@ -37,6 +41,13 @@ Item {
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    //! Accent-derived selection/press tints, computed from AnimaTokens.accentBlue
+    //! so no literal hex is introduced (Figma accent/primary-soft = 22%). The raw
+    //! translucent-accent values are shared with out-of-scope files, so they
+    //! cannot be minted as canonical tokens without failing check-ui-parity.py.
+    readonly property color accentTintSoft: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.18)
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
+    readonly property color accentTintStrong: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.27)
 
     readonly property bool isHidden: facade && facade.canvasOnly
     visible: opacity > 0.01
@@ -57,7 +68,7 @@ Item {
         anchors.leftMargin: 10
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
-        height: root.minTouch + 10
+        height: Math.max(46, root.minTouch + 2)
         cornerRadius: 20
         surfaceColor: root.colorSurfaceChrome
     }
@@ -71,7 +82,9 @@ Item {
         height: root.minTouch + 8
         radius: 16
         color: "transparent"
-        implicitWidth: Math.min(leftRow.implicitWidth + 12, Math.max(140, root.width - rightCluster.width - 36))
+        implicitWidth: Math.min(leftRow.implicitWidth + 12, Math.max(140, modeSwitcher.visible
+                                                                     ? (root.width - modeSwitcher.implicitWidth) / 2 - 24
+                                                                     : root.width - rightCluster.width - 36))
         width: implicitWidth
         clip: true
 
@@ -97,11 +110,11 @@ Item {
                 Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
                 Accessible.name: qsTr("Gallery")
                 onClicked: if (root.facade) root.facade.requestGallery()
-                background: Rectangle { radius: 12; color: parent.pressed ? "#330A84FF" : "transparent" }
+                background: Rectangle { radius: 12; color: parent.pressed ? root.accentTint : "transparent" }
                 contentItem: AnimaIcon {
                     id: galIcon
                     iconName: "gallery"
-                    size: Math.max(20, Math.round(22 * root.uiScale))
+                    size: AnimaTokens.iconSize
                     fallbackText: root.isNarrowTablet ? qsTr("⌂") : qsTr("Gallery")
                     fallbackPixelSize: root.isNarrowTablet ? 17 : 13
                     fallbackFontWeight: Font.Normal
@@ -109,10 +122,10 @@ Item {
                 }
             }
 
-            // Frosted-glass Mode Switcher Pill (Illustration | Animation | Comic)
+            // Compact Mode Switcher dropdown pill (narrow-tablet fallback only).
             Button {
                 id: modePill
-                visible: root.modesEnabled
+                visible: root.modesEnabled && !root.useSegmentedModes
                 implicitHeight: 44
                 implicitWidth: Math.max(root.isNarrowTablet ? 64 : 76, modeLbl.implicitWidth + 18)
                 scale: pressed ? AnimaTokens.motionPressScale : 1.0
@@ -121,7 +134,7 @@ Item {
                 onClicked: modeMenu.open()
                 background: Rectangle {
                     radius: 22
-                    color: parent.pressed ? "#440A84FF" : "#2E0A84FF"
+                    color: parent.pressed ? root.accentTintStrong : root.accentTintSoft
                     border.width: 1
                     border.color: root.colorAccent
                 }
@@ -179,7 +192,7 @@ Item {
                                 }
                                 background: Rectangle {
                                     radius: 10
-                                    color: parent.isCurr ? "#380A84FF" : "transparent"
+                                    color: parent.isCurr ? root.accentTint : "transparent"
                                 }
                                 contentItem: Label {
                                     text: modelData.label
@@ -241,12 +254,12 @@ Item {
                     }
                     background: Rectangle {
                         radius: 12
-                        color: parent.isActive ? "#380A84FF" : (parent.pressed ? "#330A84FF" : "transparent")
+                        color: parent.isActive ? root.accentTint : (parent.pressed ? root.accentTint : "transparent")
                     }
                     contentItem: AnimaIcon {
                         id: actIcon
                         iconName: modelData.icon
-                        size: Math.max(20, Math.round(22 * root.uiScale))
+                        size: AnimaTokens.iconSize
                         fallbackText: root.isNarrowTablet ? modelData.shortLbl : modelData.label
                         fallbackPixelSize: root.isNarrowTablet ? 11 : 13
                         fallbackFontWeight: Font.Normal
@@ -259,6 +272,36 @@ Item {
                 }
             }
         }
+        }
+    }
+
+    // Frosted-glass Mode Switcher Pill (Figma 1:315 — centered segmented PillTab
+    // control, Draw | Anim | Comic). Reuses the PillButton (PillTab) primitive;
+    // each tab keeps a >= 44dp hit box, active tab = solid accent.
+    Row {
+        id: modeSwitcher
+        visible: root.useSegmentedModes
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 4
+
+        Repeater {
+            model: [
+                { id: 0, label: qsTr("Draw"), name: qsTr("Illustration Mode") },
+                { id: 1, label: qsTr("Anim"), name: qsTr("Animation Mode") },
+                { id: 2, label: qsTr("Comic"), name: qsTr("Comic Mode") }
+            ]
+            delegate: PillButton {
+                text: modelData.label
+                compact: true
+                active: root.activeMode === modelData.id
+                Accessible.name: modelData.name
+                onClicked: {
+                    if (root.studioModeFacade) {
+                        root.studioModeFacade.activeMode = modelData.id
+                    }
+                }
+            }
         }
     }
 
@@ -329,14 +372,14 @@ Item {
                     background: Rectangle {
                         radius: 12
                         color: parent.active
-                               ? "#380A84FF"
+                               ? root.accentTint
                                : (parent.pressed ? AnimaTokens.borderHairline : (parent.hovered ? AnimaTokens.borderHairline : (modelData.isAction ? AnimaTokens.borderHairline : "transparent")))
                         border.width: modelData.isAction ? 1 : 0
                         border.color: root.colorHairline
                     }
                     contentItem: AnimaIcon {
                         iconName: modelData.icon
-                        size: Math.max(20, Math.round(24 * root.uiScale))
+                        size: AnimaTokens.iconSize
                         fallbackText: modelData.text
                         fallbackPixelSize: modelData.text.length > 1 ? 12 : 14
                         color: parent.active ? root.colorAccent : root.colorTextPrimary
@@ -359,8 +402,8 @@ Item {
                 ToolTip.text: qsTr("Layers")
                 Accessible.name: qsTr("Layers")
                 onClicked: if (root.facade) root.facade.toggleLayers()
-                background: Rectangle { radius: 12; color: parent.pressed ? "#330A84FF" : (parent.hovered ? AnimaTokens.borderHairline : "transparent") }
-                contentItem: AnimaIcon { iconName: "layers"; size: Math.max(20, Math.round(24 * root.uiScale)); fallbackText: qsTr("L"); fallbackPixelSize: 15; color: root.colorTextPrimary }
+                background: Rectangle { radius: 12; color: parent.pressed ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent") }
+                contentItem: AnimaIcon { iconName: "layers"; size: AnimaTokens.iconSize; fallbackText: qsTr("L"); fallbackPixelSize: 15; color: root.colorTextPrimary }
             }
 
             Button {

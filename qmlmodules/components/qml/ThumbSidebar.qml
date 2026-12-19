@@ -23,6 +23,13 @@ Item {
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    //! Accent-derived press/active tints computed from AnimaTokens.accentBlue and
+    //! a white hover veil from textPrimary, so no literal hex is introduced (the
+    //! raw translucent values are shared with out-of-scope files and cannot be
+    //! minted as canonical tokens without failing check-ui-parity.py).
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
+    readonly property color accentTintStrong: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.27)
+    readonly property color whiteVeil: Qt.rgba(colorTextPrimary.r, colorTextPrimary.g, colorTextPrimary.b, 0.2)
 
     // PERFORMANCE DISCIPLINE: never set `layer.enabled: true` here (or on any
     // child) - an explicit layer forces an extra offscreen FBO + texture copy
@@ -35,7 +42,8 @@ Item {
     GlassSurface {
         id: chromePanel
         width: Math.max(48, Math.round(AnimaTokens.sidebarWidth * root.uiScale))
-        cornerRadius: AnimaTokens.radiusGlass
+        // Figma ThumbSidebar = 50px capsule (fully rounded, not radiusGlass).
+        cornerRadius: width / 2
         surfaceColor: root.colorSurfaceChrome
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: root.alignRight ? undefined : parent.left
@@ -49,6 +57,16 @@ Item {
             anchors.centerIn: parent
             spacing: 8
 
+            // Inline size readout (Figma 1:345 "24", badge-style tabular numerals).
+            Label {
+                Layout.alignment: Qt.AlignHCenter
+                text: Math.round(sizeSlider.value)
+                color: AnimaTokens.textSecondary
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                font.features: ({ tnum: true })
+            }
+
             // Top vertical slider: Brush Size (always pinned)
             CapsuleSlider {
                 id: sizeSlider
@@ -58,7 +76,7 @@ Item {
                 to: 500
                 value: root.facade ? root.facade.brushSize : 24
                 implicitWidth: root.minTouch
-                implicitHeight: 132
+                implicitHeight: 136
                 Accessible.name: qsTr("Brush Size")
                 onMoved: {
                     if (root.facade) {
@@ -91,7 +109,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: middleButton.pressed ? "#440A84FF" : (middleButton.hovered ? "#33FFFFFF" : (root.animationMode ? "#380A84FF" : "#26FFFFFF"))
+                    color: middleButton.pressed ? root.accentTintStrong : (middleButton.hovered ? root.whiteVeil : (root.animationMode ? root.accentTint : AnimaTokens.controlFillStrong))
                     border.width: 1
                     border.color: root.colorHairline
                 }
@@ -99,7 +117,7 @@ Item {
                     iconName: root.animationMode
                               ? ((root.timelineFacade && root.timelineFacade.playing) ? "pause" : "play")
                               : "eyedropper"
-                    size: Math.max(20, Math.round(24 * root.uiScale))
+                    size: AnimaTokens.iconSize
                     fallbackText: middleButton.text
                     fallbackPixelSize: 18
                     color: root.animationMode ? root.colorAccent : root.colorTextPrimary
@@ -120,13 +138,23 @@ Item {
                 stepSize: 0.01
                 value: root.facade ? root.facade.brushOpacity : 1.0
                 implicitWidth: root.minTouch
-                implicitHeight: 132
+                implicitHeight: 136
                 Accessible.name: qsTr("Brush Opacity")
                 onMoved: {
                     if (root.facade) {
                         root.facade.brushOpacity = value
                     }
                 }
+            }
+
+            // Inline opacity readout (Figma 1:355 "85%", badge-style numerals).
+            Label {
+                Layout.alignment: Qt.AlignHCenter
+                text: Math.round(opacitySlider.value * 100) + "%"
+                color: AnimaTokens.textSecondary
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                font.features: ({ tnum: true })
             }
 
             // Undo / Prev Frame
@@ -152,11 +180,11 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: undoButton.pressed ? "#440A84FF" : (undoButton.hovered ? AnimaTokens.borderHairline : "transparent")
+                    color: undoButton.pressed ? root.accentTintStrong : (undoButton.hovered ? AnimaTokens.borderHairline : "transparent")
                 }
                 contentItem: AnimaIcon {
                     iconName: root.animationMode ? "prev-frame" : "undo"
-                    size: Math.max(20, Math.round(24 * root.uiScale))
+                    size: AnimaTokens.iconSize
                     fallbackText: undoButton.text
                     fallbackPixelSize: root.animationMode ? 16 : 20
                     color: undoButton.enabled ? root.colorTextPrimary : AnimaTokens.textSecondary
@@ -186,11 +214,11 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: redoButton.pressed ? "#440A84FF" : (redoButton.hovered ? AnimaTokens.borderHairline : "transparent")
+                    color: redoButton.pressed ? root.accentTintStrong : (redoButton.hovered ? AnimaTokens.borderHairline : "transparent")
                 }
                 contentItem: AnimaIcon {
                     iconName: root.animationMode ? "next-frame" : "redo"
-                    size: Math.max(20, Math.round(24 * root.uiScale))
+                    size: AnimaTokens.iconSize
                     fallbackText: redoButton.text
                     fallbackPixelSize: root.animationMode ? 16 : 20
                     color: redoButton.enabled ? root.colorTextPrimary : AnimaTokens.textSecondary
