@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "figma": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "figma-developer-mcp",
+        "--stdio"
+      ],
+      "env": {
+        "FIGMA_API_KEY": "${FIGMA_ACCESS_TOKEN}",
+        "FIGMA_FILE_KEY": "${FIGMA_FILE_KEY}"
+      }
+    }
+  },
+  "kritaAnima": {
+    "targetUiFramework": "Qt6/QML",
+    "componentModule": "org.krita.components",
+    "tokensPath": "krita-anima-figma/tokens/kis-theme-tokens.json",
+    "componentMapPath": "krita-anima-figma/mappings/component-map.md",
+    "securityNote": "Template only. Never commit real FIGMA_ACCESS_TOKEN (figd_*) values or local .env overrides."
+  }
+}

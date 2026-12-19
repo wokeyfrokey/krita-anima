@@ -1,0 +1,165 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "name": "krita-anima KisTheme Design Tokens",
+    "sourceSpec": "specs-krita-anima/UI_SPEC.md",
+    "targetHeader": "qmlmodules/components/KisTheme.h",
+    "units": "dp / sp (Qt 6 standard devicePixelRatio scaling)"
+  },
+  "color": {
+    "surface": {
+      "canvasChrome": {
+        "$value": "rgba(22, 22, 26, 0.78)",
+        "$type": "color",
+        "$description": "Translucent frosted-dark floating top bar and edge thumb sidebar"
+      },
+      "popover": {
+        "$value": "rgba(28, 28, 34, 0.90)",
+        "$type": "color",
+        "$description": "Elevated translucent dark surface for popovers, drawers, and bottom sheets"
+      },
+      "card": {
+        "$value": "rgba(42, 42, 50, 0.95)",
+        "$type": "color",
+        "$description": "Brush stroke preview cards, gallery artwork tiles, grouped rows"
+      },
+      "backdropDim": {
+        "$value": "rgba(0, 0, 0, 0.45)",
+        "$type": "color",
+        "$description": "Subtle canvas dim behind modal sheets"
+      }
+    },
+    "border": {
+      "hairline": {
+        "$value": "rgba(255, 255, 255, 0.10)",
+        "$type": "color",
+        "$description": "1dp translucent chrome divider and surface outline"
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": "#F4F4F8",
+        "$type": "color"
+      },
+      "secondary": {
+        "$value": "#A9ABB8",
+        "$type": "color"
+      },
+      "disabled": {
+        "$value": "#626470",
+        "$type": "color"
+      }
+    },
+    "accent": {
+      "activeTool": {
+        "$value": "#4DA3FF",
+        "$type": "color",
+        "$description": "High-contrast highlight for active tool icon/pill and slider fills"
+      },
+      "activeToolBg": {
+        "$value": "rgba(77, 163, 255, 0.22)",
+        "$type": "color"
+      }
+    },
+    "semantic": {
+      "success": {
+        "$value": "#3CCB7F",
+        "$type": "color"
+      },
+      "warning": {
+        "$value": "#F5B841",
+        "$type": "color"
+      },
+      "danger": {
+        "$value": "#F06464",
+        "$type": "color"
+      },
+      "info": {
+        "$value": "#56B4E9",
+        "$type": "color"
+      }
+    }
+  },
+  "size": {
+    "touchTarget": {
+      "min": {
+        "$value": "44dp",
+        "$type": "dimension",
+        "$description": "Absolute minimum interactive hit target"
+      },
+      "recommended": {
+        "$value": "48dp",
+        "$type": "dimension",
+        "$description": "Primary toolbar icons, floating buttons, and thumb controls"
+      }
+    },
+    "borderWidth": {
+      "hairline": {
+        "$value": "1dp",
+        "$type": "dimension"
+      }
+    }
+  },
+  "spacing": {
+    "xs": { "$value": "4dp", "$type": "dimension" },
+    "sm": { "$value": "8dp", "$type": "dimension" },
+    "md": { "$value": "12dp", "$type": "dimension" },
+    "lg": { "$value": "16dp", "$type": "dimension" },
+    "xl": { "$value": "24dp", "$type": "dimension" },
+    "2xl": { "$value": "32dp", "$type": "dimension" }
+  },
+  "radius": {
+    "sm": { "$value": "8dp", "$type": "dimension" },
+    "md": { "$value": "12dp", "$type": "dimension" },
+    "lg": { "$value": "18dp", "$type": "dimension" },
+    "bar": { "$value": "16dp", "$type": "dimension" },
+    "pill": { "$value": "999dp", "$type": "dimension" }
+  },
+  "blur": {
+    "chromeBackdrop": {
+      "$value": "16dp",
+      "$type": "dimension",
+      "$description": "Optional backdrop blur radius when GPU frame-budget permits"
+    },
+    "popoverBackdrop": {
+      "$value": "24dp",
+      "$type": "dimension"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "$value": "system-ui, sans-serif",
+      "$type": "fontFamily"
+    },
+    "badge": {
+      "$value": "11sp",
+      "$type": "dimension",
+      "$description": "Numeric slider badges and blend-mode chips (tabular numerals)"
+    },
+    "body": {
+      "$value": "13sp",
+      "$type": "dimension"
+    },
+    "section": {
+      "$value": "15sp",
+      "$type": "dimension"
+    },
+    "title": {
+      "$value": "20sp",
+      "$type": "dimension"
+    }
+  },
+  "breakpoint": {
+    "compact": {
+      "$value": "0dp",
+      "$maxValue": "599dp",
+      "$type": "dimension",
+      "$description": "Phone mode: bottom thumb toolbar + swipe-down bottom sheets"
+    },
+    "expanded": {
+      "$value": "600dp",
+      "$type": "dimension",
+      "$description": "Tablet mode: floating top bar + flippable edge thumb sidebar + anchored popovers"
+    }
+  }
+}
