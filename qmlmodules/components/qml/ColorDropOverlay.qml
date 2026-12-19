@@ -21,7 +21,9 @@ Rectangle {
     readonly property color colorTextPrimary: "#F4F4F8"
     readonly property color colorAccent: "#4DA3FF"
 
-    visible: active
+    visible: opacity > 0.01
+    opacity: active ? 1.0 : 0.0
+    Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     enabled: false
     width: Math.min(parent ? parent.width - 48 : 320, 320)
     height: 48

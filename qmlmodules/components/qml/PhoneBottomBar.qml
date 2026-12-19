@@ -20,6 +20,7 @@ Rectangle {
     readonly property color colorTextPrimary: "#F4F4F8"
     readonly property color colorAccent: "#4DA3FF"
 
+    Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     height: 64
     radius: 20
     color: colorSurfaceChrome

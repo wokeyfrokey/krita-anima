@@ -22,8 +22,13 @@ Item {
     readonly property color colorTextPrimary: "#F4F4F8"
     readonly property color colorAccent: "#4DA3FF"
 
-    visible: menuFacade ? menuFacade.menuOpen : false
+    readonly property bool isOpen: menuFacade ? menuFacade.menuOpen : false
+    visible: opacity > 0.01
+    opacity: isOpen ? 1.0 : 0.0
+    enabled: isOpen
     anchors.fill: parent
+
+    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
     // Tap anywhere outside radial controls to dismiss
     MouseArea {

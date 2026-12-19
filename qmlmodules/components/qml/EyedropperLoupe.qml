@@ -16,7 +16,9 @@ Item {
     readonly property real loupeSize: 96
     readonly property real offsetY: loupeFacade ? loupeFacade.verticalOffsetDp : 76
 
-    visible: loupeFacade ? loupeFacade.active : false
+    visible: opacity > 0.01
+    opacity: (loupeFacade && loupeFacade.active) ? 1.0 : 0.0
+    Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
     anchors.fill: parent
     enabled: false
 

@@ -240,6 +240,21 @@ Exact read-only counts recorded before Phase 1 modifications:
 - [ ] **`PhoneBottomBar.qml`:** Displays only when `width < 600dp`; `TopBar` and `ThumbSidebar` hide automatically in compact mode.
 - [ ] **`AnimaCanvasShell.qml`:** All 10 v1.0.0 components + Phase 4 popovers mount cleanly; `dismissAllPopovers()` dismisses every unpinned overlay; `showToast()` displays non-blocking pill toast.
 
+---
+
+## v1.0.0 UI Polish & Animations Pass (`2026-12-19`, branch `fix/v1-ui-polish-animations`)
+
+| Check | Result |
+| :--- | :--- |
+| **Animations (`Behavior` / `NumberAnimation` / `Transition`)** | **PASS — 14 / 14** popovers, drawers, bars, and overlays (`TopBar`, `ThumbSidebar`, `PhoneBottomBar`, `LayersDrawer`, `BrushLibraryPopover`, `ColorStudioPopover`, `RadialQuickMenu`, `EyedropperLoupe`, `ActionsPopover`, `AdjustmentsPopover`, `SelectionBar`, `TransformBar`, `ColorDropOverlay`, `StatusToast`) |
+| **Interactive touch targets (`>= 44dp`)** | **PASS — 0 violations** (`LayersDrawer` Slider/ComboBox/α Lock and `AdjustmentsPopover` Slider bumped to `44dp`) |
+| **Compact phone swipe-down handles** | **PASS** — Standardized across `ColorStudioPopover`, `LayersDrawer`, `BrushLibraryPopover`, `ActionsPopover`, and `AdjustmentsPopover` |
+| **2-finger swipe-right Alpha Lock gesture** | **PASS** — Added `MultiPointTouchArea` handler on `LayersDrawer.qml` layer rows |
+| **Android phone screen support** | **PASS** — `packaging/android/apk/AndroidManifest.xml:152-153` flipped to `normalScreens="true"` and `smallScreens="true"` |
+
+**Updated 38-Item Audit Scorecard:** **27 `PASS`** / **8 `PARTIAL`** / **3 `NOT IMPLEMENTED`** (remaining: live `KisOpenGLCanvas2` host wiring, live C++ `lager::` / ICC / thumbnail / eyedropper / color-drop hooks, draw-and-hold shape snapping, gallery drag-to-stack folders, and real Qt 6 / Android GLES3 build QA).
+
+
 
 
 

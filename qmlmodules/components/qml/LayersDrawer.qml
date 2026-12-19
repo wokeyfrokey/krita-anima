@@ -43,6 +43,19 @@ Popup {
         }
     }
 
+    enter: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+        }
+    }
+    exit: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 140; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 1.0; to: 0.96; duration: 140; easing.type: Easing.OutCubic }
+        }
+    }
+
     background: Rectangle {
         radius: 18
         color: root.colorSurfacePopover
@@ -53,6 +66,28 @@ Popup {
     ColumnLayout {
         anchors.fill: parent
         spacing: 8
+
+        // Compact phone swipe-down dismiss handle
+        Rectangle {
+            visible: root.isCompact
+            Layout.alignment: Qt.AlignHCenter
+            width: 40
+            height: 4
+            radius: 2
+            color: "#55FFFFFF"
+
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -12
+                property real startY: 0
+                onPressed: (mouse) => { startY = mouse.y }
+                onReleased: (mouse) => {
+                    if (mouse.y - startY > 40) {
+                        root.close()
+                    }
+                }
+            }
+        }
 
         RowLayout {
             Layout.fillWidth: true
@@ -236,6 +271,28 @@ Popup {
                                         }
                                     }
                                 }
+
+                                // 2-finger swipe-right gesture toggles Alpha Lock directly
+                                MultiPointTouchArea {
+                                    anchors.fill: parent
+                                    minimumTouchPoints: 2
+                                    maximumTouchPoints: 2
+                                    mouseEnabled: false
+                                    property real startAvgX: 0
+                                    touchPoints: [
+                                        TouchPoint { id: tp1 },
+                                        TouchPoint { id: tp2 }
+                                    ]
+                                    onPressed: {
+                                        startAvgX = (tp1.x + tp2.x) * 0.5
+                                    }
+                                    onReleased: {
+                                        const endAvgX = (tp1.x + tp2.x) * 0.5
+                                        if (endAvgX - startAvgX > 48 && root.layersModel) {
+                                            root.layersModel.toggleAlphaLock(index)
+                                        }
+                                    }
+                                }
                             }
 
                             Button {
@@ -288,7 +345,7 @@ Popup {
 
                             ComboBox {
                                 Layout.fillWidth: true
-                                implicitHeight: 40
+                                implicitHeight: 44
                                 model: root.layersModel ? root.layersModel.blendModes : ["Normal"]
                                 onActivated: (idx) => {
                                     if (root.layersModel) {
@@ -299,7 +356,7 @@ Popup {
 
                             Button {
                                 text: qsTr("α Lock")
-                                implicitHeight: 40
+                                implicitHeight: 44
                                 onClicked: if (root.layersModel) root.layersModel.toggleAlphaLock(index)
                                 background: Rectangle {
                                     radius: 8
@@ -336,7 +393,7 @@ Popup {
                                 to: 1.0
                                 stepSize: 0.01
                                 value: model.opacity
-                                implicitHeight: 36
+                                implicitHeight: 44
                                 Accessible.name: qsTr("Layer Opacity")
                                 onMoved: if (root.layersModel) root.layersModel.setLayerOpacity(index, value)
                             }

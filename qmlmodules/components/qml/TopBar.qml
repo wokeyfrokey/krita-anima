@@ -21,7 +21,11 @@ Item {
     readonly property color colorTextPrimary: "#F4F4F8"
     readonly property color colorAccent: "#4DA3FF"
 
-    visible: !(facade && facade.canvasOnly)
+    readonly property bool isHidden: facade && facade.canvasOnly
+    visible: opacity > 0.01
+    opacity: isHidden ? 0.0 : 1.0
+    enabled: !isHidden
+    Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     implicitHeight: 56
     height: implicitHeight
 

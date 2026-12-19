@@ -42,6 +42,19 @@ Item {
             }
         }
 
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+            }
+        }
+        exit: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 140; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; from: 1.0; to: 0.96; duration: 140; easing.type: Easing.OutCubic }
+            }
+        }
+
         background: Rectangle {
             radius: 18
             color: root.colorSurfacePopover
@@ -52,6 +65,28 @@ Item {
         ColumnLayout {
             anchors.fill: parent
             spacing: 8
+
+            // Compact phone swipe-down dismiss handle
+            Rectangle {
+                visible: root.isCompact
+                Layout.alignment: Qt.AlignHCenter
+                width: 40
+                height: 4
+                radius: 2
+                color: "#55FFFFFF"
+
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -12
+                    property real startY: 0
+                    onPressed: (mouse) => { startY = mouse.y }
+                    onReleased: (mouse) => {
+                        if (mouse.y - startY > 40) {
+                            listPopup.close()
+                        }
+                    }
+                }
+            }
 
             Label {
                 text: qsTr("Adjustments & Filters")
@@ -163,7 +198,7 @@ Item {
                 from: 0.0
                 to: 1.0
                 value: root.adjustmentsFacade ? root.adjustmentsFacade.intensity : 0.5
-                implicitHeight: 36
+                implicitHeight: 44
                 onMoved: if (root.adjustmentsFacade) root.adjustmentsFacade.intensity = value
             }
         }

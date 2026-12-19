@@ -20,7 +20,11 @@ Rectangle {
     readonly property color colorTextPrimary: "#F4F4F8"
     readonly property color colorAccent: "#4DA3FF"
 
-    visible: selectionFacade ? selectionFacade.active : false
+    readonly property bool isActive: selectionFacade ? selectionFacade.active : false
+    visible: opacity > 0.01
+    opacity: isActive ? 1.0 : 0.0
+    enabled: isActive
+    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
     height: 60
     radius: 18
     color: colorSurfacePopover
