@@ -191,6 +191,25 @@ void KisAnimationTimelineFacade::duplicateCurrentFrame()
     Q_EMIT sigDuplicateFrameRequested(srcIndex);
 }
 
+void KisAnimationTimelineFacade::deleteCurrentFrame()
+{
+    if (m_frames.size() <= 1 || m_currentFrame < 0 || m_currentFrame >= m_frames.size()) {
+        return;
+    }
+    const int removedIndex = m_currentFrame;
+    m_frames.removeAt(removedIndex);
+    for (int i = removedIndex; i < m_frames.size(); ++i) {
+        QVariantMap map = m_frames.at(i).toMap();
+        map["index"] = i;
+        map["label"] = QString::number(i + 1);
+        m_frames[i] = map;
+    }
+    m_currentFrame = qBound(0, removedIndex, m_frames.size() - 1);
+    Q_EMIT framesChanged();
+    Q_EMIT currentFrameChanged();
+    Q_EMIT sigDeleteFrameRequested(removedIndex);
+}
+
 void KisAnimationTimelineFacade::cycleFps()
 {
     if (m_fps < 12) setFps(12);

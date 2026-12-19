@@ -133,6 +133,10 @@ Popup {
                     MenuItem { text: qsTr("Vector Layer");  onTriggered: if (root.layersModel) root.layersModel.addLayer("vector") }
                     MenuItem { text: qsTr("Clone Layer");   onTriggered: if (root.layersModel) root.layersModel.addLayer("clone") }
                     MenuItem { text: qsTr("Colorize Mask"); onTriggered: if (root.layersModel) root.layersModel.addLayer("colorize") }
+                    MenuSeparator {}
+                    MenuItem { text: qsTr("Paint Mask");      onTriggered: if (root.layersModel) root.layersModel.addLayer("paint_mask") }
+                    MenuItem { text: qsTr("Filter Mask");     onTriggered: if (root.layersModel) root.layersModel.addLayer("filter_mask") }
+                    MenuItem { text: qsTr("Transform Mask");  onTriggered: if (root.layersModel) root.layersModel.addLayer("transform_mask") }
                 }
             }
 
@@ -378,6 +382,28 @@ Popup {
                                     color: model.alphaLocked ? root.accentTintStrong : AnimaTokens.borderHairline
                                     border.width: 1
                                     border.color: model.alphaLocked ? root.colorAccent : root.colorHairline
+                                }
+                                contentItem: Label {
+                                    text: parent.text
+                                    color: root.colorTextPrimary
+                                    font.pixelSize: 11
+                                    leftPadding: 10
+                                    rightPadding: 10
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+
+                            Button {
+                                text: qsTr("α↧ Inherit")
+                                implicitHeight: 44
+                                Accessible.name: qsTr("Toggle inherit alpha")
+                                onClicked: if (root.layersModel) root.layersModel.toggleInheritAlpha(index)
+                                background: Rectangle {
+                                    radius: 8
+                                    color: model.inheritAlpha ? root.accentTintStrong : AnimaTokens.borderHairline
+                                    border.width: 1
+                                    border.color: model.inheritAlpha ? root.colorAccent : root.colorHairline
                                 }
                                 contentItem: Label {
                                     text: parent.text

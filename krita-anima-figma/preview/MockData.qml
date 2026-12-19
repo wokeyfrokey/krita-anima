@@ -23,6 +23,8 @@ QtObject {
     readonly property color canvasGridLine: "#330A84FF"
 
     property var toastHandler: function(msg) { console.log("[Toast]", msg) }
+    // Canvas rotation state driven by ActionsPopover rotate controls.
+    property int canvasRotation: 0
 
     function notify(msg) {
         if (toastHandler) {
@@ -86,11 +88,11 @@ QtObject {
         property bool drawerOpen: false
         property var blendModes: ["Normal", "Multiply", "Screen", "Overlay", "Darken", "Lighten", "Color Dodge", "Color Burn", "Soft Light", "Hard Light", "Add"]
 
-        ListElement { name: "Highlights";   active: false; visible: true;  opacity: 0.72; locked: false; alphaLocked: false; blendMode: "Screen" }
-        ListElement { name: "Lineart";      active: true;  visible: true;  opacity: 1.00; locked: false; alphaLocked: true;  blendMode: "Multiply" }
-        ListElement { name: "Midtones";     active: false; visible: true;  opacity: 0.90; locked: false; alphaLocked: false; blendMode: "Normal" }
-        ListElement { name: "Rough Sketch"; active: false; visible: false; opacity: 0.45; locked: true;  alphaLocked: false; blendMode: "Normal" }
-        ListElement { name: "Background";   active: false; visible: true;  opacity: 1.00; locked: true;  alphaLocked: false; blendMode: "Normal" }
+        ListElement { name: "Highlights";   active: false; visible: true;  opacity: 0.72; locked: false; alphaLocked: false; inheritAlpha: false; blendMode: "Screen" }
+        ListElement { name: "Lineart";      active: true;  visible: true;  opacity: 1.00; locked: false; alphaLocked: true;  inheritAlpha: false; blendMode: "Multiply" }
+        ListElement { name: "Midtones";     active: false; visible: true;  opacity: 0.90; locked: false; alphaLocked: false; inheritAlpha: false; blendMode: "Normal" }
+        ListElement { name: "Rough Sketch"; active: false; visible: false; opacity: 0.45; locked: true;  alphaLocked: false; inheritAlpha: false; blendMode: "Normal" }
+        ListElement { name: "Background";   active: false; visible: true;  opacity: 1.00; locked: true;  alphaLocked: false; inheritAlpha: true;  blendMode: "Normal" }
 
         function dismissOnCanvasTouch() { drawerOpen = false }
         function selectLayer(row) {
@@ -103,6 +105,11 @@ QtObject {
             const next = !get(row).alphaLocked
             setProperty(row, "alphaLocked", next)
             mock.notify(next ? "Alpha Lock On" : "Alpha Lock Off")
+        }
+        function toggleInheritAlpha(row) {
+            const next = !get(row).inheritAlpha
+            setProperty(row, "inheritAlpha", next)
+            mock.notify(next ? "Inherit Alpha On" : "Inherit Alpha Off")
         }
         function setLayerBlendMode(row, mode) {
             setProperty(row, "blendMode", mode)
@@ -127,8 +134,10 @@ QtObject {
             }
         }
         function addLayer(layerType) {
-            insert(0, { name: "New " + layerType, active: false, visible: true, opacity: 1.0, locked: false, alphaLocked: false, blendMode: "Normal" })
-            mock.notify("Added " + layerType + " layer")
+            const isMask = layerType === "paint_mask" || layerType === "filter_mask" || layerType === "transform_mask"
+            insert(0, { name: isMask ? layerType.replace("_", " ").replace(/^./, function(c) { return c.toUpperCase() }) : "New " + layerType,
+                        active: false, visible: true, opacity: 1.0, locked: false, alphaLocked: false, inheritAlpha: false, blendMode: "Normal" })
+            mock.notify(isMask ? "Mask added to active layer" : "Added " + layerType + " layer")
         }
         function thumbnailForRow(row) { return "" }
     }
@@ -285,6 +294,13 @@ QtObject {
         function flipHorizontal() { mock.notify("Flipped Horizontal") }
         function flipVertical() { mock.notify("Flipped Vertical") }
         function requestCanvasInfo() { mock.notify("2560 × 1600 · sRGB 8-bit"); dismiss() }
+        function saveDocument() { mock.notify("Document saved (.kra)") }
+        function rotateCanvas(deg) {
+            if (deg === -90 || deg === 90 || deg === 0) {
+                mock.canvasRotation = deg === 0 ? 0 : (mock.canvasRotation + deg + 360) % 360
+                mock.notify(deg === 0 ? "Rotation reset" : "Canvas rotated " + deg + "°")
+            }
+        }
         function exportDocument(fmt) { mock.notify("Exporting " + fmt.toUpperCase()); dismiss() }
         function openPressureCurve() { mock.notify("Stylus Pressure Curve"); dismiss() }
         function dismiss() { popoverOpen = false }
@@ -441,6 +457,17 @@ QtObject {
             const src = (currentFrame >= 0 && currentFrame < frames.length) ? frames[currentFrame] : { isKey: true, holdSpan: 1 }
             insertFrameAt(currentFrame + 1, src.isKey, src.holdSpan)
             mock.notify("Duplicated Frame")
+        }
+        function deleteCurrentFrame() {
+            if (frames.length <= 1 || currentFrame < 0 || currentFrame >= frames.length) return
+            const next = frames.slice()
+            next.splice(currentFrame, 1)
+            for (let i = 0; i < next.length; i++) {
+                next[i] = { index: i, isKey: next[i].isKey, holdSpan: next[i].holdSpan, label: String(i + 1) }
+            }
+            frames = next
+            currentFrame = Math.max(0, Math.min(currentFrame, next.length - 1))
+            mock.notify("Deleted Frame")
         }
         function cycleFps() { fps = fps === 12 ? 24 : (fps === 24 ? 30 : 12); mock.notify("FPS: " + fps) }
         function toggleOnionSkinPopover() { onionSkinOpen = !onionSkinOpen }

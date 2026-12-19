@@ -72,6 +72,8 @@ QVariant KisLayersDrawerModel::data(const QModelIndex &index, int role) const
         return node ? node->userLocked() : false;
     case AlphaLockedRole:
         return false;
+    case InheritAlphaRole:
+        return false;
     case BlendModeRole:
         return node ? node->compositeOpId() : QStringLiteral("normal");
     default:
@@ -90,6 +92,7 @@ QHash<int, QByteArray> KisLayersDrawerModel::roleNames() const
         { InfoTextRole, "infoText" },
         { LockedRole, "locked" },
         { AlphaLockedRole, "alphaLocked" },
+        { InheritAlphaRole, "inheritAlpha" },
         { BlendModeRole, "blendMode" }
     };
 }
@@ -187,6 +190,14 @@ void KisLayersDrawerModel::toggleAlphaLock(int row)
         return;
     }
     Q_EMIT sigToggleAlphaLockRequested(row);
+}
+
+void KisLayersDrawerModel::toggleInheritAlpha(int row)
+{
+    if (!m_nodeModel || row < 0 || row >= m_nodeModel->rowCount()) {
+        return;
+    }
+    Q_EMIT sigToggleInheritAlphaRequested(row);
 }
 
 void KisLayersDrawerModel::setLayerBlendMode(int row, const QString &blendMode)

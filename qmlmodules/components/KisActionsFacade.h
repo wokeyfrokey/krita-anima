@@ -74,6 +74,15 @@ public:
     /** @brief Requests showing document info (dimensions, DPI, color space). */
     Q_INVOKABLE void requestCanvasInfo();
 
+    /** @brief Requests saving the active document in place (.kra). */
+    Q_INVOKABLE void saveDocument();
+
+    /**
+     * @brief Requests rotating the canvas view.
+     * @param degrees One of @c -90, @c 90, or @c 0 (reset).
+     */
+    Q_INVOKABLE void rotateCanvas(int degrees);
+
     /**
      * @brief Requests exporting the active document in the specified format.
      * @param format One of @c "png", @c "jpg", @c "psd", or @c "kra".
@@ -102,6 +111,8 @@ Q_SIGNALS:
     void sigFlipHorizontalRequested();
     void sigFlipVerticalRequested();
     void sigCanvasInfoRequested();
+    void sigSaveRequested();
+    void sigRotateCanvasRequested(int degrees);
     void sigExportRequested(const QString &format, bool transparentBackground);
     void sigPressureCurveRequested();
 

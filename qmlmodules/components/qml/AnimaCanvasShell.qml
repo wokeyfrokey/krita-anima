@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 
 /**
  * Root QML overlay orchestrator for v1.0.0 Core UI (AnimaCanvasShell).
@@ -111,6 +113,7 @@ Item {
         thumbSidebarFacade: root.thumbSidebarFacade
         studioModeFacade: root.studioModeFacade
         timelineFacade: root.timelineFacade
+        actionsFacade: root.actionsFacade
         shortcutsEnabled: !root.isCompact
     }
 
@@ -153,6 +156,7 @@ Item {
         timelineFacade: root.timelineFacade
         comicFacade: root.comicFacade
         toolOptionsFacade: root.toolOptionsFacade
+        brushModel: root.brushModel
         uiScale: root.uiScale
     }
 
@@ -291,6 +295,8 @@ Item {
         studioModeFacade: root.studioModeFacade
         timelineFacade: root.timelineFacade
         comicFacade: root.comicFacade
+        thumbSidebarFacade: root.thumbSidebarFacade
+        brushModel: root.brushModel
         uiScale: root.uiScale
     }
 
@@ -348,6 +354,8 @@ Item {
         legacyDialogBridge: root.legacyDialogBridge
         toolOptionsFacade: root.toolOptionsFacade
         setupWizardFacade: root.setupWizardFacade
+        topBarFacade: root.topBarFacade
+        brushModel: root.brushModel
         uiScale: root.uiScale
     }
 
@@ -467,5 +475,46 @@ Item {
         studioModeFacade: root.studioModeFacade
         actionsFacade: root.actionsFacade
         uiScale: root.uiScale
+    }
+
+    // Canvas-only recovery pill: touch users can always leave canvasOnly,
+    // even on phones where Tab (DesktopShortcuts) does not exist.
+    Button {
+        id: canvasOnlyExit
+        visible: root.topBarFacade ? root.topBarFacade.canvasOnly : false
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 16
+        implicitHeight: Math.max(44, Math.round(44 * root.uiScale))
+        leftPadding: 18
+        rightPadding: 18
+        Accessible.name: qsTr("Exit canvas-only view")
+        onClicked: if (root.topBarFacade) root.topBarFacade.canvasOnly = false
+        background: Rectangle {
+            radius: 22
+            color: AnimaTokens.glassBg
+            border.width: 1
+            border.color: AnimaTokens.borderHairline
+        }
+        contentItem: RowLayout {
+            spacing: 6
+            AnimaIcon {
+                iconName: "exit-fullscreen"
+                size: AnimaTokens.iconSize
+                fallbackText: qsTr("⤢")
+                fallbackPixelSize: 14
+                color: AnimaTokens.textPrimary
+            }
+            Label {
+                text: qsTr("Exit")
+                color: AnimaTokens.textPrimary
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+            }
+        }
+        opacity: visible ? 1.0 : 0.0
+        Behavior on opacity {
+            NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutQuint }
+        }
     }
 }

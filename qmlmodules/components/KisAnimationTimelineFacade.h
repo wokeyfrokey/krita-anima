@@ -91,6 +91,11 @@ public:
     /** @brief Duplicates the current keyframe after itself. */
     Q_INVOKABLE void duplicateCurrentFrame();
 
+    /**
+     * @brief Removes the current frame. No-op when only one frame remains.
+     */
+    Q_INVOKABLE void deleteCurrentFrame();
+
     /** @brief Cycles FPS through common animation framerates (12, 24, 30). */
     Q_INVOKABLE void cycleFps();
 
@@ -109,6 +114,7 @@ Q_SIGNALS:
 
     void sigAddBlankFrameRequested(int afterIndex);
     void sigDuplicateFrameRequested(int frameIndex);
+    void sigDeleteFrameRequested(int frameIndex);
 
 private:
     int insertFrameAt(int insertPos, bool isKey, int holdSpan);

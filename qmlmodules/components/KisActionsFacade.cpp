@@ -123,6 +123,13 @@ void KisActionsFacade::requestCropResize() { Q_EMIT sigCropResizeRequested(); di
 void KisActionsFacade::flipHorizontal() { Q_EMIT sigFlipHorizontalRequested(); }
 void KisActionsFacade::flipVertical() { Q_EMIT sigFlipVerticalRequested(); }
 void KisActionsFacade::requestCanvasInfo() { Q_EMIT sigCanvasInfoRequested(); dismiss(); }
+void KisActionsFacade::saveDocument() { Q_EMIT sigSaveRequested(); }
+void KisActionsFacade::rotateCanvas(int degrees)
+{
+    if (degrees == -90 || degrees == 90 || degrees == 0) {
+        Q_EMIT sigRotateCanvasRequested(degrees);
+    }
+}
 void KisActionsFacade::exportDocument(const QString &format) { Q_EMIT sigExportRequested(format, m_transparentBackground); dismiss(); }
 void KisActionsFacade::openPressureCurve() { Q_EMIT sigPressureCurveRequested(); dismiss(); }
 void KisActionsFacade::dismiss() { setPopoverOpen(false); }

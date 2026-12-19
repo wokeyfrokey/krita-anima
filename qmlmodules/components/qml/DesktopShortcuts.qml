@@ -14,6 +14,7 @@ Item {
     property var thumbSidebarFacade: null
     property var studioModeFacade: null
     property var timelineFacade: null
+    property var actionsFacade: null
     property bool shortcutsEnabled: true
 
     visible: false
@@ -51,6 +52,14 @@ Item {
         enabled: root.shortcutsEnabled
         context: Qt.ApplicationShortcut
         onActivated: if (root.topBarFacade) root.topBarFacade.activateTool("eraser")
+    }
+
+    // Save document
+    Shortcut {
+        sequence: "Ctrl+S"
+        enabled: root.shortcutsEnabled && root.actionsFacade !== null
+        context: Qt.ApplicationShortcut
+        onActivated: if (root.actionsFacade) root.actionsFacade.saveDocument()
     }
 
     // Selection / Transform toggles

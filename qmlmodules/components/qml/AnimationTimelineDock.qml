@@ -146,6 +146,16 @@ Rectangle {
 
                 Button {
                     implicitHeight: root.minTouch
+                    implicitWidth: Math.max(root.minTouch, delLbl.implicitWidth + 16)
+                    enabled: root.timelineFacade ? root.timelineFacade.frames.length > 1 : false
+                    Accessible.name: qsTr("Delete current frame")
+                    onClicked: if (root.timelineFacade) root.timelineFacade.deleteCurrentFrame()
+                    background: Rectangle { radius: 10; color: parent.pressed ? root.accentTint : AnimaTokens.borderHairline }
+                    contentItem: Label { id: delLbl; text: qsTr("⌫"); color: parent.enabled ? root.colorTextPrimary : root.colorTextSecondary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                }
+
+                Button {
+                    implicitHeight: root.minTouch
                     implicitWidth: Math.max(root.minTouch, onionLbl.implicitWidth + 16)
                     onClicked: if (root.timelineFacade) root.timelineFacade.toggleOnionSkinPopover()
                     background: Rectangle {

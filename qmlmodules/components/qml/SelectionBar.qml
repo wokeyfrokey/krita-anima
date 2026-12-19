@@ -54,7 +54,8 @@ Rectangle {
                     { id: "freehand",  label: qsTr("Free") },
                     { id: "rectangle", label: qsTr("Rect") },
                     { id: "ellipse",   label: qsTr("Ellipse") },
-                    { id: "automatic", label: qsTr("Auto") }
+                    { id: "automatic", label: qsTr("Auto") },
+                     { id: "contiguous", label: qsTr("Contig") }
                 ]
                 delegate: Button {
                     readonly property bool isActive: root.selectionFacade && root.selectionFacade.activeMode === modelData.id

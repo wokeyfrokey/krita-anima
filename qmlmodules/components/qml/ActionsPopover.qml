@@ -17,6 +17,8 @@ PopoverCard {
     property var legacyDialogBridge: null
     property var toolOptionsFacade: null
     property var setupWizardFacade: null
+    property var topBarFacade: null
+    property var brushModel: null
     property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property bool isDesktopWide: parent ? parent.width >= 1280 : false
@@ -129,6 +131,14 @@ PopoverCard {
             spacing: 6
 
             PillButton {
+                flat: true
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Save")
+                Accessible.name: qsTr("Save document")
+                onClicked: if (root.actionsFacade) root.actionsFacade.saveDocument()
+            }
+            PillButton {
 
                 flat: true
                 Layout.fillWidth: true
@@ -161,6 +171,33 @@ PopoverCard {
                 text: qsTr("Canvas Information")
                 onClicked: if (root.actionsFacade) root.actionsFacade.requestCanvasInfo()
             }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                PillButton {
+                    flat: true
+                    Layout.fillWidth: true
+                    implicitHeight: root.minTouch
+                    text: qsTr("⟲ 90°")
+                    Accessible.name: qsTr("Rotate canvas counter-clockwise")
+                    onClicked: if (root.actionsFacade) root.actionsFacade.rotateCanvas(-90)
+                }
+                PillButton {
+                    flat: true
+                    Layout.fillWidth: true
+                    implicitHeight: root.minTouch
+                    text: qsTr("⟳ 90°")
+                    Accessible.name: qsTr("Rotate canvas clockwise")
+                    onClicked: if (root.actionsFacade) root.actionsFacade.rotateCanvas(90)
+                }
+                PillButton {
+                    flat: true
+                    implicitHeight: root.minTouch
+                    text: qsTr("Reset")
+                    Accessible.name: qsTr("Reset canvas rotation")
+                    onClicked: if (root.actionsFacade) root.actionsFacade.rotateCanvas(0)
+                }
+            }
             PillButton {
                 flat: true
                 Layout.fillWidth: true
@@ -171,6 +208,46 @@ PopoverCard {
                         root.toolOptionsFacade.popoverOpen = true
                     }
                     root.close()
+                }
+            }
+            PillButton {
+                flat: true
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Brush Library…")
+                onClicked: {
+                    if (root.brushModel) {
+                        root.brushModel.popoverOpen = true
+                    }
+                    root.close()
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                PillButton {
+                    flat: true
+                    Layout.fillWidth: true
+                    implicitHeight: root.minTouch
+                    text: qsTr("Select…")
+                    onClicked: {
+                        if (root.topBarFacade) {
+                            root.topBarFacade.toggleSelection()
+                        }
+                        root.close()
+                    }
+                }
+                PillButton {
+                    flat: true
+                    Layout.fillWidth: true
+                    implicitHeight: root.minTouch
+                    text: qsTr("Transform…")
+                    onClicked: {
+                        if (root.topBarFacade) {
+                            root.topBarFacade.toggleTransform()
+                        }
+                        root.close()
+                    }
                 }
             }
             IosSwitch {
@@ -202,6 +279,14 @@ PopoverCard {
             Layout.fillWidth: true
             spacing: 8
 
+            PillButton {
+                flat: true
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Save")
+                Accessible.name: qsTr("Save document")
+                onClicked: if (root.actionsFacade) root.actionsFacade.saveDocument()
+            }
             IosSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch

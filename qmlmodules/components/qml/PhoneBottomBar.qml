@@ -17,6 +17,8 @@ Rectangle {
     property var studioModeFacade: null
     property var timelineFacade: null
     property var comicFacade: null
+    property var thumbSidebarFacade: null
+    property var brushModel: null
     property real uiScale: 1.0
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
@@ -42,6 +44,141 @@ Rectangle {
         anchors.leftMargin: 12
         anchors.rightMargin: 12
         spacing: 6
+
+        // Phone parity (Batch 15): Undo/Redo + Brush Library & quick size/opacity.
+        Button {
+            Layout.preferredWidth: root.minTouch
+            implicitHeight: root.minTouch
+            Accessible.name: qsTr("Undo")
+            enabled: root.thumbSidebarFacade ? Boolean(root.thumbSidebarFacade.canUndo) : false
+            onClicked: if (root.thumbSidebarFacade) root.thumbSidebarFacade.undo()
+            background: Rectangle {
+                radius: 14
+                color: parent.pressed ? root.accentTint : "transparent"
+            }
+            contentItem: AnimaIcon {
+                iconName: "undo"
+                size: AnimaTokens.iconSize
+                fallbackText: qsTr("↶")
+                fallbackPixelSize: 16
+                fallbackFontWeight: Font.DemiBold
+                color: parent.enabled ? root.colorTextPrimary : AnimaTokens.textSecondary
+            }
+        }
+
+        Button {
+            Layout.preferredWidth: root.minTouch
+            implicitHeight: root.minTouch
+            Accessible.name: qsTr("Redo")
+            enabled: root.thumbSidebarFacade ? Boolean(root.thumbSidebarFacade.canRedo) : false
+            onClicked: if (root.thumbSidebarFacade) root.thumbSidebarFacade.redo()
+            background: Rectangle {
+                radius: 14
+                color: parent.pressed ? root.accentTint : "transparent"
+            }
+            contentItem: AnimaIcon {
+                iconName: "redo"
+                size: AnimaTokens.iconSize
+                fallbackText: qsTr("↷")
+                fallbackPixelSize: 16
+                fallbackFontWeight: Font.DemiBold
+                color: parent.enabled ? root.colorTextPrimary : AnimaTokens.textSecondary
+            }
+        }
+
+        Button {
+            Layout.preferredWidth: Math.max(root.minTouch, brushSizeLbl.implicitWidth + 40)
+            implicitHeight: root.minTouch
+            Accessible.name: qsTr("Brush size and opacity")
+            onClicked: brushQuickPopup.open()
+            background: Rectangle {
+                radius: 14
+                color: brushQuickPopup.visible ? root.accentTint : "transparent"
+                border.width: 1
+                border.color: root.colorHairline
+            }
+            contentItem: RowLayout {
+                spacing: 4
+                AnimaIcon {
+                    iconName: "brush-library"
+                    size: AnimaTokens.iconSize
+                    fallbackText: qsTr("🖌")
+                    fallbackPixelSize: 14
+                    color: root.colorTextPrimary
+                }
+                Label {
+                    id: brushSizeLbl
+                    text: root.thumbSidebarFacade ? Math.round(root.thumbSidebarFacade.brushSize) + "px" : ""
+                    color: root.colorTextSecondary
+                    font.pixelSize: 11
+                }
+            }
+        }
+
+        Popup {
+            id: brushQuickPopup
+            parent: root.parent
+            modal: false
+            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+            x: Math.max(8, root.x + root.width - width - 8)
+            y: root.y - height - 8
+            padding: 12
+            background: Rectangle {
+                radius: 16
+                color: AnimaTokens.popoverBg
+                border.width: 1
+                border.color: root.colorHairline
+            }
+            contentItem: Column {
+                spacing: 6
+                width: 260
+                Label {
+                    text: qsTr("Brush Size")
+                    color: root.colorTextSecondary
+                    font.pixelSize: 12
+                }
+                CapsuleSlider {
+                    width: parent.width
+                    implicitHeight: 32
+                    from: 1
+                    to: 500
+                    value: root.thumbSidebarFacade ? root.thumbSidebarFacade.brushSize : 1
+                    onMoved: if (root.thumbSidebarFacade) root.thumbSidebarFacade.brushSize = value
+                }
+                Label {
+                    text: qsTr("Opacity")
+                    color: root.colorTextSecondary
+                    font.pixelSize: 12
+                }
+                CapsuleSlider {
+                    width: parent.width
+                    implicitHeight: 32
+                    from: 0
+                    to: 1
+                    value: root.thumbSidebarFacade ? root.thumbSidebarFacade.brushOpacity : 1
+                    onMoved: if (root.thumbSidebarFacade) root.thumbSidebarFacade.brushOpacity = value
+                }
+            }
+        }
+
+        Button {
+            Layout.preferredWidth: root.minTouch
+            implicitHeight: root.minTouch
+            Accessible.name: qsTr("Brush Library")
+            onClicked: if (root.brushModel) root.brushModel.popoverOpen = true
+            background: Rectangle {
+                radius: 14
+                color: parent.pressed ? root.accentTint : "transparent"
+            }
+            contentItem: AnimaIcon {
+                iconName: "brush-library"
+                size: AnimaTokens.iconSize
+                fallbackText: qsTr("🖌")
+                fallbackPixelSize: 16
+                fallbackFontWeight: Font.DemiBold
+                color: root.colorTextPrimary
+            }
+        }
 
         Repeater {
             model: root.activeMode === 1

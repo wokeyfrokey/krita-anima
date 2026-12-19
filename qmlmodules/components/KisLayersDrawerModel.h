@@ -38,6 +38,7 @@ public:
         InfoTextRole,
         LockedRole,
         AlphaLockedRole,
+        InheritAlphaRole,
         BlendModeRole
     };
     Q_ENUM(Roles)
@@ -91,6 +92,12 @@ public:
     Q_INVOKABLE void toggleAlphaLock(int row);
 
     /**
+     * @brief Toggles inherit-alpha (pass-through) for the layer at @p row.
+     * @param row Top-level row index in the drawer list.
+     */
+    Q_INVOKABLE void toggleInheritAlpha(int row);
+
+    /**
      * @brief Requests changing the blend mode for the layer at @p row.
      * @param row Top-level row index in the drawer list.
      * @param blendMode Composite operation display name.
@@ -111,7 +118,9 @@ public:
 
     /**
      * @brief Requests adding a new standard or smart layer.
-     * @param layerType One of @c "paint", @c "group", @c "filter", @c "vector", @c "clone", or @c "colorize".
+     * @param layerType One of @c "paint", @c "group", @c "filter", @c "vector",
+     *        @c "clone", @c "colorize", or a mask attached to the active row:
+     *        @c "paint_mask", @c "filter_mask", @c "transform_mask".
      */
     Q_INVOKABLE void addLayer(const QString &layerType);
 
@@ -144,6 +153,7 @@ Q_SIGNALS:
     void sigSetOpacityRequested(int row, qreal opacity);
     void sigSetBlendModeRequested(int row, const QString &blendMode);
     void sigToggleAlphaLockRequested(int row);
+    void sigToggleInheritAlphaRequested(int row);
     void sigDuplicateLayerRequested(int row);
     void sigDeleteLayerRequested(int row);
     void sigAddLayerRequested(const QString &layerType);

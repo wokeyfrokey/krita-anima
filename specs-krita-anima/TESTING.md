@@ -77,6 +77,17 @@ Also tracked for the same integration pass:
   diff each consumer's used properties/signals/invokables against the matching
   `Kis*Facade.h` member by member (aliases like `menuFacade` →
   `radialMenuFacade` are resolved by G4, keep them updated).
+- **Batch 15 additions awaiting host connections:** `KisActionsFacade::
+  sigSaveRequested` / `sigRotateCanvasRequested(degrees)`,
+  `KisLayersDrawerModel::sigToggleInheritAlphaRequested` + `inheritAlpha`
+  role (currently `false` placeholder like `alphaLocked`) + new `addLayer`
+  mask types `paint_mask|filter_mask|transform_mask`,
+  `KisAnimationTimelineFacade::sigDeleteFrameRequested` /
+  `deleteCurrentFrame()` (local frame list + guard at 1 frame). UI entries:
+  brush chip (TopBar + PhoneBottomBar + ActionsPopover), Save (both popover
+  tabs + `Ctrl+S`), phone Undo/Redo + size/opacity quick sheet +
+  Select/Transform rows, canvas-only Exit pill, α↧ Inherit row button,
+  timeline ⌫ button, Contig selection chip.
 - **Export visibility (Batch 13 audit):** `kritaqmlcomponents` has no export
   header; keep libs/ui wiring QML-engine-side (`QQmlComponent` / context
   properties). Direct C++ instantiation requires

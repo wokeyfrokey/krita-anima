@@ -25,6 +25,7 @@ Item {
     property var timelineFacade: null
     property var comicFacade: null
     property var toolOptionsFacade: null
+    property var brushModel: null
     property real uiScale: 1.0
 
     readonly property bool isNarrowTablet: width < 840
@@ -204,6 +205,39 @@ Item {
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            // Brush preset chip (Batch 15): opens the Brush Library popover.
+            Button {
+                Layout.preferredWidth: Math.min(160, Math.max(96, brushChipLbl.implicitWidth + 44))
+                implicitHeight: 44
+                Accessible.name: qsTr("Brush Library")
+                onClicked: if (root.brushModel) root.brushModel.popoverOpen = true
+                background: Rectangle {
+                    radius: 22
+                    color: root.brushModel && root.brushModel.popoverOpen
+                           ? root.accentTintSoft : root.colorSurfacePopover
+                    border.width: 1
+                    border.color: root.colorHairline
+                }
+                contentItem: RowLayout {
+                    spacing: 5
+                    AnimaIcon {
+                        iconName: "brush-library"
+                        size: AnimaTokens.iconSize
+                        fallbackText: qsTr("🖌")
+                        fallbackPixelSize: 13
+                        color: root.colorTextPrimary
+                    }
+                    Label {
+                        id: brushChipLbl
+                        text: root.brushModel && root.brushModel.activePresetId
+                              ? root.brushModel.activePresetId : qsTr("Brush")
+                        color: root.colorTextPrimary
+                        font.pixelSize: 12
+                        elide: Text.ElideRight
                     }
                 }
             }
