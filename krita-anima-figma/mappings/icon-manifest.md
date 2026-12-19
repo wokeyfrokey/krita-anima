@@ -114,4 +114,8 @@ then. QML tints every icon dynamically:
 `frame-delete` (timeline delete now renders the existing `trash` icon with `⌫`
 fallback, see `AnimationTimelineDock.qml`) and `rotate-ccw` (same artwork as
 `rotate-cw`, horizontally mirrored — single asset, no second export).
+**Rotate vs undo/redo semantics:** `rotate-cw`/`rotate-ccw` are canvas-viewport
+transform actions, kept **distinct** from `undo`/`redo` (edit-history ops —
+`↶`/`↷`, rows above). Rotate uses a full-circle arrow (`⟳`) mirrored for CCW, so
+no `undo`/`redo` artwork is reused or aliased; the two pairs stay separate icons.
 Author **8** SVGs for this section, not 10.

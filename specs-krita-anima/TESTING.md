@@ -461,6 +461,46 @@ Resolved all 6 prioritized findings from the read-only Supreme End-to-End UI/UX 
 > **Environment Note:** Qt 6 / KDE / Android SDK/NDK is not installed in this container; all checks above are static. Live compilation and GLES3/stylus QA remain tracked in `specs-krita-anima/BACKEND_HANDOFF.md` and `specs-krita-anima/ANDROID_APK_BUILD.md`.
 
 
+## v3.0.0-alpha.1-ui UI/UX Baseline Freeze (`2026-12-20`, HEAD `8564e56fbe`, tag `v3.0.0-alpha.1-ui`)
+
+Freeze of the Batches 14–17 touch-first QML surface. **Hygiene, verification and tagging only — zero new UI or engine features.**
+
+### Verification Gates (all exit `0`)
+
+| Gate | Command | Result |
+| :--- | :--- | :--- |
+| **G1 token-sync** | `python krita-anima-figma/scripts/sync-figma-tokens.py --check` | **PASS** — `AnimaTokens.qml` + `qmldir` match `kis-theme-tokens.json` |
+| **G2 UI parity** | `python krita-anima-figma/scripts/check-ui-parity.py` | **PASS** — 34 files scanned; unstyled 0 / canonical-hex 0 / unlisted-hex 0 / missing-icon-rows 0 / `<44px` 0 |
+| **G3 boundary** | `bash krita-anima-figma/scripts/upstream-check.sh` (Git Bash + `python3→python` shim) | **PASS — 5 / 5** |
+| **G4 facade contract** | `python krita-anima-figma/scripts/check-facade-contract.py` | **PASS** — 23 facades consumed; 0 missing mirrors / 0 missing C++ / 0 gating violations |
+
+### Headless Runtime Smoke (`C:\Qt\6.8.0\msvc2022_64\bin\qml.exe -style Basic`, offscreen)
+
+- **Coverage:** `AnimaCanvasShell.qml` + `GalleryScreen.qml` against `MockData.qml` across **4 viewports × 3 uiScale × 3 modes = 36 configs**:
+  `390×844`, `600×800`, `1180×820`, `1536×864` × `0.75`, `1.0`, `1.5` × `Illustration`, `Animation`, `Comic`.
+- Each config churns `canvasOnly`, the right-edge drawers, the brush/color/actions popovers, sidebar flip, guides, reference and soft-proof toggles; `Comic` opens the Pages + Dialogue drawers and the Perspective preset popover.
+- **Result:** `SMOKE_DONE steps=36`, exit `0`, **0** `TypeError` / `ReferenceError` / undefined-binding / binding-loop warnings. Only intentional `qml: [Toast]` notifications emitted.
+
+### Icon-Manifest Dedupe (Figma note `08-5`)
+
+- `frame-delete` → renders the existing **`trash`** icon (`⌫` fallback) in `AnimationTimelineDock.qml`; row dropped.
+- `rotate-ccw` → same artwork as **`rotate-cw`**, horizontally mirrored (`mirror: true`); row dropped.
+- **Rotate ≠ undo/redo:** `rotate-cw/ccw` (canvas-viewport transform, full-circle `⟳`) kept distinct from `undo`/`redo` (edit-history `↶`/`↷`); no undo/redo artwork aliased.
+- Net: **8** authorable Batch-14 SVGs (was 10).
+
+### Baseline Composition (frozen)
+
+- **34** Anima QML components (`ANIMA_QML_NAMES`, identical across G2 + G4); `qmldir` 45 types.
+- Shared components extracted from Figma `01_Components`: `DrawerShell` (`20:23`, backs Layers/ComicPages/ComicDialogue drawers), `FloatingSurface` (`20:16`, backs StatusToast + canvas-only Exit pill + phone brush mini-sheet), `ReadingOrderToggle` (`20:18`, Pages full LTR|RTL + Dialogue compact chevron).
+- **23** facades consumed; the 3 shared components are purely presentational (zero `*Facade/*Model` properties), so G4 stays at 23.
+
+### Host-Pending (tracked, NOT UI gaps)
+
+- The Kis `*Facade/*Model` `sig*` signals emit but have no `libs/ui/` subscriber yet (save / export / crop / rotate / canvas-info / pressure-curve; layer + comic mutations; perspective; the 9 `KisLegacyDialogBridge` opens).
+- **Never compiled:** Batches 15–17 C++ was QML-probed only; the real Qt 6 desktop / Android build is the next milestone (see `ANDROID_APK_BUILD.md`).
+- `MockLauncher.qml` still binds pre-Batch-16 facades (comic drawers / perspective verified via headless probe, not the launcher).
+
+
 
 
 
