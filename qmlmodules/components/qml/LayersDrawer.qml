@@ -58,7 +58,7 @@ Popup {
         }
     }
 
-    background: AnimaSurface { radius: 18 }
+    background: GlassSurface { radius: 18 }
 
     ColumnLayout {
         anchors.fill: parent
@@ -384,7 +384,7 @@ Popup {
                                 font.pixelSize: 11
                             }
 
-                            AnimaSlider {
+                            CapsuleSlider {
                                 Layout.fillWidth: true
                                 from: 0.0
                                 to: 1.0

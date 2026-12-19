@@ -32,6 +32,7 @@ if not defined QML_EXE (
 
 if defined QML_EXE (
     echo Launching Krita Anima Preview with: !QML_EXE!
+    set "QT_QUICK_CONTROLS_STYLE=Basic"
     "!QML_EXE!" -style Basic -I "%~dp0." "%~dp0MockLauncher.qml"
     rem Delayed expansion required: %errorlevel% here would freeze at parse time (before qml exits).
     endlocal & exit /b !errorlevel!

@@ -80,7 +80,7 @@ Rectangle {
 
             Rectangle { width: 1; height: 28; color: root.colorHairline }
 
-            AnimaSwitch {
+            IosSwitch {
                 text: qsTr("Assistants")
                 implicitHeight: root.minTouch
                 checked: root.comicFacade ? root.comicFacade.assistantsEnabled : false

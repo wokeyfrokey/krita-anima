@@ -10,7 +10,7 @@ import QtQuick.Layouts
  * Designed to reuse existing lager:: paintop models via KisBrushLibraryModel.
  * Tokens mirror krita-anima-figma/tokens/kis-theme-tokens.json.
  */
-Popup {
+PopoverCard {
     id: root
 
     property var brushModel: null
@@ -56,7 +56,6 @@ Popup {
         }
     }
 
-    background: AnimaSurface { radius: 18 }
 
     ColumnLayout {
         anchors.fill: parent
@@ -95,7 +94,9 @@ Popup {
                 Layout.fillWidth: true
             }
 
-            Button {
+            PillButton {
+
+                flat: true
                 visible: root.brushModel ? root.brushModel.studioOpen : false
                 text: qsTr("Library")
                 implicitHeight: root.minTouch
@@ -121,7 +122,9 @@ Popup {
                 }
             }
 
-            Button {
+            PillButton {
+
+                flat: true
                 text: qsTr("×")
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
@@ -243,7 +246,9 @@ Popup {
                             }
                         }
 
-                        Button {
+                        PillButton {
+
+                            flat: true
                             text: qsTr("Edit")
                             implicitWidth: 52
                             implicitHeight: root.minTouch
@@ -333,7 +338,7 @@ Popup {
                             font.pixelSize: 12
                         }
 
-                        AnimaSlider {
+                        CapsuleSlider {
                             Layout.fillWidth: true
                             from: 0.0
                             to: 1.0

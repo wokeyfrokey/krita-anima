@@ -56,6 +56,7 @@ if not exist "%QML_EXE%" (
     exit /b 1
 )
 echo Launching Krita Anima Preview with: %QML_EXE%
+set "QT_QUICK_CONTROLS_STYLE=Basic"
 "%QML_EXE%" -style Basic -I "%SCRIPT_DIR%" "%SCRIPT_DIR%\MockLauncher.qml"
 set "RC=%errorlevel%"
 if %RC% neq 0 pause

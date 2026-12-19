@@ -10,7 +10,7 @@ import QtQuick.Layouts
  * Tabs: Canvas | Share/Export | Prefs.
  * Converts to a bottom sheet when width < 600dp.
  */
-Popup {
+PopoverCard {
     id: root
 
     property var actionsFacade: null
@@ -60,7 +60,6 @@ Popup {
         }
     }
 
-    background: AnimaSurface { radius: 18 }
 
     ColumnLayout {
         anchors.fill: parent
@@ -124,7 +123,9 @@ Popup {
             Layout.fillWidth: true
             spacing: 6
 
-            Button {
+            PillButton {
+
+                flat: true
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Crop / Resize Canvas")
@@ -133,26 +134,30 @@ Popup {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 6
-                Button {
+                PillButton {
+                    flat: true
                     Layout.fillWidth: true
                     implicitHeight: root.minTouch
                     text: qsTr("Flip Horizontal")
                     onClicked: if (root.actionsFacade) root.actionsFacade.flipHorizontal()
                 }
-                Button {
+                PillButton {
+                    flat: true
                     Layout.fillWidth: true
                     implicitHeight: root.minTouch
                     text: qsTr("Flip Vertical")
                     onClicked: if (root.actionsFacade) root.actionsFacade.flipVertical()
                 }
             }
-            Button {
+            PillButton {
+                flat: true
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Canvas Information")
                 onClicked: if (root.actionsFacade) root.actionsFacade.requestCanvasInfo()
             }
-            Button {
+            PillButton {
+                flat: true
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Tool Options…")
@@ -163,21 +168,21 @@ Popup {
                     root.close()
                 }
             }
-            AnimaSwitch {
+            IosSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Reference Window")
                 checked: root.actionsFacade ? root.actionsFacade.referenceVisible : false
                 onToggled: if (root.actionsFacade) root.actionsFacade.referenceVisible = checked
             }
-            AnimaSwitch {
+            IosSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Guides & Assistants")
                 checked: root.actionsFacade ? root.actionsFacade.guidesVisible : false
                 onToggled: if (root.actionsFacade) root.actionsFacade.guidesVisible = checked
             }
-            AnimaSwitch {
+            IosSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Soft Proof / Gamut Warning")
@@ -192,7 +197,7 @@ Popup {
             Layout.fillWidth: true
             spacing: 8
 
-            AnimaSwitch {
+            IosSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Transparent Background")
@@ -222,21 +227,21 @@ Popup {
             Layout.fillWidth: true
             spacing: 8
 
-            AnimaSwitch {
+            IosSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Right-Hand Thumb Sidebar")
                 checked: root.actionsFacade ? root.actionsFacade.sidebarOnRight : false
                 onToggled: if (root.actionsFacade) root.actionsFacade.sidebarOnRight = checked
             }
-            AnimaSwitch {
+            IosSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Touch Gestures (2/3/4-Finger)")
                 checked: root.actionsFacade ? root.actionsFacade.touchGesturesEnabled : true
                 onToggled: if (root.actionsFacade) root.actionsFacade.touchGesturesEnabled = checked
             }
-            AnimaSwitch {
+            IosSwitch {
                 visible: root.isDesktopWide
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
@@ -244,13 +249,15 @@ Popup {
                 checked: root.actionsFacade ? root.actionsFacade.pinDesktopPanels : false
                 onToggled: if (root.actionsFacade) root.actionsFacade.pinDesktopPanels = checked
             }
-            Button {
+            PillButton {
+                flat: true
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Stylus Pressure Curve…")
                 onClicked: if (root.actionsFacade) root.actionsFacade.openPressureCurve()
             }
-            Button {
+            PillButton {
+                flat: true
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Re-run Setup Wizard")
@@ -276,7 +283,7 @@ Popup {
                 font.weight: Font.Medium
             }
 
-            AnimaSlider {
+            CapsuleSlider {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 from: 0.75

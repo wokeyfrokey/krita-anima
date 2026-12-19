@@ -58,7 +58,7 @@ Item {
             }
         }
 
-        background: AnimaSurface { radius: 18 }
+        background: GlassSurface { radius: 18 }
 
         ColumnLayout {
             anchors.fill: parent

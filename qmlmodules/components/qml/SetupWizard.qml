@@ -315,7 +315,7 @@ Item {
                         font.weight: Font.DemiBold
                     }
 
-                    AnimaSwitch {
+                    IosSwitch {
                         Layout.fillWidth: true
                         implicitHeight: root.minTouch
                         text: qsTr("Touch Gestures (2/3-Finger Undo/Redo, 4-Finger Fullscreen)")

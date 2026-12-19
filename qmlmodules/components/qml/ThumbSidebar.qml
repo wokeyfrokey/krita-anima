@@ -26,13 +26,11 @@ Item {
 
     Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-    Rectangle {
+    GlassSurface {
         id: chromePanel
-        width: Math.max(48, Math.round(52 * root.uiScale))
-        radius: 16
-        color: root.colorSurfaceChrome
-        border.width: 1
-        border.color: root.colorHairline
+        width: Math.max(48, Math.round(50 * root.uiScale))
+        cornerRadius: 16
+        surfaceColor: root.colorSurfaceChrome
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: root.alignRight ? undefined : parent.left
         anchors.right: root.alignRight ? parent.right : undefined
@@ -40,28 +38,15 @@ Item {
         implicitHeight: layout.implicitHeight + 16
         height: implicitHeight
 
-        // Top inner specular rim (frosted acrylic highlight).
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: 1
-            anchors.topMargin: 1.5
-            height: parent.height / 2
-            radius: parent.radius - 1
-            color: "transparent"
-            border.width: 1
-            border.color: "#24FFFFFF"
-        }
-
         ColumnLayout {
             id: layout
             anchors.centerIn: parent
             spacing: 8
 
             // Top vertical slider: Brush Size (always pinned)
-            AnimaSlider {
+            CapsuleSlider {
                 id: sizeSlider
+                showBadge: false // sidebar uses its own anchored live-value bubble
                 orientation: Qt.Vertical
                 from: 1
                 to: 500
@@ -116,8 +101,9 @@ Item {
             }
 
             // Bottom vertical slider: Brush Opacity (always pinned)
-            AnimaSlider {
+            CapsuleSlider {
                 id: opacitySlider
+                showBadge: false // sidebar uses its own anchored live-value bubble
                 orientation: Qt.Vertical
                 from: 0.0
                 to: 1.0

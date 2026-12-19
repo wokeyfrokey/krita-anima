@@ -44,8 +44,8 @@ ApplicationWindow {
         // Top debug strip (separate from simulated app viewport)
         Rectangle {
             Layout.fillWidth: true
-            height: 52
-            color: "#1C1C1E"
+            height: 48
+            color: "#141416"
             border.width: 1
             border.color: "#22FFFFFF"
 
@@ -68,19 +68,23 @@ ApplicationWindow {
                         font.pixelSize: 12
                     }
 
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Phone (390×844)")
                         onClicked: { win.simWidth = 390; win.simHeight = 844; win.simPresetName = "Phone (390×844)" }
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Narrow (600×800)")
                         onClicked: { win.simWidth = 600; win.simHeight = 800; win.simPresetName = "Narrow Tablet (600×800)" }
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Tablet (1180×820)")
                         onClicked: { win.simWidth = 1180; win.simHeight = 820; win.simPresetName = "Tablet (1180×820)" }
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Desktop (1536×864)")
                         onClicked: { win.simWidth = 1536; win.simHeight = 864; win.simPresetName = "Desktop (1536×864)" }
                     }
@@ -99,9 +103,10 @@ ApplicationWindow {
                             { val: 1.25, label: "125%" },
                             { val: 1.50, label: "150%" }
                         ]
-                        delegate: Button {
+                        delegate: AnimaUI.PillButton {
+                            compact: true
                             text: modelData.label
-                            highlighted: Math.abs(MockData.actionsFacade.uiScale - modelData.val) < 0.025
+                            active: Math.abs(MockData.actionsFacade.uiScale - modelData.val) < 0.025
                             onClicked: MockData.actionsFacade.setUiScale(modelData.val)
                         }
                     }
@@ -113,37 +118,43 @@ ApplicationWindow {
                         color: "#98989D"
                         font.pixelSize: 12
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Checker")
-                        highlighted: win.canvasBgMode === "checker"
+                        active: win.canvasBgMode === "checker"
                         onClicked: win.canvasBgMode = "checker"
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Paper")
-                        highlighted: win.canvasBgMode === "paper"
+                        active: win.canvasBgMode === "paper"
                         onClicked: win.canvasBgMode = "paper"
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Grid")
-                        highlighted: win.canvasBgMode === "grid"
+                        active: win.canvasBgMode === "grid"
                         onClicked: win.canvasBgMode = "grid"
                     }
 
                     Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
 
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Gallery")
-                        highlighted: win.screenMode === "gallery"
+                        active: win.screenMode === "gallery"
                         onClicked: win.screenMode = "gallery"
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Canvas Shell")
-                        highlighted: win.screenMode === "canvas"
+                        active: win.screenMode === "canvas"
                         onClicked: win.screenMode = "canvas"
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Setup Wizard")
-                        highlighted: !MockData.setupWizardFacade.completed
+                        active: !MockData.setupWizardFacade.completed
                         onClicked: {
                             win.screenMode = "canvas"
                             MockData.setupWizardFacade.resetWizard()
@@ -152,19 +163,23 @@ ApplicationWindow {
 
                     Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
 
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Selection Bar")
                         onClicked: MockData.selectionFacade.active = !MockData.selectionFacade.active
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Transform Bar")
                         onClicked: MockData.transformFacade.active = !MockData.transformFacade.active
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Adjustments")
                         onClicked: MockData.adjustmentsFacade.popoverOpen = !MockData.adjustmentsFacade.popoverOpen
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Color-Drop")
                         onClicked: {
                             if (canvasShellLoader.item) {
@@ -172,57 +187,66 @@ ApplicationWindow {
                             }
                         }
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Toast")
                         onClicked: MockData.notify("Undid Paint Stroke")
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Flip Sidebar")
                         onClicked: {
                             MockData.thumbSidebarFacade.alignRight = !MockData.thumbSidebarFacade.alignRight
                             MockData.actionsFacade.sidebarOnRight = MockData.thumbSidebarFacade.alignRight
                         }
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         visible: win.simWidth >= 1280
                         text: qsTr("Pin Panels")
-                        highlighted: MockData.actionsFacade.pinDesktopPanels
+                        active: MockData.actionsFacade.pinDesktopPanels
                         onClicked: MockData.actionsFacade.pinDesktopPanels = !MockData.actionsFacade.pinDesktopPanels
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Loupe")
                         onClicked: {
                             if (MockData.loupeFacade.active) MockData.loupeFacade.cancelSampling()
                             else MockData.loupeFacade.beginSampling(Qt.point(win.simWidth * 0.5, win.simHeight * 0.52), MockData.colorFacade.foregroundColor)
                         }
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Quick Menu")
                         onClicked: {
                             if (MockData.radialMenuFacade.menuOpen) MockData.radialMenuFacade.dismiss()
                             else MockData.radialMenuFacade.openAt(Qt.point(win.simWidth * 0.5, win.simHeight * 0.5))
                         }
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Tool Options")
                         onClicked: MockData.toolOptionsFacade.popoverOpen = !MockData.toolOptionsFacade.popoverOpen
                     }
 
                     Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
 
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Illustration")
-                        highlighted: MockData.studioModeFacade.activeMode === 0
+                        active: MockData.studioModeFacade.activeMode === 0
                         onClicked: MockData.studioModeFacade.activeMode = 0
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Animation")
-                        highlighted: MockData.studioModeFacade.activeMode === 1
+                        active: MockData.studioModeFacade.activeMode === 1
                         onClicked: MockData.studioModeFacade.activeMode = 1
                     }
-                    Button {
+                    AnimaUI.PillButton {
+                        compact: true
                         text: qsTr("Comic")
-                        highlighted: MockData.studioModeFacade.activeMode === 2
+                        active: MockData.studioModeFacade.activeMode === 2
                         onClicked: MockData.studioModeFacade.activeMode = 2
                     }
                 }

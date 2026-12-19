@@ -41,8 +41,9 @@ Item {
     height: implicitHeight
 
     // Single edge-to-edge frosted bar (Apple-style: icons breathe directly on
-    // one glass surface instead of two boxed pill clusters).
-    Rectangle {
+    // one glass surface instead of two boxed pill clusters). GlassSurface
+    // supplies the specular rim + ambient shadow, so no manual rim child.
+    GlassSurface {
         id: glassBar
         anchors.left: parent.left
         anchors.right: parent.right
@@ -50,24 +51,8 @@ Item {
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
         height: root.minTouch + 10
-        radius: 20
-        color: root.colorSurfaceChrome
-        border.width: 1
-        border.color: root.colorHairline
-
-        // Whisper-thin top specular rim: what reads as frosted acrylic.
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: 1
-            anchors.topMargin: 1.5
-            height: parent.height / 2
-            radius: parent.radius - 1
-            color: "transparent"
-            border.width: 1
-            border.color: "#24FFFFFF"
-        }
+        cornerRadius: 20
+        surfaceColor: root.colorSurfaceChrome
     }
 
     // Left cluster (transparent layout host on the glass bar)
@@ -163,7 +148,7 @@ Item {
                         }
                     }
 
-                    background: AnimaSurface { radius: 14 }
+                    background: GlassSurface { radius: 14 }
 
                     ColumnLayout {
                         anchors.fill: parent

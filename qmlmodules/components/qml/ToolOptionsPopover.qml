@@ -54,7 +54,7 @@ Popup {
         }
     }
 
-    background: AnimaSurface { radius: 18 }
+    background: GlassSurface { radius: 18 }
 
     ColumnLayout {
         anchors.fill: parent
@@ -168,7 +168,7 @@ Popup {
                 width: ListView.view.width
                 height: modelData.type === "slider" ? 68 : root.minTouch
 
-                AnimaSwitch {
+                IosSwitch {
                     visible: modelData.type === "toggle"
                     anchors.fill: parent
                     text: modelData.label
@@ -207,7 +207,7 @@ Popup {
                         font.pixelSize: 12
                     }
 
-                    AnimaSlider {
+                    CapsuleSlider {
                         Layout.fillWidth: true
                         implicitHeight: root.minTouch
                         from: 0.0

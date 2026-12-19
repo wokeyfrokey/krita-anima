@@ -78,7 +78,7 @@ Rectangle {
 
             Rectangle { width: 1; height: 28; color: root.colorHairline }
 
-            AnimaSwitch {
+            IosSwitch {
                 text: qsTr("Mask")
                 implicitHeight: root.minTouch
                 checked: root.transformFacade ? root.transformFacade.nonDestructiveMask : false

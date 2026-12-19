@@ -57,7 +57,7 @@ Item {
             }
         }
 
-        background: AnimaSurface { radius: 18 }
+        background: GlassSurface { radius: 18 }
 
         ColumnLayout {
             anchors.fill: parent
@@ -162,7 +162,7 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                AnimaSwitch {
+                IosSwitch {
                     text: qsTr("Filter Layer")
                     implicitHeight: root.minTouch
                     checked: root.adjustmentsFacade ? root.adjustmentsFacade.addAsFilterLayer : true
@@ -210,7 +210,7 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                AnimaSwitch {
+                IosSwitch {
                     text: qsTr("Filter Layer")
                     implicitHeight: root.minTouch
                     checked: root.adjustmentsFacade ? root.adjustmentsFacade.addAsFilterLayer : true
@@ -250,7 +250,7 @@ Item {
                 }
             }
 
-            AnimaSlider {
+            CapsuleSlider {
                 Layout.fillWidth: true
                 from: 0.0
                 to: 1.0
