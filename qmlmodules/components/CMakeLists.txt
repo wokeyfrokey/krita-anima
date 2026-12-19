@@ -33,6 +33,14 @@ if (QT_MAJOR_VERSION STREQUAL "6")
             KisThumbSidebarFacade.h
             KisLayersDrawerModel.cpp
             KisLayersDrawerModel.h
+            KisBrushLibraryModel.cpp
+            KisBrushLibraryModel.h
+            KisColorStudioFacade.cpp
+            KisColorStudioFacade.h
+            KisRadialMenuFacade.cpp
+            KisRadialMenuFacade.h
+            KisEyedropperLoupeFacade.cpp
+            KisEyedropperLoupeFacade.h
 
     )
 
@@ -141,6 +149,12 @@ ecm_target_qml_sources(kritaqmlcomponents SOURCES
 
 )
 if (QT_MAJOR_VERSION STREQUAL "6")
+    ecm_target_qml_sources(kritaqmlcomponents SOURCES
+        qml/BrushLibraryPopover.qml
+        qml/ColorStudioPopover.qml
+        qml/RadialQuickMenu.qml
+        qml/EyedropperLoupe.qml
+    )
     target_link_libraries(kritaqmlcomponents
         PRIVATE
         kritaui

@@ -1,0 +1,323 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+/**
+ * Two-column transient Brush Library & Studio popover for Phase 4.
+ * Designed to reuse existing lager:: paintop models via KisBrushLibraryModel.
+ * Tokens mirror krita-anima-figma/tokens/kis-theme-tokens.json.
+ */
+Popup {
+    id: root
+
+    property var brushModel: null
+    readonly property bool isCompact: parent ? parent.width < 600 : false
+    readonly property int minTouch: 44
+    property string activeStudioTab: "Stroke Path"
+
+    readonly property color colorSurfacePopover: "#E61C1C22"
+    readonly property color colorSurfaceCard: "#F22A2A32"
+    readonly property color colorHairline: "#1AFFFFFF"
+    readonly property color colorTextPrimary: "#F4F4F8"
+    readonly property color colorTextSecondary: "#A9ABB8"
+    readonly property color colorAccent: "#4DA3FF"
+
+    visible: brushModel ? brushModel.popoverOpen : false
+    modal: false
+    focus: true
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    width: isCompact ? (parent ? parent.width : 360) : 520
+    height: isCompact ? Math.min(480, parent ? parent.height * 0.7 : 440) : 520
+    x: isCompact ? 0 : (parent ? parent.width - width - 16 : 0)
+    y: isCompact ? (parent ? parent.height - height : 0) : 64
+    padding: 12
+
+    onClosed: {
+        if (root.brushModel && root.brushModel.popoverOpen) {
+            root.brushModel.dismissOnCanvasTouch()
+        }
+    }
+
+    background: Rectangle {
+        radius: 18
+        color: root.colorSurfacePopover
+        border.width: 1
+        border.color: root.colorHairline
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 10
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            Label {
+                text: (root.brushModel && root.brushModel.studioOpen) ? qsTr("Brush Studio") : qsTr("Brush Library")
+                color: root.colorTextPrimary
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+                Layout.fillWidth: true
+            }
+
+            Button {
+                visible: root.brushModel ? root.brushModel.studioOpen : false
+                text: qsTr("Library")
+                implicitHeight: root.minTouch
+                onClicked: {
+                    if (root.brushModel) {
+                        root.brushModel.studioOpen = false
+                    }
+                }
+                background: Rectangle {
+                    radius: 10
+                    color: parent.pressed ? "#334DA3FF" : root.colorSurfaceCard
+                    border.width: 1
+                    border.color: root.colorHairline
+                }
+                contentItem: Label {
+                    text: parent.text
+                    color: root.colorTextPrimary
+                    font.pixelSize: 13
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: 12
+                    rightPadding: 12
+                }
+            }
+
+            Button {
+                text: qsTr("×")
+                implicitWidth: root.minTouch
+                implicitHeight: root.minTouch
+                Accessible.name: qsTr("Close Brush Popover")
+                onClicked: root.close()
+                background: Rectangle {
+                    radius: 10
+                    color: parent.pressed ? "#33FFFFFF" : "transparent"
+                }
+                contentItem: Label {
+                    text: parent.text
+                    color: root.colorTextPrimary
+                    font.pixelSize: 18
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
+
+        // Two-column Library view
+        RowLayout {
+            visible: !(root.brushModel && root.brushModel.studioOpen)
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 10
+
+            ListView {
+                Layout.preferredWidth: root.isCompact ? 112 : 148
+                Layout.fillHeight: true
+                clip: true
+                spacing: 4
+                model: root.brushModel ? root.brushModel.categories : []
+
+                delegate: Button {
+                    width: ListView.view.width
+                    height: root.minTouch
+                    readonly property bool isSelected: root.brushModel && root.brushModel.activeCategory === modelData
+                    onClicked: {
+                        if (root.brushModel) {
+                            root.brushModel.activeCategory = modelData
+                        }
+                    }
+                    background: Rectangle {
+                        radius: 10
+                        color: parent.isSelected ? "#384DA3FF" : "transparent"
+                    }
+                    contentItem: Label {
+                        text: modelData
+                        color: parent.isSelected ? root.colorTextPrimary : root.colorTextSecondary
+                        font.pixelSize: 13
+                        elide: Text.ElideRight
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 10
+                    }
+                }
+            }
+
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 8
+                model: root.brushModel
+
+                delegate: Rectangle {
+                    readonly property bool isSelected: root.brushModel && root.brushModel.activePresetId === model.presetId
+                    width: ListView.view.width
+                    height: 68
+                    radius: 12
+                    color: isSelected ? "#384DA3FF" : root.colorSurfaceCard
+                    border.width: 1
+                    border.color: isSelected ? root.colorAccent : root.colorHairline
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 8
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+
+                            MouseArea {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                onClicked: {
+                                    if (root.brushModel) {
+                                        root.brushModel.selectPreset(model.presetId)
+                                    }
+                                }
+
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    spacing: 2
+
+                                    Label {
+                                        text: model.name
+                                        color: root.colorTextPrimary
+                                        font.pixelSize: 13
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
+                                    }
+
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 20
+                                        radius: 6
+                                        color: "#1B1B22"
+                                        clip: true
+
+                                        Image {
+                                            anchors.fill: parent
+                                            source: model.strokePreviewUrl
+                                            fillMode: Image.PreserveAspectFit
+                                            asynchronous: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Button {
+                            text: qsTr("Edit")
+                            implicitWidth: 52
+                            implicitHeight: root.minTouch
+                            Accessible.name: qsTr("Open Brush Studio")
+                            onClicked: {
+                                if (root.brushModel) {
+                                    root.brushModel.openStudioForPreset(model.presetId)
+                                }
+                            }
+                            background: Rectangle {
+                                radius: 10
+                                color: parent.pressed ? "#444DA3FF" : "#22FFFFFF"
+                            }
+                            contentItem: Label {
+                                text: parent.text
+                                color: root.colorTextPrimary
+                                font.pixelSize: 12
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Compact tabbed Brush Studio drawer (engine-aware)
+        RowLayout {
+            visible: root.brushModel ? root.brushModel.studioOpen : false
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 10
+
+            ListView {
+                Layout.preferredWidth: root.isCompact ? 116 : 148
+                Layout.fillHeight: true
+                clip: true
+                spacing: 4
+                model: root.brushModel ? root.brushModel.studioTabs : []
+
+                delegate: Button {
+                    width: ListView.view.width
+                    height: root.minTouch
+                    readonly property bool isTabSelected: root.activeStudioTab === modelData
+                    onClicked: root.activeStudioTab = modelData
+                    background: Rectangle {
+                        radius: 10
+                        color: parent.isTabSelected ? "#384DA3FF" : "transparent"
+                    }
+                    contentItem: Label {
+                        text: modelData
+                        color: parent.isTabSelected ? root.colorTextPrimary : root.colorTextSecondary
+                        font.pixelSize: 13
+                        elide: Text.ElideRight
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 10
+                    }
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 14
+
+                Label {
+                    text: root.activeStudioTab + (root.brushModel && root.brushModel.activeEngineId ? " · " + root.brushModel.activeEngineId : "")
+                    color: root.colorTextPrimary
+                    font.pixelSize: 14
+                    font.weight: Font.Medium
+                }
+
+                Repeater {
+                    model: [
+                        { key: "primary", label: qsTr("Primary Strength") },
+                        { key: "secondary", label: qsTr("Variation / Jitter") },
+                        { key: "smoothing", label: qsTr("Smoothing / Curve") }
+                    ]
+
+                    delegate: ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+
+                        Label {
+                            text: modelData.label
+                            color: root.colorTextSecondary
+                            font.pixelSize: 12
+                        }
+
+                        Slider {
+                            Layout.fillWidth: true
+                            from: 0.0
+                            to: 1.0
+                            value: 0.5
+                            implicitHeight: root.minTouch
+                            onMoved: {
+                                if (root.brushModel) {
+                                    root.brushModel.setStudioParameter(root.activeStudioTab, modelData.key, value)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Item { Layout.fillHeight: true }
+            }
+        }
+    }
+}

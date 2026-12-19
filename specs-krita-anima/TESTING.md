@@ -210,6 +210,24 @@ Exact read-only counts recorded before Phase 1 modifications:
 | **Active `QOpenGLWidget` in `libs/flake/` (non-test)** | `rg -n "QOpenGLWidget" libs/flake/ --glob '!tests/**'` | **PASS — 0 code matches** (1 docstring comment at `KoCanvasController.h:51`) |
 | **Compiler-verified follow-ups** | `libs/flake/` (`kritawidgetutils` / `KF::WidgetsAddons`) | `KisKActionCollection` (8 files), `KPageDialog` (`KoShapeController.cpp`), `KisIconUtils` (3 files), `KoShapeConfigWidgetBase` (22 files) |
 
+---
+
+## Phase 4 QML UI Verification (`2026-12-19`, branch `phase-4/touch-first-qml-ui`)
+
+### Implemented Qt 6 Components (`org.krita.components`, Qt 5 unaffected)
+1. `KisBrushLibraryModel.{h,cpp}` + `qml/BrushLibraryPopover.qml` — Two-column Brush Library + compact tabbed Studio drawer (`Stroke Path`, `Stabilization`, `Dynamics`, `Grain`, `Shape`).
+2. `KisColorStudioFacade.{h,cpp}` + `qml/ColorStudioPopover.qml` — `Disc`, `Square`, `Harmony`, `Palettes` tabs + detachable floating mini-palette (tablet/desktop) + swipe-down bottom sheet (phone).
+3. `KisRadialMenuFacade.{h,cpp}` + `qml/RadialQuickMenu.qml` — 6 default customizable action slots (`flip_horizontal`, `alpha_lock`, `clear_layer`, `merge_down`, `copy_canvas`, `reference_toggle`) + inner favorite-brush ring.
+4. `KisEyedropperLoupeFacade.{h,cpp}` + `qml/EyedropperLoupe.qml` — Offset circular split-ring loupe (new vs. previous color) with `beginSampling` / `updateSampling` / `commitSampling` / `cancelSampling` hooks.
+
+### Runtime QA Checklist (Pending Qt 6 Build)
+- [ ] **Popover Auto-Dismiss:** Brush Library/Studio, Color Studio, and Radial Quick Menu all dismiss cleanly on outside stylus/canvas touch.
+- [ ] **Eyedropper Loupe Offset:** Loupe renders clearly *above* the fingertip (`verticalOffsetDp = 76`) and compares new vs. previous colors accurately without intercepting touch events (`enabled: false`).
+- [ ] **Radial Menu Slot Triggers:** All 6 default action slots and inner favorite-brush slots emit their signals and auto-close the menu.
+- [ ] **Detachable Mini-Palette:** Only visible in expanded mode (`width >= 600dp`), drags cleanly, and swaps active foreground color.
+- [ ] **Phone / Tablet Layouts:** Compact mode (`width < 600dp`) renders bottom-anchored sheets with swipe-down dismiss on Color Studio; all interactive controls `>= 44–48dp`.
+
+
 
 
 
