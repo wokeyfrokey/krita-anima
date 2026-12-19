@@ -1,0 +1,105 @@
+# `krita-anima` Testing, Verification & QA Plan
+
+> **Purpose:** Deterministic verification procedures, static checks, performance gates, and manual QA matrices for every milestone in [`MILESTONES.md`](MILESTONES.md).
+
+---
+
+## 1. Build & Static Checks
+
+### 1.1 Qt 6 Android Build Verification (Phase 1+)
+```bash
+# Configure with Qt 6 for Android (adjust paths to local SDK/NDK/Qt6 install)
+cmake -B build-android-qt6 -S . \
+  -DQT_MAJOR_VERSION=6 \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DANDROID_ABI=arm64-v8a \
+  -DANDROID_PLATFORM=android-24
+
+cmake --build build-android-qt6 --parallel
+```
+- Verify Gradle packaging completes with AGP `8.12.0`, `buildToolsVersion "36.0.0"`, `ndkVersion "27.3.13750724"`, `targetSdkVersion 36`, `minSdkVersion 24`.
+
+### 1.2 Zero Qt 5 Android Binding Check (Phase 1 Exit Check)
+```bash
+rg -n "org\.qtproject\.qt5\.android|qt5AndroidDir" packaging/android/ libs/
+```
+- **Pass:** 0 matches.
+
+### 1.3 Deprecated Android Config Check (Phase 1 Exit Check)
+```bash
+rg -n "renderScript|WRITE_EXTERNAL_STORAGE|densityAdjustment" packaging/android/ libs/ui/
+```
+- **Pass:** `renderScript` removed from `build.gradle`; `WRITE_EXTERNAL_STORAGE` removed or scoped with explicit justification; `QPlatformScreen::densityAdjustment` private header dependency removed from `libs/ui/KisAndroidScaling.cpp`.
+
+### 1.4 Engine `QtWidgets` Decoupling Audit (Phase 3 Exit Check)
+```bash
+rg -n "Qt::Widgets|Qt\$\{QT_MAJOR_VERSION\}::Widgets|kritawidgets|kritawidgetutils|WidgetsAddons" \
+  libs/command/CMakeLists.txt \
+  libs/resources/CMakeLists.txt \
+  libs/flake/CMakeLists.txt \
+  libs/image/CMakeLists.txt
+```
+- **Pass:** 0 `PUBLIC` (and ideally 0 `PRIVATE`) widget-library links in `kritacommand`, `kritaresources`, `kritaflake`, and `kritaimage`.
+
+### 1.5 Spec & Hygiene Check
+- Confirm all new files include a valid SPDX license header (`SPDX-License-Identifier: GPL-3.0-or-later` or matching file convention).
+- Confirm no unintended modifications outside the active milestone scope (`git status`, `git diff --stat`).
+
+---
+
+## 2. MVP Go/No-Go Performance Gate (End of Phase 2)
+
+Test on at least **one physical Android tablet** (with active stylus) and **one Android phone / compact emulator** running the Phase 2 vertical slice (Gallery + Floating Edge Thumb Sidebar + Layers Drawer) over `KisOpenGLCanvas2`:
+
+| Metric | Target (Go) | Action if Failed (No-Go) |
+| :--- | :--- | :--- |
+| **GLES3 Frame Pacing** | Smooth `60 fps` (or display refresh) while panning/zooming/painting with sidebar visible; no visible flicker or torn frames | Move `KisOpenGLCanvasRenderer` into a Qt 6 Qt Quick scene/underlay before Phase 4 |
+| **Touch-to-Ink / Stylus Latency** | No measurable regression vs. Phase 1 baseline build (`KisOpenGLCanvas2` alone) | Profile `QQuickWidget` overdraw and disable blur/opacity layers during active strokes |
+| **Memory Footprint** | Delta `< 60 MB` RSS with Gallery + Sidebar + Layers Drawer loaded vs. baseline canvas | Lazy-load drawer thumbnails and release QML image caches on dismiss |
+| **Input Routing & Z-Order** | Taps on empty canvas gaps always reach `KisOpenGLCanvas2`; sidebar drags never leak into canvas strokes; popovers always render above GL surface | Audit hit-test masks and `Qt::WA_*` flags, or switch to unified Qt Quick scene graph |
+| **Cold Start & Save Safety** | Gallery opens cleanly; leaving to Gallery or backgrounding (`onPause`) triggers `DocumentSaverService` without crash | Check `adb logcat -s krita.MainActivity Qt` |
+
+---
+
+## 3. Gesture & Stylus QA Matrix
+
+Run on physical touch + active stylus hardware after Phase 2 and again after Phase 4:
+
+| Test Case | Steps | Expected Result | Pass / Fail |
+| :--- | :--- | :--- | :--- |
+| **2-Finger Tap Undo** | Paint 2 strokes, tap canvas with 2 fingers | Last stroke undone immediately; no stray dot painted | `[ ]` |
+| **3-Finger Tap Redo** | After undo, tap canvas with 3 fingers | Undone stroke restored; no stray dot painted | `[ ]` |
+| **4-Finger Tap Focus Mode** | Tap canvas with 4 fingers twice | Toggles Canvas-Only / Fullscreen Focus Mode (hides/restores floating bar & sidebar) | `[ ]` |
+| **Pinch / Pan / Rotate** | 2-finger pinch, twist, and drag continuously | Fluid zoom/rotate/pan; no jitter or jumped canvas transform | `[ ]` |
+| **Palm Rejection** | Rest palm on glass while sketching continuous stylus strokes | Zero stray finger marks; stroke stays unbroken (`KisInputEventsEater::tabletIsInProximity`) | `[ ]` |
+| **Stylus vs. Touch Mode** | Alternate stylus draw and 2-finger pan rapidly | Stylus always draws; 2-finger touch always navigates | `[ ]` |
+| **1-Finger Hold Eyedropper** | Press and hold 1 finger on canvas color (`OneFingerHold`) | Magnified loupe appears offset *above* finger (not occluded); samples accurate color on release | `[ ]` |
+| **Chrome Hit-Testing** | Drag Size/Opacity sliders and tap Undo/Redo/Eyedropper | Controls respond cleanly without triggering underlying canvas strokes | `[ ]` |
+| **Popover Auto-Dismiss** | Open Layers Drawer / Brush / Color popover, then touch canvas with stylus | Unpinned popover dismisses immediately; stylus stroke begins cleanly | `[ ]` |
+| **Pinned Mini-Palette** | Detach Color mini-palette and paint nearby | Mini-palette stays visible, draggable, and never blocks strokes outside its bounds | `[ ]` |
+| **Shape Snapping (Phase 5)** | Draw freehand line/circle/rectangle and hold stylus still at end | Stroke previews snapped geometry; releasing commits single undoable shape | `[ ]` |
+
+---
+
+## 4. Responsive Layout & Accessibility Checklist
+
+- [ ] **Minimum Hit Targets:** Every interactive button, layer action, and slider thumb measures `>= 44dp` (primary toolbar actions `>= 48dp`).
+- [ ] **Sidebar Flip:** Switching edge thumb sidebar between Left and Right mirrors padding, alignment, and numeric badge placement cleanly.
+- [ ] **Tablet Breakpoint (`>= 600dp`):** Floating top bar + edge thumb sidebar + anchored popovers render without clipping in both portrait and landscape.
+- [ ] **Phone Breakpoint (`< 600dp`):** Compact bottom thumb toolbar + swipe-down bottom sheets render cleanly with no desktop chrome overflow.
+- [ ] **System Insets & Cutouts:** No chrome overlaps status bar, gesture navigation bar, or display camera cutout.
+- [ ] **DPR Scaling (No Private-Header Hack):** Interface scales correctly across low/medium/high density screens using standard Qt 6 DPR metrics.
+- [ ] **Dark-Mode Contrast:** Active tool indicator, text labels, and numeric badges remain legible over both bright white and deep black canvases.
+
+---
+
+## 5. Per-Milestone Exit Criteria
+
+| Milestone | Required Exit Checks |
+| :--- | :--- |
+| **Phase 0** | `specs-krita-anima/{MILESTONES,UI_SPEC,TESTING}.md` exist, accurately match repo state, and are pushed to `origin main`. |
+| **Phase 1** | Sections 1.1, 1.2, and 1.3 pass; `README.android.md` updated; app boots on Android device/emulator under Qt 6. |
+| **Phase 2** | All 3 MVP components functional on Android; Section 2 Go/No-Go gate documented as **Go** (or remediation task opened to move `KisOpenGLCanvasRenderer` to Qt Quick scene). |
+| **Phase 3** | Section 1.4 passes; full desktop + Android build and existing unit tests stay green. |
+| **Phase 4** | Brush Library & Studio, Color Studio + mini-palette, QML Radial Quick Menu, and `OneFingerHold` loupe complete; Section 3 QA Matrix passes (except Phase 5 shape snapping). |
+| **Phase 5** | Section 4 checklist passes on both tablet and phone form factors; `<supports-screens>` enables normal/small screens; SAF zero-copy URI handling replaces `KisAndroidFileProxy` cloning; draw-and-hold shape snapping passes Section 3 test case. |

@@ -1,0 +1,101 @@
+# `krita-anima` Milestones & Refactoring Roadmap
+
+> **Single Source of Truth:** This document defines the phased modernization roadmap for `krita-anima`. All future engineering sessions must consult this file together with [`UI_SPEC.md`](UI_SPEC.md) and [`TESTING.md`](TESTING.md) before modifying code.
+
+---
+
+## Always-Check Rules
+
+1. **Read First:** Before starting any task, read `specs-krita-anima/MILESTONES.md`, `specs-krita-anima/UI_SPEC.md`, and `specs-krita-anima/TESTING.md`.
+2. **Update Status:** Update the **Status Tracker Table** below whenever a phase or milestone moves to `In Progress`, `Blocked`, or `Complete`.
+3. **No Qt 5 Regressions:** Do not introduce new `org.qtproject.qt5.android.*` bindings, Qt 5-only APIs, or new `Q_OS_ANDROID` conditionals inside desktop dialogs or `KisMainWindow`.
+4. **License Compliance:** Keep all new and modified files **GPLv3-or-later** (`SPDX-License-Identifier: GPL-3.0-or-later`) or compatible with upstream KDE Krita licensing where modifying existing LGPL files.
+5. **Repo Grounding:** Keep every architectural decision tied to verified targets in this repository (`libs/`, `plugins/`, `qmlmodules/`, `packaging/android/apk/`).
+
+---
+
+## Repository Baseline Summary
+
+| Metric / Component | Current State |
+| :--- | :--- |
+| **Version (`CMakeLists.txt`)** | Dual state: `5.4.0-prealpha` (Qt 5 default) / `6.1.0-prealpha` (`QT_MAJOR_VERSION=6`) |
+| **Core Libraries (`libs/`)** | 23 subdirectories (~3,950 C++/H files); `libs/ui/` is the largest monolith (1,119 C++/H files, 94 `.ui` files) |
+| **Plugins (`plugins/`)** | 14 categories (~2,340 files), including `paintops` (581), `dockers` (444), `tools` (263) |
+| **QML Foundation (`qmlmodules/`)** | `org.krita.components` (~30 QML controls, `KisTheme`, `KisNumParser`, `KisCubicCurveQMLWrapper`, `KisQmlPopupWidgetManager`) and `kritaqmlwidgets` (`KisQQuickWidget`, `KisQQuickPopupWidget`) |
+| **Existing QML Pilots** | `plugins/dockers/textproperties` (44 `.qml` files) and `plugins/tools/svgtexttool` (4 `.qml` files) |
+| **Reactive State (`lager::`)** | Used in 237 files (concentrated in `plugins/paintops/libpaintop` [94], `libs/flake/text` [20], paintop plugins, and `libs/ui/dialogs` [7]) |
+| **Legacy UI Surface** | 279 `.ui` Designer files total vs. 83 `.qml` files |
+| **Android Shell** | 13 `.java` files, 0 `.kt` files, 4 XML layouts (`donation_dialog_layout.xml`, `donation_item_layout.xml`, `scaling_dialog_layout.xml`, `divider_layout.xml`) |
+| **Android SDK / NDK (`build.gradle`)** | `targetSdkVersion 36`, `minSdkVersion 24`, `buildToolsVersion "36.0.0"`, `ndkVersion "27.3.13750724"`, AGP `8.12.0` (`README.android.md` is stale: NDK `r18b`, API 21/28, Java 8) |
+
+---
+
+## Status Tracker Table
+
+| Milestone | Owner | Status | Key Files | Exit Criteria |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phase 0: Baseline & Specs** | Maintainers / Agents | **Complete** | `specs-krita-anima/MILESTONES.md`, `specs-krita-anima/UI_SPEC.md`, `specs-krita-anima/TESTING.md` | All three spec files committed to `origin main`; baseline audit documented. |
+| **Phase 1: Android Qt 6 Migration & Cleanup** | Unassigned | **Planned** | `CMakeLists.txt`, `packaging/android/apk/AndroidManifest.xml`, `packaging/android/apk/build.gradle`, `packaging/android/apk/src/org/krita/android/MainActivity.java`, `libs/ui/KisAndroidScaling.cpp`, `README.android.md` | Zero `org.qtproject.qt5.android.*` references; `QT_MAJOR_VERSION=6` default; `renderScript true` removed; `WRITE_EXTERNAL_STORAGE` audited; patched `QPlatformScreen::densityAdjustment` replaced; `README.android.md` accurate. |
+| **Phase 2: MVP Vertical Slice (3 Components)** | Unassigned | **Planned** | `libs/ui/KisWelcomePageWidget.h`, `libs/ui/opengl/kis_opengl_canvas2.h`, `libs/ui/kis_node_model.h`, `qmlmodules/widgets/KisQQuickWidget.h`, `qmlmodules/components/` | Gallery screen, floating edge thumb sidebar, and auto-dismissing Layers Drawer working on Android; Go/No-Go GLES3 latency & input-routing gate passed. |
+| **Phase 3: Engine Decoupling** | Unassigned | **Planned** | `libs/command/CMakeLists.txt`, `libs/resources/CMakeLists.txt`, `libs/flake/CMakeLists.txt`, `libs/image/CMakeLists.txt` | Zero `PUBLIC` links to `Qt::Widgets`, `kritawidgets`, or `kritawidgetutils` in core engine libraries. |
+| **Phase 4: Full Touch-First QML UI** | Unassigned | **Planned** | `qmlmodules/components/`, `libs/ui/kis_popup_palette.h`, `libs/ui/input/KisTouchHoldEventsPostponer.h`, `libs/ui/tool/KisAsyncColorSamplerHelper.h`, `plugins/dockers/presetdocker/`, `plugins/dockers/advancedcolorselector/` | Brush Library & Studio popover, Color Studio popover + detachable mini-palette, QML Radial Quick Menu, and `OneFingerHold` eyedropper loupe shipped. |
+| **Phase 5: Adaptive Breakpoints & Advanced Features** | Unassigned | **Planned** | `qmlmodules/components/KisTheme.h`, `packaging/android/apk/AndroidManifest.xml`, `libs/ui/KisAndroidFileProxy.h`, `libs/ui/tool/kis_tool_freehand*`, `packaging/android/apk/src/org/krita/android/` | Tablet + Phone breakpoints active; `<supports-screens>` relaxed; Kotlin SAF zero-copy URI handling replacing `KisAndroidFileProxy` cloning; draw-and-hold shape snapping implemented. |
+
+---
+
+## Detailed Phased Roadmap
+
+### Phase 0 — Baseline & Docs
+- Establish `/specs-krita-anima` (`MILESTONES.md`, `UI_SPEC.md`, `TESTING.md`) as the single source of truth.
+- Verify repository baseline (file counts, CMake dependencies, Android manifest/Gradle config, existing QML/Lager footprint).
+
+### Phase 1 — Android Qt 6 Migration & Cleanup
+- **Qt 6 Default:** Switch `QT_MAJOR_VERSION` default to `6` in `CMakeLists.txt` for Android builds.
+- **Android Bindings Migration:**
+  - Migrate `packaging/android/apk/AndroidManifest.xml` off `org.qtproject.qt5.android.bindings.QtApplication` and `org.qtproject.qt5.android.bindings.QtActivity`.
+  - Migrate `packaging/android/apk/src/org/krita/android/MainActivity.java` off `org.qtproject.qt5.android.QtNative` and reflection on `org.qtproject.qt5.android.QtSurface.setHideTouchAndStylusCursors`.
+  - Update `packaging/android/apk/build.gradle` to remove Qt 5.15 `qt5AndroidDir` assumptions.
+- **Deprecated Android Cleanup:**
+  - Remove `buildFeatures { renderScript true }` in `packaging/android/apk/build.gradle`.
+  - Audit and scope/remove `android.permission.WRITE_EXTERNAL_STORAGE` in `packaging/android/apk/AndroidManifest.xml`.
+  - Replace the patched `QPlatformScreen::densityAdjustment` private-header hack in `libs/ui/KisAndroidScaling.cpp` (244 lines) with standard Qt 6 DPR scaling.
+- **Platform Abstraction:** Consolidate scattered `KisAndroid*` files (`libs/global/KisAndroidCrashHandler.*`, `KisAndroidExitInfo.*`, `KisAndroidLogHandler.*`, `KisAndroidUtils.*`; `libs/ui/KisAndroidDonations.*`, `KisAndroidFileProxy.*`, `KisAndroidScaling.*`, `animation/KisAndroidMediaEncoderRunnable.*`; `plugins/extensions/buginfo/DlgAndroidLogcatDumper.*`) behind a single platform interface to curb `Q_OS_ANDROID` scatter (`KisDlgAnimationRenderer.cpp`: 32, `KisMainWindow.cpp`: 20, `KisApplication.cpp`: 15).
+- **Documentation Sync:** Rewrite `README.android.md` to match actual Gradle/NDK/SDK versions (`targetSdkVersion 36`, `minSdkVersion 24`, `ndkVersion "27.3.13750724"`, AGP `8.12.0`).
+
+### Phase 2 — MVP Vertical Slice (3 Components)
+Build the smallest end-to-end slice validating `org.krita.components` + `KisQQuickWidget` on Android without rewriting `KisMainWindow` (3,478 lines):
+
+1. **QML Gallery / Welcome Screen**
+   - Replace `KisWelcomePageWidget` (`libs/ui/KisWelcomePageWidget.h`, `ui_KisWelcomePage.h`) with a `KisQQuickWidget` host backed by a `QAbstractListModel` for recent documents and new-canvas presets.
+   - Zero OpenGL canvas compositing risk; validates touch scrolling, `KisTheme`, and responsive grid layout.
+2. **Floating Edge Thumb Sidebar**
+   - Thin translucent QML overlay above `KisOpenGLCanvas2` (`libs/ui/opengl/kis_opengl_canvas2.h`).
+   - Controls: vertical Brush Size slider, quick Eyedropper button, vertical Opacity slider, Undo/Redo buttons.
+   - Bound to `KisCanvasResourceProvider` and undo/redo actions (`KisTouchGestureAction` hooks).
+3. **Auto-Dismissing QML Layers Drawer**
+   - Backed directly by `KisNodeModel` (`libs/ui/kis_node_model.h`, `libs/ui/kis_node_model.cpp`), decoupling from `plugins/dockers/layerdocker/` desktop widgets (20 files, 1 `.ui`).
+   - Features: visibility toggle, active layer selection, drag-to-reorder, inline opacity slider, and async layer thumbnails.
+
+> **Go/No-Go Gate (End of Phase 2):**
+> Measure Android GLES3 frame pacing, touch-to-ink latency, memory footprint, and input routing with `QQuickWidget` stacked over `KisOpenGLCanvas2` (`public QOpenGLWidget` inside `QMdiArea`).
+> **If compositing stalls, drops frames, flickers, or steals stylus/touch events:** pause Phase 4 UI work and move `KisOpenGLCanvasRenderer` (`libs/ui/opengl/KisOpenGLCanvasRenderer.h`) into a Qt 6 Qt Quick scene/underlay (`QQuickFramebufferObject` or `QQuickWindow::beforeRendering`) before proceeding.
+
+### Phase 3 — Engine Decoupling
+Remove `PUBLIC` widget dependencies from core engine libraries so headless or pure Qt Quick shells no longer pull in `QtWidgets`:
+
+- `libs/command/CMakeLists.txt`: remove `PUBLIC` link to `Qt::Widgets` (and audit `kritawidgetutils`).
+- `libs/resources/CMakeLists.txt`: remove `PUBLIC` link to `Qt::Widgets`.
+- `libs/flake/CMakeLists.txt`: remove `PUBLIC` link to `kritawidgetutils` and `KF::WidgetsAddons` (and review `PRIVATE` `Qt::OpenGLWidgets`).
+- `libs/image/CMakeLists.txt`: remove `PUBLIC` links to `kritawidgets` and `kritawidgetutils` (also unblocks `libs/brush/CMakeLists.txt`, which inherits them transitively via `kritaimage`).
+
+### Phase 4 — Full Touch-First QML UI
+- **Brush Library & Studio Popover:** Category filter + stroke-preview cards + compact property sliders, reusing existing `lager::` models (`plugins/paintops/libpaintop`, 94 files) and `org.krita.components`.
+- **Color Studio Popover:** Display color-managed disc/square/harmony/palettes (preserving `kis_display_color_converter` ICC/display profiles) plus a detachable mini-palette. Replaces desktop widgets in `plugins/dockers/advancedcolorselector/` (60 files) and `plugins/dockers/smallcolorselector/` (17 files).
+- **QML Radial Quick Menu:** Rebuild `KisPopupPalette` (`libs/ui/kis_popup_palette.h`, 1,603 lines in `.cpp`) in QML with customizable action slots, decoupling `KisFavoriteResourceManager` and `KoColorDisplayRendererInterface`.
+- **Long-Press Finger Eyedropper Loupe:** Pair `KisTouchHoldEventsPostponer` (`libs/ui/input/KisTouchHoldEventsPostponer.h`) and `KisAsyncColorSamplerHelper` (`libs/ui/tool/KisAsyncColorSamplerHelper.h`) / `kis_color_sampler_stroke_strategy.*` with an offset magnified QML loupe overlay above the finger.
+
+### Phase 5 — Adaptive Breakpoints & Advanced Features
+- **Responsive Design Tokens:** Add breakpoint tokens (compact phone vs. expanded tablet) and touch-target metrics (`44–48dp`) to `KisTheme` (`qmlmodules/components/KisTheme.h`).
+- **Phone Form-Factor Support:** Relax `<supports-screens>` in `packaging/android/apk/AndroidManifest.xml` (lines 149–153 currently set `normalScreens="false"` and `smallScreens="false"`).
+- **Incremental Kotlin Shell & Zero-Copy Storage:** Convert Android OS integration files in `packaging/android/apk/src/org/krita/android/` incrementally to Kotlin; implement SAF/zero-copy file descriptor passing to replace `KisAndroidFileProxy` (`libs/ui/KisAndroidFileProxy.h`) cloning `content://` URIs to internal storage.
+- **Draw-and-Hold Geometric Shape Snapping (Greenfield):** Implement stroke-end hold detection, line/arc/ellipse/polyline fitting, live preview swap, and undo-safe stroke commit in `libs/ui/tool/kis_tool_freehand*` (no existing implementation in `libs/ui/` or `plugins/tools/basictools/`).
