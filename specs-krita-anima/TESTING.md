@@ -349,6 +349,15 @@ Resolved all 6 prioritized findings from the read-only Supreme End-to-End UI/UX 
 - **Re-entry:** `Re-run Setup Wizard` button in `ActionsPopover.qml` (`Prefs` tab) and live `Setup Wizard` toggle in `MockLauncher.qml`.
 - [ ] **Runtime QA:** Verify first-run display when `anima/setupCompleted` is unset and smooth step transitions across Phone (`390×844`) and Tablet (`1180×820`).
 
+---
+
+## v2.0.0-rc.1-apk-ready Android APK Build Setup (`2026-12-19`, branch `chore/v2.0-apk-build-setup`, tag `v2.0.0-rc.1-apk-ready`)
+
+- **Packaging verified:** `minSdkVersion 24`, `targetSdkVersion 36`, `buildToolsVersion "36.0.0"`, `ndkVersion "27.3.13750724"`, `<supports-screens>` all `"true"`.
+- **Build helper:** `packaging/android/anima-build-apk.sh` (`bash -n` syntax verified; `--debug` / `--release`, env-var signing only, zero hardcoded secrets).
+- **Docs & CI:** `specs-krita-anima/ANDROID_APK_BUILD.md` and manual `workflow_dispatch` template `.github/workflows/android-apk-draft.yml`.
+- [ ] **Device Build QA:** Execute on a host with Qt 6 Android SDK/NDK `27.3.13750724`, install via `adb install -r`, and run GLES3 + stylus QA.
+
 
 
 

@@ -112,3 +112,7 @@ Remove `PUBLIC` widget dependencies from core engine libraries so headless or pu
 ### v2.0.0 Beta 1 — First-Run Setup Wizard (`v2.0.0-beta.1-setup`)
 - **Status:** Complete (static QA) — branch `feat/v2.0-setup-wizard`, tag `v2.0.0-beta.1-setup`.
 - **Includes:** `KisSetupWizardFacade.{h,cpp}` (`QSettings` key `"anima/setupCompleted"`), 4-step `SetupWizard.qml` (Welcome, Default Studio Mode, Handedness & live UI Scale, Input/Gestures & optional `/krita-anima` Cloud Sync notice), `Re-run Setup Wizard` row in `ActionsPopover.qml`, and live `MockLauncher.qml` integration.
+
+### v2.0.0 RC 1 — Android APK Build Setup (`v2.0.0-rc.1-apk-ready`)
+- **Status:** Build pipeline ready (pending Qt 6 Android SDK/NDK runner) — branch `chore/v2.0-apk-build-setup`, tag `v2.0.0-rc.1-apk-ready`.
+- **Includes:** `packaging/android/anima-build-apk.sh` (`--debug`/`--release`, env-var signing only), `specs-krita-anima/ANDROID_APK_BUILD.md`, and manual-only `.github/workflows/android-apk-draft.yml`.
