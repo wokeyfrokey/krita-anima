@@ -20,6 +20,7 @@ Rectangle {
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
     readonly property bool isActive: selectionFacade ? selectionFacade.active : false
     visible: opacity > 0.01
@@ -62,7 +63,7 @@ Rectangle {
                     onClicked: if (root.selectionFacade) root.selectionFacade.selectMode(modelData.id)
                     background: Rectangle {
                         radius: 12
-                        color: parent.isActive ? "#380A84FF" : "transparent"
+                        color: parent.isActive ? root.accentTint : "transparent"
                     }
                     contentItem: Label {
                         id: lbl
@@ -94,12 +95,12 @@ Rectangle {
                     onClicked: if (root.selectionFacade) root.selectionFacade.triggerAction(modelData.id)
                     background: Rectangle {
                         radius: 12
-                        color: parent.isDone ? root.colorAccent : (parent.pressed ? "#33FFFFFF" : "transparent")
+                        color: parent.isDone ? root.colorAccent : (parent.pressed ? AnimaTokens.controlFillStrong : "transparent")
                     }
                     contentItem: Label {
                         id: actLbl
                         text: modelData.label
-                        color: parent.isDone ? "#FFFFFF" : root.colorTextPrimary
+                        color: root.colorTextPrimary
                         font.pixelSize: 12
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter

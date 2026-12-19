@@ -36,8 +36,9 @@ Item {
             anchors.margins: -2
             radius: width / 2
             color: "transparent"
+            opacity: AnimaTokens.opacityDisabled
             border.width: 2
-            border.color: "#88000000"
+            border.color: AnimaTokens.canvasWell
         }
 
         // Clipped split ring: top half = new sampled color, bottom half = previous active color
@@ -49,7 +50,7 @@ Item {
                 width: parent.width
                 height: parent.height
                 radius: width / 2
-                color: root.loupeFacade ? root.loupeFacade.previousColor : "#2A2A32"
+                color: root.loupeFacade ? root.loupeFacade.previousColor : AnimaTokens.popoverBg
             }
 
             Item {
@@ -83,7 +84,7 @@ Item {
             radius: 4
             color: "transparent"
             border.width: 1.5
-            border.color: "#FFFFFF"
+            border.color: AnimaTokens.textPrimary
         }
     }
 }
