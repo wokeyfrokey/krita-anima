@@ -10,7 +10,7 @@
 #include <math.h>
 
 #include <QString>
-#include <QApplication>
+#include <QCoreApplication>
 
 #include <klocalizedstring.h>
 

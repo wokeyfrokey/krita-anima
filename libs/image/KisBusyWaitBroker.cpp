@@ -10,7 +10,7 @@
 #include <QMutexLocker>
 
 #include <QThread>
-#include <QApplication>
+#include <QCoreApplication>
 
 #include "kis_image.h"
 

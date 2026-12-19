@@ -6,7 +6,7 @@
 
 #include "kis_node_progress_proxy.h"
 
-#include <QApplication>
+#include <QCoreApplication>
 
 #include "kis_node.h"
 

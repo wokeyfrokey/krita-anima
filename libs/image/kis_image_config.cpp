@@ -18,7 +18,7 @@
 #include "kis_debug.h"
 
 #include <QThread>
-#include <QApplication>
+#include <QCoreApplication>
 #include <QColor>
 #include <QDir>
 

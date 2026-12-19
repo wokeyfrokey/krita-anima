@@ -177,6 +177,18 @@ Exact read-only counts recorded before Phase 1 modifications:
 | **`KisKActionCollection` overloads removed** | `libs/command/kundo2stack.{h,cpp}` | **PASS** — 0 external callers in `libs/`, `plugins/`, `krita/`; `KisKUndoActions` already exists in `libs/widgetutils/xmlgui/kundoactions.h` |
 | **CMake link update** | `libs/command/CMakeLists.txt` | **PASS** — `kritawidgetutils` replaced with `kritaglobal`; `Qt6::Gui` linked on Qt 6, `Qt5::Widgets` gated strictly behind `if (QT_MAJOR_VERSION STREQUAL "5")` |
 
+---
+
+## Phase 3 — PR #3 Verification (`kritaimage`, `2026-12-19`, branch `phase-3/decouple-kritaimage`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **Non-test `#include <QApplication>`** | `libs/image/` (excluding `tests/`) | **PASS — 0 matches** (8 files swapped to `<QCoreApplication>`) |
+| **`KisWidgetConnectionUtils` / `kritawidgets`** | `libs/image/` (excluding `tests/`) | **PASS — 0 matches** (`kis_hdr_metadata_models.{h,cpp}` moved to `libs/ui/dialogs/`, `kritawidgets` removed from `libs/image/CMakeLists.txt`) |
+| **Dead include removed** | `libs/image/filter/kis_filter_configuration.cc` | **PASS** — unused `#include "kis_config_widget.h"` deleted |
+| **Follow-up (PR #3b)** | `libs/image/` (`kritawidgetutils` / `QWidget`) | **12 files remaining**: `kis_config_widget.h:10` (inherited by `brushengine/kis_paintop_config_widget.h`) + 11 layer/mask `<KoIcon.h>` includes |
+
+
 
 
 

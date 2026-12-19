@@ -15,9 +15,9 @@
 #include <KisWidgetConnectionUtils.h>
 #include <kis_hdr_metadata.h>
 
-#include "kritaimage_export.h"
+#include "kritaui_export.h"
 
-class KRITAIMAGE_EXPORT KisHDRMetadataModel : public QObject
+class KRITAUI_EXPORT KisHDRMetadataModel : public QObject
 {
     Q_OBJECT
 public:

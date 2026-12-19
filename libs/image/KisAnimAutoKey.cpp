@@ -9,7 +9,7 @@
 
 #include <QReadWriteLock>
 
-#include <QApplication>
+#include <QCoreApplication>
 #include <QThread>
 
 #include "kis_image_config.h"
