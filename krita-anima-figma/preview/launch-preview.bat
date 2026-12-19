@@ -23,7 +23,8 @@ if not defined QML6_EXE (
 if defined QML6_EXE (
     echo Launching Krita Anima Preview with: !QML6_EXE!
     "!QML6_EXE!" -I "%~dp0." "%~dp0MockLauncher.qml"
-    endlocal & exit /b %errorlevel%
+    rem Delayed expansion required: %errorlevel% here would freeze at parse time (before qml6 exits).
+    endlocal & exit /b !errorlevel!
 )
 
 echo ERROR: qml6.exe was not found on your PATH or in C:\Qt\*\msvc2022_64\bin\qml6.exe.
