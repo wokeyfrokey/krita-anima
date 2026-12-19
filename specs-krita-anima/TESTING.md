@@ -266,6 +266,19 @@ Exact read-only counts recorded before Phase 1 modifications:
 | **`AnimaBrushKeys.h`** | Reserved `anima/*` constants (`taperStartLength`, `taperEndLength`, `antiAliasingStep`, `postCorrection`) with desktop Krita fallback docstring | **PASS** |
 | **`CloudSyncProvider.h`** | Pure abstract `QObject` interface (`SyncState { Offline, Synced, Syncing, Error }`), zero cloud/OAuth SDK links; hidden-by-default badge slot in `GalleryScreen.qml` | **PASS** |
 
+---
+
+## v1.7.0 Zero-Compile Desktop Preview (`2026-12-19`, branch `feat/v1.7-desktop-mock-preview`, tag `v1.7.0-preview`)
+
+```bash
+qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+```
+
+- **CMake Qt 6 Audit:** 51 QML refs, **0 duplicates**, **0 missing** QML/C++/H files in `qmlmodules/components/CMakeLists.txt`.
+- **Figma MCP Config Audit:** `figma-mcp-config.json` contains `${FIGMA_ACCESS_TOKEN}` and `${FIGMA_FILE_KEY}` placeholders only (0 real `figd_` tokens).
+- **Preview Viewports:** `Phone (390×844)` · `Tablet (1180×820)` · `Desktop (1536×864)` · `Gallery` & `Canvas Shell` modes.
+
+
 
 
 
