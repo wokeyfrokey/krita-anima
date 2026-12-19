@@ -271,7 +271,7 @@ Exact read-only counts recorded before Phase 1 modifications:
 ## v1.7.0 Zero-Compile Desktop Preview (`2026-12-19`, branch `feat/v1.7-desktop-mock-preview`, tag `v1.7.0-preview`)
 
 ```bash
-qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+qml -style Basic -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
 ```
 
 - **CMake Qt 6 Audit:** 51 QML refs, **0 duplicates**, **0 missing** QML/C++/H files in `qmlmodules/components/CMakeLists.txt`.
@@ -301,7 +301,7 @@ PASS: krita-anima-figma/figma-mcp-config.json contains no real figd_ tokens
 - **Static Checks:** `upstream-check.sh` **5/5 PASS**, all new interactive controls `>= 44dp`, all new QML files have `Behavior`/`Transition` animations.
 - **Desktop Preview:**
   ```bash
-  qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+  qml -style Basic -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
   ```
 
 ---

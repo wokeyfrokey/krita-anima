@@ -10,7 +10,7 @@ import "../../qmlmodules/components/qml" as AnimaUI
 /**
  * Zero-compile desktop preview launcher for krita-anima Qt 6 QML views.
  * Run with:
- *   qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+ *   qml -style Basic -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
  */
 ApplicationWindow {
     id: win

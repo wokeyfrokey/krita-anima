@@ -5,13 +5,17 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LAUNCHER="${SCRIPT_DIR}/MockLauncher.qml"
 
+if command -v qml >/dev/null 2>&1; then
+    echo "Launching Krita Anima Preview with qml (Qt 6)..."
+    exec qml -style Basic -I "${SCRIPT_DIR}" "${LAUNCHER}"
+fi
 if command -v qml6 >/dev/null 2>&1; then
     echo "Launching Krita Anima Preview with qml6..."
-    exec qml6 -I "${SCRIPT_DIR}" "${LAUNCHER}"
+    exec qml6 -style Basic -I "${SCRIPT_DIR}" "${LAUNCHER}"
 fi
 
 cat <<'EOF'
-ERROR: qml6 was not found on your PATH.
+ERROR: qml / qml6 was not found on your PATH.
 
 Install Qt 6 QML tools to run the zero-compile desktop preview:
 

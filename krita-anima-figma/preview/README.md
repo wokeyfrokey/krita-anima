@@ -25,7 +25,7 @@ bash krita-anima-figma/preview/launch-preview.sh
 Or directly:
 
 ```bash
-qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+qml -style Basic -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
 ```
 
 ---

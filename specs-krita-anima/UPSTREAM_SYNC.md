@@ -45,7 +45,7 @@ git merge upstream/master
 bash krita-anima-figma/scripts/upstream-check.sh
 
 # 5. Visually sanity-check QML views with zero compilation
-qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+qml -style Basic -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
 ```
 
 If a merge conflict occurs in `qmlmodules/components/CMakeLists.txt`, keep upstream additions outside Anima's block and preserve all Anima sources strictly inside `if (QT_MAJOR_VERSION STREQUAL "6")`.

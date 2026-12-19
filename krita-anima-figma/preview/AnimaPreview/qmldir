@@ -1,5 +1,6 @@
 # Zero-compile desktop preview module for krita-anima Qt 6 QML views.
-# Run with: qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+# Lives in a folder named AnimaPreview so `import AnimaPreview` resolves
+# when launched with: qml -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
 module AnimaPreview
 
-singleton MockData 1.0 MockData.qml
+singleton MockData 1.0 ../MockData.qml
