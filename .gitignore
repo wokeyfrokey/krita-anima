@@ -57,3 +57,7 @@ krita-deps-management/
 .env.local
 krita-anima-figma/figma-mcp-config.local.json
 
+
+# aqtinstall runtime log (written next to double-clicked preview launchers)
+krita-anima-figma/preview/aqtinstall.log
+
