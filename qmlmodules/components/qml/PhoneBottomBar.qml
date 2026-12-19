@@ -19,12 +19,15 @@ Rectangle {
     property var comicFacade: null
     property var thumbSidebarFacade: null
     property var brushModel: null
+    property var comicPagesModel: null
+    property var comicDialogueModel: null
     property real uiScale: 1.0
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
     readonly property color colorSurfaceChrome: AnimaTokens.glassBg
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
     //! Accent-derived press/active tint computed from AnimaTokens.accentBlue so
     //! no literal hex is introduced (the translucent-accent values are shared
@@ -254,6 +257,49 @@ Rectangle {
                 iconName: "layers"
                 size: AnimaTokens.iconSize
                 fallbackText: qsTr("L")
+                fallbackPixelSize: 16
+                fallbackFontWeight: Font.DemiBold
+                color: root.colorTextPrimary
+            }
+        }
+
+        // Comic Mode drawer triggers (Batch 16)
+        Button {
+            visible: root.activeMode === 2
+            Layout.preferredWidth: root.minTouch
+            implicitHeight: root.minTouch
+            Accessible.name: qsTr("Pages")
+            onClicked: if (root.comicPagesModel) root.comicPagesModel.drawerOpen = !root.comicPagesModel.drawerOpen
+            background: Rectangle {
+                radius: 14
+                color: root.comicPagesModel && root.comicPagesModel.drawerOpen
+                       ? root.accentTint : "transparent"
+            }
+            contentItem: AnimaIcon {
+                iconName: "gallery"
+                size: AnimaTokens.iconSize
+                fallbackText: qsTr("P")
+                fallbackPixelSize: 16
+                fallbackFontWeight: Font.DemiBold
+                color: root.colorTextPrimary
+            }
+        }
+
+        Button {
+            visible: root.activeMode === 2
+            Layout.preferredWidth: root.minTouch
+            implicitHeight: root.minTouch
+            Accessible.name: qsTr("Dialogue")
+            onClicked: if (root.comicDialogueModel) root.comicDialogueModel.drawerOpen = !root.comicDialogueModel.drawerOpen
+            background: Rectangle {
+                radius: 14
+                color: root.comicDialogueModel && root.comicDialogueModel.drawerOpen
+                       ? root.accentTint : "transparent"
+            }
+            contentItem: AnimaIcon {
+                iconName: "balloon"
+                size: AnimaTokens.iconSize
+                fallbackText: qsTr("D")
                 fallbackPixelSize: 16
                 fallbackFontWeight: Font.DemiBold
                 color: root.colorTextPrimary

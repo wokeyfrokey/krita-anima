@@ -40,6 +40,9 @@ Item {
     property var timelineFacade: null
     property var comicFacade: null
     property var setupWizardFacade: null
+    property var comicPagesModel: null
+    property var comicDialogueModel: null
+    property var perspectiveFacade: null
 
     // Persistent UI Scale (0.75..1.50, default 1.0)
     readonly property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
@@ -105,6 +108,9 @@ Item {
         if (colorFacade) colorFacade.dismissOnCanvasTouch()
         if (radialMenuFacade) radialMenuFacade.dismiss()
         if (timelineFacade) timelineFacade.onionSkinOpen = false
+        if (comicPagesModel) comicPagesModel.dismiss()
+        if (comicDialogueModel) comicDialogueModel.dismiss()
+        if (perspectiveFacade) perspectiveFacade.dismiss()
     }
 
     // Desktop keyboard shortcuts (works on desktop Qt 6 and qml6 preview)
@@ -143,6 +149,36 @@ Item {
         }
     }
 
+    // Mutual exclusion for the right-edge drawers: Layers, ComicPages, and
+    // ComicDialogue each close the other two when opened (Batch 16).
+    Connections {
+        target: root.layersModel
+        function onDrawerOpenChanged() {
+            if (root.layersModel && root.layersModel.drawerOpen) {
+                if (root.comicPagesModel) root.comicPagesModel.drawerOpen = false
+                if (root.comicDialogueModel) root.comicDialogueModel.drawerOpen = false
+            }
+        }
+    }
+    Connections {
+        target: root.comicPagesModel
+        function onDrawerOpenChanged() {
+            if (root.comicPagesModel && root.comicPagesModel.drawerOpen) {
+                if (root.layersModel && !root.panelsPinned) root.layersModel.drawerOpen = false
+                if (root.comicDialogueModel) root.comicDialogueModel.drawerOpen = false
+            }
+        }
+    }
+    Connections {
+        target: root.comicDialogueModel
+        function onDrawerOpenChanged() {
+            if (root.comicDialogueModel && root.comicDialogueModel.drawerOpen) {
+                if (root.layersModel && !root.panelsPinned) root.layersModel.drawerOpen = false
+                if (root.comicPagesModel) root.comicPagesModel.drawerOpen = false
+            }
+        }
+    }
+
     // Floating TopBar (expanded tablet/desktop mode)
     TopBar {
         id: topBar
@@ -157,6 +193,8 @@ Item {
         comicFacade: root.comicFacade
         toolOptionsFacade: root.toolOptionsFacade
         brushModel: root.brushModel
+        comicPagesModel: root.comicPagesModel
+        comicDialogueModel: root.comicDialogueModel
         uiScale: root.uiScale
     }
 
@@ -297,6 +335,8 @@ Item {
         comicFacade: root.comicFacade
         thumbSidebarFacade: root.thumbSidebarFacade
         brushModel: root.brushModel
+        comicPagesModel: root.comicPagesModel
+        comicDialogueModel: root.comicDialogueModel
         uiScale: root.uiScale
     }
 
@@ -369,6 +409,27 @@ Item {
     ToolOptionsPopover {
         id: toolOptionsPopover
         toolOptionsFacade: root.toolOptionsFacade
+        perspectiveFacade: root.perspectiveFacade
+        uiScale: root.uiScale
+    }
+
+    // Right-edge comic drawers (Batch 16), mutually exclusive with LayersDrawer
+    // via the Connections blocks above.
+    ComicPagesDrawer {
+        id: comicPagesDrawer
+        comicPagesModel: root.comicPagesModel
+        uiScale: root.uiScale
+    }
+
+    ComicDialogueDrawer {
+        id: comicDialogueDrawer
+        comicDialogueModel: root.comicDialogueModel
+        uiScale: root.uiScale
+    }
+
+    PerspectivePopover {
+        id: perspectivePopover
+        perspectiveFacade: root.perspectiveFacade
         uiScale: root.uiScale
     }
 
@@ -434,6 +495,7 @@ Item {
             sourceComponent: Component {
                 ComicModePill {
                     comicFacade: root.comicFacade
+                    perspectiveFacade: root.perspectiveFacade
                     uiScale: root.uiScale
                 }
             }

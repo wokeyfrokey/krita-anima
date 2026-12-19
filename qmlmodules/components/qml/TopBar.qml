@@ -26,6 +26,8 @@ Item {
     property var comicFacade: null
     property var toolOptionsFacade: null
     property var brushModel: null
+    property var comicPagesModel: null
+    property var comicDialogueModel: null
     property real uiScale: 1.0
 
     readonly property bool isNarrowTablet: width < 840
@@ -438,6 +440,47 @@ Item {
                 onClicked: if (root.facade) root.facade.toggleLayers()
                 background: Rectangle { radius: 12; color: parent.pressed ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent") }
                 contentItem: AnimaIcon { iconName: "layers"; size: AnimaTokens.iconSize; fallbackText: qsTr("L"); fallbackPixelSize: 15; color: root.colorTextPrimary }
+            }
+
+            // Comic Mode drawer triggers (Batch 16)
+            Button {
+                visible: root.activeMode === 2
+                implicitWidth: root.minTouch
+                implicitHeight: root.minTouch
+                hoverEnabled: true
+                scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
+                ToolTip.visible: hovered
+                ToolTip.delay: 400
+                ToolTip.text: qsTr("Pages")
+                Accessible.name: qsTr("Pages")
+                onClicked: if (root.comicPagesModel) root.comicPagesModel.drawerOpen = !root.comicPagesModel.drawerOpen
+                background: Rectangle {
+                    radius: 12
+                    color: root.comicPagesModel && root.comicPagesModel.drawerOpen
+                           ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent")
+                }
+                contentItem: AnimaIcon { iconName: "gallery"; size: AnimaTokens.iconSize; fallbackText: qsTr("P"); fallbackPixelSize: 15; color: root.colorTextPrimary }
+            }
+
+            Button {
+                visible: root.activeMode === 2
+                implicitWidth: root.minTouch
+                implicitHeight: root.minTouch
+                hoverEnabled: true
+                scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
+                ToolTip.visible: hovered
+                ToolTip.delay: 400
+                ToolTip.text: qsTr("Dialogue")
+                Accessible.name: qsTr("Dialogue")
+                onClicked: if (root.comicDialogueModel) root.comicDialogueModel.drawerOpen = !root.comicDialogueModel.drawerOpen
+                background: Rectangle {
+                    radius: 12
+                    color: root.comicDialogueModel && root.comicDialogueModel.drawerOpen
+                           ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent")
+                }
+                contentItem: AnimaIcon { iconName: "balloon"; size: AnimaTokens.iconSize; fallbackText: qsTr("D"); fallbackPixelSize: 15; color: root.colorTextPrimary }
             }
 
             Button {

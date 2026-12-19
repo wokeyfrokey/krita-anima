@@ -88,6 +88,18 @@ Also tracked for the same integration pass:
   tabs + `Ctrl+S`), phone Undo/Redo + size/opacity quick sheet +
   Select/Transform rows, canvas-only Exit pill, α↧ Inherit row button,
   timeline ⌫ button, Contig selection chip.
+- **Batch 16 additions awaiting host connections:** `KisComicPagesModel`
+  (`sigPageAdded/sigPageDeleted/sigPageMoved/sigPageSelected/
+  sigReadingOrderRequested`), `KisComicDialogueModel`
+  (`sigBalloonAdded/sigEntryRemoved/sigEntryEdited/sigFontSizeRequested/
+  sigReadingOrderRequested`), `KisPerspectiveFacade`
+  (`sigPresetRequested/sigResetGuidesRequested` — bridge to the desktop
+  Perspective Assistant / KisGridSettingsInterface). UI entries: Pages &
+  Dialogue buttons (TopBar + PhoneBottomBar, Comic Mode only), Perspective
+  buttons in ComicModePill + ToolOptionsPopover. **MockLauncher.qml still
+  binds only the pre-Batch-16 facades** — pass `comicPagesModel`,
+  `comicDialogueModel`, `perspectiveFacade` from MockData when comic drawers
+  are needed in the launcher preview (verified via offscreen probe instead).
 - **Export visibility (Batch 13 audit):** `kritaqmlcomponents` has no export
   header; keep libs/ui wiring QML-engine-side (`QQmlComponent` / context
   properties). Direct C++ instantiation requires

@@ -499,4 +499,174 @@ QtObject {
         function completeWizard() { completed = true; mock.notify("Setup Complete — Ready to Draw") }
         function resetWizard() { currentStep = 0; completed = false }
     }
+
+    // -----------------------------------------------------------------------
+    // 17. Comic Pages Drawer Mock (KisComicPagesModel)
+    // -----------------------------------------------------------------------
+    property QtObject comicPagesModel: QtObject {
+        property bool drawerOpen: false
+        property string readingOrder: "ltr"
+        property int currentPage: 0
+        property var pages: [
+            { label: "P1", active: true,  spread: false, panelCount: 3 },
+            { label: "P2", active: false, spread: true,  panelCount: 6 },
+            { label: "P3", active: false, spread: false, panelCount: 4 }
+        ]
+
+        function relabel() {
+            const next = pages.slice()
+            for (let i = 0; i < next.length; i++) {
+                next[i] = { label: "P" + (i + 1), active: next[i].active,
+                            spread: next[i].spread, panelCount: next[i].panelCount }
+            }
+            pages = next
+        }
+        function setActive(index) {
+            const next = pages.slice()
+            for (let i = 0; i < next.length; i++) {
+                next[i] = { label: next[i].label, active: i === index,
+                            spread: next[i].spread, panelCount: next[i].panelCount }
+            }
+            pages = next
+        }
+        function addPage() {
+            const insertPos = Math.max(0, Math.min(currentPage + 1, pages.length))
+            const next = pages.slice()
+            next.splice(insertPos, 0, { label: "", active: false, spread: false, panelCount: 1 })
+            pages = next
+            relabel()
+            setActive(insertPos)
+            currentPage = insertPos
+            mock.notify("Page added")
+        }
+        function duplicateCurrentPage() {
+            if (currentPage < 0 || currentPage >= pages.length) return
+            const src = pages[currentPage]
+            const insertPos = currentPage + 1
+            const next = pages.slice()
+            next.splice(insertPos, 0, { label: "", active: false, spread: false, panelCount: src.panelCount })
+            pages = next
+            relabel()
+            setActive(insertPos)
+            currentPage = insertPos
+            mock.notify("Page duplicated")
+        }
+        function deleteCurrentPage() {
+            if (pages.length <= 1 || currentPage < 0 || currentPage >= pages.length) return
+            const next = pages.slice()
+            next.splice(currentPage, 1)
+            pages = next
+            relabel()
+            currentPage = Math.max(0, Math.min(currentPage, next.length - 1))
+            setActive(currentPage)
+            mock.notify("Page deleted")
+        }
+        function movePage(from, to) {
+            if (from < 0 || from >= pages.length || to < 0 || to >= pages.length || from === to) return
+            const next = pages.slice()
+            const moved = next.splice(from, 1)[0]
+            next.splice(to, 0, moved)
+            pages = next
+            relabel()
+            if (currentPage === from) currentPage = to
+            mock.notify("Page moved")
+        }
+        function selectPage(index) {
+            if (index < 0 || index >= pages.length) return
+            setActive(index)
+            currentPage = index
+            mock.notify("Selected " + pages[index].label)
+        }
+        function toggleReadingOrder() {
+            readingOrder = readingOrder === "ltr" ? "rtl" : "ltr"
+            mock.notify("Reading order: " + readingOrder.toUpperCase())
+        }
+        function dismiss() { drawerOpen = false }
+    }
+
+    // -----------------------------------------------------------------------
+    // 18. Comic Dialogue Drawer Mock (KisComicDialogueModel)
+    // -----------------------------------------------------------------------
+    property QtObject comicDialogueModel: QtObject {
+        property bool drawerOpen: false
+        property string viewMode: "page"
+        property string readingOrder: "ltr"
+        property int fontSize: 16
+        property var entries: [
+            { number: 1, kind: "Speech",    text: "Almost at the ridge line!",     page: 1 },
+            { number: 2, kind: "Narration", text: "Two hours earlier...",            page: 1 },
+            { number: 3, kind: "Shout",     text: "LOOK OUT!",                       page: 2 }
+        ]
+
+        function renumber() {
+            const next = entries.slice()
+            for (let i = 0; i < next.length; i++) {
+                next[i] = { number: i + 1, kind: next[i].kind, text: next[i].text, page: next[i].page }
+            }
+            entries = next
+        }
+        function addBalloon(kind) {
+            const known = ["Speech", "Shout", "Caption", "SFX"]
+            let normalized = kind ? (kind.charAt(0).toUpperCase() + kind.slice(1)) : "Speech"
+            if (normalized === "Dialogue") normalized = "Speech"
+            if (known.indexOf(normalized) === -1) normalized = "Speech"
+            const next = entries.slice()
+            next.push({ number: next.length + 1, kind: normalized, text: "",
+                        page: Math.max(1, Math.floor(next.length / 3) + 1) })
+            entries = next
+            mock.notify("Added " + normalized + " balloon")
+        }
+        function removeEntry(index) {
+            if (index < 0 || index >= entries.length) return
+            const next = entries.slice()
+            next.splice(index, 1)
+            entries = next
+            renumber()
+            mock.notify("Dialogue removed")
+        }
+        function setEntryText(index, text) {
+            if (index < 0 || index >= entries.length) return
+            const next = entries.slice()
+            next[index] = { number: next[index].number, kind: next[index].kind,
+                            text: text, page: next[index].page }
+            entries = next
+            mock.notify("Dialogue updated")
+        }
+        function stepFontSize(delta) {
+            const size = Math.max(8, Math.min(72, fontSize + delta))
+            if (size !== fontSize) {
+                fontSize = size
+                mock.notify("Font size: " + fontSize)
+            }
+        }
+        function toggleReadingOrder() {
+            readingOrder = readingOrder === "ltr" ? "rtl" : "ltr"
+            mock.notify("Sort order: " + readingOrder.toUpperCase())
+        }
+        function dismiss() { drawerOpen = false }
+    }
+
+    // -----------------------------------------------------------------------
+    // 19. Perspective Popover Mock (KisPerspectiveFacade)
+    // -----------------------------------------------------------------------
+    property QtObject perspectiveFacade: QtObject {
+        property bool popoverOpen: false
+        property bool guidesVisible: false
+        property bool snapEnabled: false
+        property string preset: "2pt"
+        readonly property var presets: ["1pt", "2pt", "3pt", "isometric", "fisheye"]
+
+        function setPreset(presetId) {
+            if (presets.indexOf(presetId) === -1 || preset === presetId) return
+            preset = presetId
+            mock.notify("Perspective: " + presetId)
+        }
+        function resetGuides() {
+            guidesVisible = false
+            snapEnabled = false
+            preset = "2pt"
+            mock.notify("Guides reset")
+        }
+        function dismiss() { popoverOpen = false }
+    }
 }

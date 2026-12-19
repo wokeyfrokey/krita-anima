@@ -14,6 +14,7 @@ Popup {
     id: root
 
     property var toolOptionsFacade: null
+    property var perspectiveFacade: null
     property real uiScale: 1.0
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
@@ -217,6 +218,20 @@ Popup {
                         onMoved: if (root.toolOptionsFacade) root.toolOptionsFacade.updateOption(modelData.key, value)
                     }
                 }
+            }
+        }
+
+        // Perspective guides trigger (Batch 16)
+        PillButton {
+            Layout.fillWidth: true
+            flat: true
+            Layout.preferredHeight: root.minTouch
+            text: qsTr("Perspective Guides…")
+            onClicked: {
+                if (root.perspectiveFacade) {
+                    root.perspectiveFacade.popoverOpen = true
+                }
+                root.close()
             }
         }
     }

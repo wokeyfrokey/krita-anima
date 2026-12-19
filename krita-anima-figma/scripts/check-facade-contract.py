@@ -37,7 +37,8 @@ ANIMA_QML_NAMES = {
     "RadialQuickMenu.qml", "EyedropperLoupe.qml", "GalleryScreen.qml",
     "AnimationTimelineDock.qml", "ComicModePill.qml", "AnimaCanvasShell.qml",
     "ColorDropOverlay.qml", "StatusToast.qml", "SetupWizard.qml",
-    "DesktopShortcuts.qml",
+    "DesktopShortcuts.qml", "ComicPagesDrawer.qml", "ComicDialogueDrawer.qml",
+    "PerspectivePopover.qml",
 }
 
 # Explicit QML facade property -> C++ class name (not mechanically derivable,
@@ -62,6 +63,9 @@ FACADE_TO_CLASS = {
     "setupWizardFacade": "KisSetupWizardFacade",
     "legacyDialogBridge": "KisLegacyDialogBridge",
     "galleryModel": "KisGalleryModel",
+    "comicPagesModel": "KisComicPagesModel",
+    "comicDialogueModel": "KisComicDialogueModel",
+    "perspectiveFacade": "KisPerspectiveFacade",
 }
 
 CONTRACT_SUFFIX = re.compile(r"(Facade|Model|Bridge|Handler)$")

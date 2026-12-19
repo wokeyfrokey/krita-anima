@@ -64,6 +64,12 @@ if (QT_MAJOR_VERSION STREQUAL "6")
             KisAnimationTimelineFacade.h
             KisComicModeFacade.cpp
             KisComicModeFacade.h
+            KisComicPagesModel.cpp
+            KisComicPagesModel.h
+            KisComicDialogueModel.cpp
+            KisComicDialogueModel.h
+            KisPerspectiveFacade.cpp
+            KisPerspectiveFacade.h
             KisSetupWizardFacade.cpp
             KisSetupWizardFacade.h
 
@@ -197,6 +203,9 @@ if (QT_MAJOR_VERSION STREQUAL "6")
         qml/ToolOptionsPopover.qml
         qml/AnimationTimelineDock.qml
         qml/ComicModePill.qml
+        qml/ComicPagesDrawer.qml
+        qml/ComicDialogueDrawer.qml
+        qml/PerspectivePopover.qml
         qml/SetupWizard.qml
         qml/DesktopShortcuts.qml
     )

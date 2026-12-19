@@ -15,6 +15,7 @@ Rectangle {
     id: root
 
     property var comicFacade: null
+    property var perspectiveFacade: null
     property real uiScale: 1.0
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property color colorSurfacePopover: AnimaTokens.popoverBg
@@ -86,6 +87,15 @@ Rectangle {
                 implicitHeight: root.minTouch
                 checked: root.comicFacade ? root.comicFacade.assistantsEnabled : false
                 onToggled: if (root.comicFacade) root.comicFacade.assistantsEnabled = checked
+            }
+
+            Button {
+                implicitHeight: root.minTouch
+                implicitWidth: Math.max(root.minTouch, perspLbl.implicitWidth + 14)
+                onClicked: if (root.perspectiveFacade) root.perspectiveFacade.popoverOpen = true
+                Accessible.name: qsTr("Perspective guides")
+                background: Rectangle { radius: 12; color: root.colorSurfaceCard; border.width: 1; border.color: root.colorHairline }
+                contentItem: Label { id: perspLbl; text: qsTr("Perspective"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
             }
 
             Button {

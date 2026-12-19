@@ -13,7 +13,9 @@ BrushLibraryPopover 1.0 BrushLibraryPopover.qml
 CapsuleSlider 1.0 CapsuleSlider.qml
 ColorDropOverlay 1.0 ColorDropOverlay.qml
 ColorStudioPopover 1.0 ColorStudioPopover.qml
+ComicDialogueDrawer 1.0 ComicDialogueDrawer.qml
 ComicModePill 1.0 ComicModePill.qml
+ComicPagesDrawer 1.0 ComicPagesDrawer.qml
 DesktopShortcuts 1.0 DesktopShortcuts.qml
 DoubleParseSpinBox 1.0 DoubleParseSpinBox.qml
 DoubleSliderSpinBox 1.0 DoubleSliderSpinBox.qml
@@ -26,6 +28,7 @@ IntParseSpinBox 1.0 IntParseSpinBox.qml
 IntSliderSpinBox 1.0 IntSliderSpinBox.qml
 IosSwitch 1.0 IosSwitch.qml
 LayersDrawer 1.0 LayersDrawer.qml
+PerspectivePopover 1.0 PerspectivePopover.qml
 PhoneBottomBar 1.0 PhoneBottomBar.qml
 PillButton 1.0 PillButton.qml
 PopoverCard 1.0 PopoverCard.qml
