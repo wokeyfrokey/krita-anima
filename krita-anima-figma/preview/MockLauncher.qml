@@ -17,7 +17,7 @@ ApplicationWindow {
     visible: true
     width: 1280
     height: 920
-    title: qsTr("krita-anima — Zero-Compile QML Preview (v1.7.0)")
+    title: qsTr("Krita Anima — v2.0.0-alpha.2 (3-Mode Studio Preview)")
     color: "#0C0C10"
 
     property int simWidth: 1180

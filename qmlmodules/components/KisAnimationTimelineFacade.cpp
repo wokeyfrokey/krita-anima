@@ -150,31 +150,44 @@ void KisAnimationTimelineFacade::nextFrame()
     }
 }
 
-void KisAnimationTimelineFacade::addBlankFrame()
+int KisAnimationTimelineFacade::insertFrameAt(int insertPos, bool isKey, int holdSpan)
 {
-    const int insertPos = qMin(m_currentFrame + 1, m_frames.size());
-    m_frames.insert(insertPos, QVariantMap{
-        { "index", insertPos },
-        { "isKey", true },
-        { "holdSpan", 1 },
-        { "label", QString::number(insertPos + 1) }
+    const int clampedPos = qBound(0, insertPos, m_frames.size());
+    m_frames.insert(clampedPos, QVariantMap{
+        { "index", clampedPos },
+        { "isKey", isKey },
+        { "holdSpan", qMax(1, holdSpan) },
+        { "label", QString::number(clampedPos + 1) }
     });
-    for (int i = insertPos; i < m_frames.size(); ++i) {
+    for (int i = clampedPos; i < m_frames.size(); ++i) {
         QVariantMap map = m_frames.at(i).toMap();
         map["index"] = i;
         map["label"] = QString::number(i + 1);
         m_frames[i] = map;
     }
-    m_currentFrame = insertPos;
+    m_currentFrame = clampedPos;
     Q_EMIT framesChanged();
     Q_EMIT currentFrameChanged();
+    return clampedPos;
+}
+
+void KisAnimationTimelineFacade::addBlankFrame()
+{
+    const int insertPos = insertFrameAt(m_currentFrame + 1, true, 1);
     Q_EMIT sigAddBlankFrameRequested(insertPos - 1);
 }
 
 void KisAnimationTimelineFacade::duplicateCurrentFrame()
 {
     const int srcIndex = m_currentFrame;
-    addBlankFrame();
+    bool isKey = true;
+    int holdSpan = 1;
+    if (srcIndex >= 0 && srcIndex < m_frames.size()) {
+        const QVariantMap src = m_frames.at(srcIndex).toMap();
+        isKey = src.value("isKey", true).toBool();
+        holdSpan = src.value("holdSpan", 1).toInt();
+    }
+    insertFrameAt(srcIndex + 1, isKey, holdSpan);
     Q_EMIT sigDuplicateFrameRequested(srcIndex);
 }
 

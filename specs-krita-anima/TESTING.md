@@ -304,6 +304,20 @@ PASS: krita-anima-figma/figma-mcp-config.json contains no real figd_ tokens
   qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
   ```
 
+---
+
+## v2.0.0-alpha.2 Track A Bugfix & Usability Pass (`2026-12-19`, branch `feat/v2.0-three-mode-studio`, tag `v2.0.0-alpha.2`)
+
+Resolved all 13 findings from the read-only Track A audit plus 3 `MockData.qml` parity gaps:
+
+- **Bottom-chrome collisions & mutual exclusion:** Added `activeModeDockHeight` + `contextualBottomMargin` in `AnimaCanvasShell.qml` (accounts for `PhoneBottomBar`, expanded/collapsed `AnimationTimelineDock`, and `ComicModePill`) and mutual exclusion between `SelectionBar` and `TransformBar`.
+- **Phone (`< 600dp`) 3-mode usability:** Added compact `phoneTopMicroBar` (`Gallery`, `Draw | Anim | Comic` pill, `Opts`, `Actions` → `KisLegacyDialogBridge`) and wired `studioModeFacade`, `timelineFacade`, and `comicFacade` into `PhoneBottomBar.qml`.
+- **In-app `ToolOptionsPopover` reachability:** Added `Options` / `Opt` in `TopBar.qml`, `Opts` in `phoneTopMicroBar`, and `Tool Options…` in `ActionsPopover.qml` (`Canvas` tab).
+- **Narrow-tablet `TopBar` (`600–720px`) & Comic states:** Added `isNarrowTablet` short labels (`width < 840`), wrapped `leftCluster` in a clipped horizontal `Flickable` constrained against `rightCluster`, fixed `T` (`Balloon`) and `Panels` active states, styled `F` / `+K` as action buttons, and moved `root.facade` guards per branch.
+- **State leaks & transitions:** `studioModeFacade.activeModeChanged` calls `dismissAllPopovers()` (clearing `onionSkinOpen`); replaced instant `Loader.active` snaps with smooth `opacity`/`Translate` transitions (`150ms`, `Easing.OutCubic`).
+- **Timeline duplicate & Onion Skin clamping:** Extracted `insertFrameAt(...)` in `KisAnimationTimelineFacade.{h,cpp}` and `MockData.qml` (preserves `isKey`/`holdSpan`, emits only `sigDuplicateFrameRequested`), clamped `onionPastFrames`/`onionFutureFrames` to `0..6` in `AnimationTimelineDock.qml` and `MockData.qml`, and persisted `toolOptionsFacade.updateOption` mutations in `MockData.qml`.
+- **Hygiene:** Updated `KisStudioModeFacade.h` doc comment and bumped `MockLauncher.qml` title to `v2.0.0-alpha.2`.
+
 
 
 

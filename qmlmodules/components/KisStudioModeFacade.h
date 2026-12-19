@@ -11,9 +11,8 @@
 /**
  * @brief Feature-flagged studio-mode hook preparing @c AnimaCanvasShell for v2.0.0.
  *
- * Defaults to @c StudioMode::Illustration with @c v2ModesEnabled set to @c false
- * so v1.x stays focused on core illustration workflows while reserving
- * contextual bottom slots for future Animation and Comic modes.
+ * Defaults to @c StudioMode::Illustration with @c v2ModesEnabled set to @c true
+ * so the 3-mode studio switcher is active while remaining toggleable at runtime.
  */
 class KisStudioModeFacade : public QObject
 {

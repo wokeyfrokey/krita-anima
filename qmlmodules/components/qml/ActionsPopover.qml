@@ -15,6 +15,7 @@ Popup {
 
     property var actionsFacade: null
     property var legacyDialogBridge: null
+    property var toolOptionsFacade: null
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property int minTouch: 44
     readonly property var tabs: ["Canvas", "Export", "Prefs"]
@@ -150,6 +151,17 @@ Popup {
                 implicitHeight: root.minTouch
                 text: qsTr("Canvas Information")
                 onClicked: if (root.actionsFacade) root.actionsFacade.requestCanvasInfo()
+            }
+            Button {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Tool Options…")
+                onClicked: {
+                    if (root.toolOptionsFacade) {
+                        root.toolOptionsFacade.popoverOpen = true
+                    }
+                    root.close()
+                }
             }
             Switch {
                 Layout.fillWidth: true

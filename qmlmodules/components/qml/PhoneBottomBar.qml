@@ -14,6 +14,10 @@ Rectangle {
     id: root
 
     property var topBarFacade: null
+    property var studioModeFacade: null
+    property var timelineFacade: null
+    property var comicFacade: null
+    readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property int minTouch: 48
     readonly property color colorSurfaceChrome: "#D916161A"
     readonly property color colorHairline: "#1AFFFFFF"
@@ -34,20 +38,50 @@ Rectangle {
         spacing: 6
 
         Repeater {
-            model: [
-                { id: "brush",  text: qsTr("B"), name: qsTr("Brush") },
-                { id: "smudge", text: qsTr("S"), name: qsTr("Smudge") },
-                { id: "eraser", text: qsTr("E"), name: qsTr("Eraser") }
-            ]
+            model: root.activeMode === 1
+                   ? [
+                       { id: "brush",   text: qsTr("B"),  name: qsTr("Brush"),        isAction: false },
+                       { id: "eraser",  text: qsTr("E"),  name: qsTr("Eraser"),       isAction: false },
+                       { id: "add_key", text: qsTr("+K"), name: qsTr("Add Keyframe"), isAction: true }
+                     ]
+                   : (root.activeMode === 2
+                      ? [
+                          { id: "brush",   text: qsTr("I"), name: qsTr("Ink Brush"),       isAction: false },
+                          { id: "fill",    text: qsTr("F"), name: qsTr("Update Colorize"), isAction: true },
+                          { id: "balloon", text: qsTr("T"), name: qsTr("Text / Balloon"),  isAction: false }
+                        ]
+                      : [
+                          { id: "brush",  text: qsTr("B"), name: qsTr("Brush"),  isAction: false },
+                          { id: "smudge", text: qsTr("S"), name: qsTr("Smudge"), isAction: false },
+                          { id: "eraser", text: qsTr("E"), name: qsTr("Eraser"), isAction: false }
+                        ])
             delegate: Button {
-                readonly property bool active: root.topBarFacade && root.topBarFacade.activeTool === modelData.id
+                readonly property bool active: modelData.isAction
+                    ? false
+                    : (modelData.id === "balloon"
+                       ? Boolean(root.comicFacade && root.comicFacade.activeComicTool === "text_balloon")
+                       : Boolean(root.topBarFacade && root.topBarFacade.activeTool === modelData.id))
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 Accessible.name: modelData.name
-                onClicked: if (root.topBarFacade) root.topBarFacade.activateTool(modelData.id)
+                onClicked: {
+                    if (modelData.id === "add_key" && root.timelineFacade) {
+                        root.timelineFacade.addBlankFrame()
+                    } else if (modelData.id === "fill" && root.comicFacade) {
+                        root.comicFacade.updateColorizeMask()
+                    } else if (modelData.id === "balloon" && root.comicFacade) {
+                        root.comicFacade.selectTool("text_balloon")
+                    } else if (root.topBarFacade) {
+                        root.topBarFacade.activateTool(modelData.id)
+                    }
+                }
                 background: Rectangle {
                     radius: 14
-                    color: parent.active ? "#384DA3FF" : (parent.pressed ? "#22FFFFFF" : "transparent")
+                    color: parent.active
+                           ? "#384DA3FF"
+                           : (modelData.isAction ? "#22FFFFFF" : (parent.pressed ? "#22FFFFFF" : "transparent"))
+                    border.width: modelData.isAction ? 1 : 0
+                    border.color: root.colorHairline
                 }
                 contentItem: Label {
                     text: modelData.text

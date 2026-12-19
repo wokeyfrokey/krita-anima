@@ -345,7 +345,17 @@ QtObject {
             { key: "stroke_width", label: "Outline Thickness", type: "slider", value: 0.3 },
             { key: "keep_vector",  label: "Keep as Vector", type: "toggle", value: true }
         ]
-        function updateOption(key, val) { mock.notify("Tool Option: " + key + " = " + val) }
+        function updateOption(key, val) {
+            const next = options.slice()
+            for (let i = 0; i < next.length; i++) {
+                if (next[i].key === key) {
+                    next[i] = { key: next[i].key, label: next[i].label, type: next[i].type, value: val }
+                    break
+                }
+            }
+            options = next
+            mock.notify("Tool Option: " + key + " = " + val)
+        }
         function dismiss() { popoverOpen = false }
     }
 
@@ -376,18 +386,38 @@ QtObject {
             { index: 5, isKey: false, holdSpan: 1, label: "6" }
         ]
 
+        onOnionPastFramesChanged: {
+            const clamped = Math.max(0, Math.min(6, onionPastFrames))
+            if (onionPastFrames !== clamped) onionPastFrames = clamped
+        }
+        onOnionFutureFramesChanged: {
+            const clamped = Math.max(0, Math.min(6, onionFutureFrames))
+            if (onionFutureFrames !== clamped) onionFutureFrames = clamped
+        }
+
+        function insertFrameAt(insertPos, isKey, holdSpan) {
+            const next = frames.slice()
+            const pos = Math.max(0, Math.min(insertPos, next.length))
+            next.splice(pos, 0, { index: pos, isKey: isKey, holdSpan: Math.max(1, holdSpan), label: String(pos + 1) })
+            for (let i = 0; i < next.length; i++) {
+                next[i] = { index: i, isKey: next[i].isKey, holdSpan: next[i].holdSpan, label: String(i + 1) }
+            }
+            frames = next
+            currentFrame = pos
+        }
+
         function togglePlay() { playing = !playing; mock.notify(playing ? "Playing" : "Paused") }
         function prevFrame() { currentFrame = currentFrame > 0 ? currentFrame - 1 : (looping ? frames.length - 1 : 0) }
         function nextFrame() { currentFrame = (currentFrame + 1 < frames.length) ? currentFrame + 1 : (looping ? 0 : currentFrame) }
         function addBlankFrame() {
-            const next = frames.slice()
-            next.splice(currentFrame + 1, 0, { index: currentFrame + 1, isKey: true, holdSpan: 1, label: String(currentFrame + 2) })
-            for (let i = 0; i < next.length; i++) next[i] = { index: i, isKey: next[i].isKey, holdSpan: next[i].holdSpan, label: String(i + 1) }
-            frames = next
-            currentFrame++
+            insertFrameAt(currentFrame + 1, true, 1)
             mock.notify("Added Blank Frame")
         }
-        function duplicateCurrentFrame() { addBlankFrame(); mock.notify("Duplicated Frame") }
+        function duplicateCurrentFrame() {
+            const src = (currentFrame >= 0 && currentFrame < frames.length) ? frames[currentFrame] : { isKey: true, holdSpan: 1 }
+            insertFrameAt(currentFrame + 1, src.isKey, src.holdSpan)
+            mock.notify("Duplicated Frame")
+        }
         function cycleFps() { fps = fps === 12 ? 24 : (fps === 24 ? 30 : 12); mock.notify("FPS: " + fps) }
         function toggleOnionSkinPopover() { onionSkinOpen = !onionSkinOpen }
     }

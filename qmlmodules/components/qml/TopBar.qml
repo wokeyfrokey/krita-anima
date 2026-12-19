@@ -18,7 +18,9 @@ Item {
     property var studioModeFacade: null
     property var timelineFacade: null
     property var comicFacade: null
+    property var toolOptionsFacade: null
 
+    readonly property bool isNarrowTablet: width < 840
     readonly property int minTouch: 48
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property bool modesEnabled: studioModeFacade ? studioModeFacade.v2ModesEnabled : false
@@ -39,6 +41,7 @@ Item {
 
     // Left cluster
     Rectangle {
+        id: leftCluster
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         anchors.leftMargin: 12
@@ -47,22 +50,32 @@ Item {
         color: root.colorSurfaceChrome
         border.width: 1
         border.color: root.colorHairline
-        implicitWidth: leftRow.implicitWidth + 12
+        implicitWidth: Math.min(leftRow.implicitWidth + 12, Math.max(140, root.width - rightCluster.width - 36))
         width: implicitWidth
+        clip: true
 
-        RowLayout {
-            id: leftRow
-            anchors.centerIn: parent
-            spacing: 2
+        Flickable {
+            anchors.fill: parent
+            anchors.leftMargin: 6
+            anchors.rightMargin: 6
+            contentWidth: leftRow.implicitWidth
+            contentHeight: height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            RowLayout {
+                id: leftRow
+                height: parent.height
+                spacing: 2
 
             // Gallery
             Button {
                 implicitHeight: root.minTouch
-                implicitWidth: Math.max(root.minTouch, galLbl.implicitWidth + 16)
+                implicitWidth: Math.max(root.minTouch, galLbl.implicitWidth + (root.isNarrowTablet ? 10 : 16))
                 Accessible.name: qsTr("Gallery")
                 onClicked: if (root.facade) root.facade.requestGallery()
                 background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : "transparent" }
-                contentItem: Label { id: galLbl; text: qsTr("Gallery"); color: root.colorTextPrimary; font.pixelSize: 13; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                contentItem: Label { id: galLbl; text: root.isNarrowTablet ? qsTr("⌂") : qsTr("Gallery"); color: root.colorTextPrimary; font.pixelSize: root.isNarrowTablet ? 17 : 13; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
             }
 
             // Frosted-glass Mode Switcher Pill (Illustration | Animation | Comic)
@@ -70,7 +83,7 @@ Item {
                 id: modePill
                 visible: root.modesEnabled
                 implicitHeight: 44
-                implicitWidth: Math.max(76, modeLbl.implicitWidth + 24)
+                implicitWidth: Math.max(root.isNarrowTablet ? 64 : 76, modeLbl.implicitWidth + 18)
                 Accessible.name: qsTr("Switch Studio Mode")
                 onClicked: modeMenu.open()
                 background: Rectangle {
@@ -158,53 +171,65 @@ Item {
             Repeater {
                 model: root.activeMode === 1
                        ? [
-                           { id: "actions",   label: qsTr("Actions") },
-                           { id: "onion",     label: qsTr("Onion") },
-                           { id: "selection", label: qsTr("Select") },
-                           { id: "transform", label: qsTr("Xform") }
+                           { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act") },
+                           { id: "onion",       label: qsTr("Onion"),   shortLbl: qsTr("Onn") },
+                           { id: "tool_opts",   label: qsTr("Options"), shortLbl: qsTr("Opt") },
+                           { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel") },
+                           { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm") }
                          ]
                        : (root.activeMode === 2
                           ? [
-                              { id: "actions",   label: qsTr("Actions") },
-                              { id: "panels",    label: qsTr("Panels") },
-                              { id: "selection", label: qsTr("Select") },
-                              { id: "transform", label: qsTr("Xform") }
+                              { id: "actions",   label: qsTr("Actions"), shortLbl: qsTr("Act") },
+                              { id: "panels",    label: qsTr("Panels"),  shortLbl: qsTr("Pnl") },
+                              { id: "tool_opts", label: qsTr("Options"), shortLbl: qsTr("Opt") },
+                              { id: "selection", label: qsTr("Select"),  shortLbl: qsTr("Sel") },
+                              { id: "transform", label: qsTr("Xform"),   shortLbl: qsTr("Xfm") }
                             ]
                           : [
-                              { id: "actions",     label: qsTr("Actions") },
-                              { id: "adjustments", label: qsTr("Adjust") },
-                              { id: "selection",   label: qsTr("Select") },
-                              { id: "transform",   label: qsTr("Xform") }
+                              { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act") },
+                              { id: "adjustments", label: qsTr("Adjust"),  shortLbl: qsTr("Adj") },
+                              { id: "tool_opts",   label: qsTr("Options"), shortLbl: qsTr("Opt") },
+                              { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel") },
+                              { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm") }
                             ])
                 delegate: Button {
+                    readonly property bool isActive:
+                        (modelData.id === "panels" && Boolean(root.comicFacade && root.comicFacade.activeComicTool === "panel_cut"))
+                        || (modelData.id === "onion" && Boolean(root.timelineFacade && root.timelineFacade.onionSkinOpen))
+                        || (modelData.id === "tool_opts" && Boolean(root.toolOptionsFacade && root.toolOptionsFacade.popoverOpen))
                     implicitHeight: root.minTouch
-                    implicitWidth: Math.max(root.minTouch, labelItem.implicitWidth + 16)
+                    implicitWidth: Math.max(root.minTouch, labelItem.implicitWidth + (root.isNarrowTablet ? 8 : 14))
                     Accessible.name: modelData.label
                     onClicked: {
-                        if (!root.facade) return
-                        if (modelData.id === "actions") root.facade.toggleActions()
-                        else if (modelData.id === "adjustments") root.facade.toggleAdjustments()
+                        if (modelData.id === "actions" && root.facade) root.facade.toggleActions()
+                        else if (modelData.id === "adjustments" && root.facade) root.facade.toggleAdjustments()
                         else if (modelData.id === "onion" && root.timelineFacade) root.timelineFacade.toggleOnionSkinPopover()
                         else if (modelData.id === "panels" && root.comicFacade) root.comicFacade.selectTool("panel_cut")
-                        else if (modelData.id === "selection") root.facade.toggleSelection()
-                        else if (modelData.id === "transform") root.facade.toggleTransform()
+                        else if (modelData.id === "tool_opts" && root.toolOptionsFacade) root.toolOptionsFacade.popoverOpen = !root.toolOptionsFacade.popoverOpen
+                        else if (modelData.id === "selection" && root.facade) root.facade.toggleSelection()
+                        else if (modelData.id === "transform" && root.facade) root.facade.toggleTransform()
                     }
-                    background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : "transparent" }
+                    background: Rectangle {
+                        radius: 12
+                        color: parent.isActive ? "#384DA3FF" : (parent.pressed ? "#334DA3FF" : "transparent")
+                    }
                     contentItem: Label {
                         id: labelItem
-                        text: modelData.label
-                        color: root.colorTextPrimary
-                        font.pixelSize: 13
+                        text: root.isNarrowTablet ? modelData.shortLbl : modelData.label
+                        color: parent.isActive ? root.colorAccent : root.colorTextPrimary
+                        font.pixelSize: root.isNarrowTablet ? 11 : 13
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
                 }
             }
         }
+        }
     }
 
     // Right cluster (mode-aware)
     Rectangle {
+        id: rightCluster
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         anchors.rightMargin: 12
@@ -224,23 +249,27 @@ Item {
             Repeater {
                 model: root.activeMode === 1
                        ? [
-                           { id: "brush",   text: qsTr("B"),  name: qsTr("Brush") },
-                           { id: "eraser",  text: qsTr("E"),  name: qsTr("Eraser") },
-                           { id: "add_key", text: qsTr("+K"), name: qsTr("Add Keyframe") }
+                           { id: "brush",   text: qsTr("B"),  name: qsTr("Brush"),        isAction: false },
+                           { id: "eraser",  text: qsTr("E"),  name: qsTr("Eraser"),       isAction: false },
+                           { id: "add_key", text: qsTr("+K"), name: qsTr("Add Keyframe"), isAction: true }
                          ]
                        : (root.activeMode === 2
                           ? [
-                              { id: "brush",   text: qsTr("I"), name: qsTr("Ink Brush") },
-                              { id: "fill",    text: qsTr("F"), name: qsTr("Fill / Colorize") },
-                              { id: "balloon", text: qsTr("T"), name: qsTr("Text / Balloon") }
+                              { id: "brush",   text: qsTr("I"), name: qsTr("Ink Brush"),       isAction: false },
+                              { id: "fill",    text: qsTr("F"), name: qsTr("Fill / Colorize"), isAction: true },
+                              { id: "balloon", text: qsTr("T"), name: qsTr("Text / Balloon"),  isAction: false }
                             ]
                           : [
-                              { id: "brush",  text: qsTr("B"), name: qsTr("Brush") },
-                              { id: "smudge", text: qsTr("S"), name: qsTr("Smudge") },
-                              { id: "eraser", text: qsTr("E"), name: qsTr("Eraser") }
+                              { id: "brush",  text: qsTr("B"), name: qsTr("Brush"),  isAction: false },
+                              { id: "smudge", text: qsTr("S"), name: qsTr("Smudge"), isAction: false },
+                              { id: "eraser", text: qsTr("E"), name: qsTr("Eraser"), isAction: false }
                             ])
                 delegate: Button {
-                    readonly property bool active: root.facade && root.facade.activeTool === modelData.id
+                    readonly property bool active: modelData.isAction
+                        ? false
+                        : (modelData.id === "balloon"
+                           ? Boolean(root.comicFacade && root.comicFacade.activeComicTool === "text_balloon")
+                           : Boolean(root.facade && root.facade.activeTool === modelData.id))
                     implicitWidth: root.minTouch
                     implicitHeight: root.minTouch
                     Accessible.name: modelData.name
@@ -257,7 +286,11 @@ Item {
                     }
                     background: Rectangle {
                         radius: 12
-                        color: parent.active ? "#384DA3FF" : (parent.pressed ? "#22FFFFFF" : "transparent")
+                        color: parent.active
+                               ? "#384DA3FF"
+                               : (modelData.isAction ? "#22FFFFFF" : (parent.pressed ? "#22FFFFFF" : "transparent"))
+                        border.width: modelData.isAction ? 1 : 0
+                        border.color: root.colorHairline
                     }
                     contentItem: Label {
                         text: modelData.text

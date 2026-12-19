@@ -276,15 +276,15 @@ Rectangle {
             RowLayout {
                 Layout.fillWidth: true
                 Label { text: qsTr("Past: ") + (root.timelineFacade ? root.timelineFacade.onionPastFrames : 2); color: root.colorTextSecondary; font.pixelSize: 12; Layout.fillWidth: true }
-                Button { implicitWidth: root.minTouch; implicitHeight: root.minTouch; text: "−"; onClicked: if (root.timelineFacade) root.timelineFacade.onionPastFrames-- }
-                Button { implicitWidth: root.minTouch; implicitHeight: root.minTouch; text: "+"; onClicked: if (root.timelineFacade) root.timelineFacade.onionPastFrames++ }
+                Button { implicitWidth: root.minTouch; implicitHeight: root.minTouch; text: "−"; onClicked: if (root.timelineFacade) root.timelineFacade.onionPastFrames = Math.max(0, Math.min(6, root.timelineFacade.onionPastFrames - 1)) }
+                Button { implicitWidth: root.minTouch; implicitHeight: root.minTouch; text: "+"; onClicked: if (root.timelineFacade) root.timelineFacade.onionPastFrames = Math.max(0, Math.min(6, root.timelineFacade.onionPastFrames + 1)) }
             }
 
             RowLayout {
                 Layout.fillWidth: true
                 Label { text: qsTr("Future: ") + (root.timelineFacade ? root.timelineFacade.onionFutureFrames : 1); color: root.colorTextSecondary; font.pixelSize: 12; Layout.fillWidth: true }
-                Button { implicitWidth: root.minTouch; implicitHeight: root.minTouch; text: "−"; onClicked: if (root.timelineFacade) root.timelineFacade.onionFutureFrames-- }
-                Button { implicitWidth: root.minTouch; implicitHeight: root.minTouch; text: "+"; onClicked: if (root.timelineFacade) root.timelineFacade.onionFutureFrames++ }
+                Button { implicitWidth: root.minTouch; implicitHeight: root.minTouch; text: "−"; onClicked: if (root.timelineFacade) root.timelineFacade.onionFutureFrames = Math.max(0, Math.min(6, root.timelineFacade.onionFutureFrames - 1)) }
+                Button { implicitWidth: root.minTouch; implicitHeight: root.minTouch; text: "+"; onClicked: if (root.timelineFacade) root.timelineFacade.onionFutureFrames = Math.max(0, Math.min(6, root.timelineFacade.onionFutureFrames + 1)) }
             }
 
             Slider {

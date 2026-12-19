@@ -36,6 +36,32 @@ Item {
     property var timelineFacade: null
     property var comicFacade: null
 
+    // Active bottom mode dock height calculation for collision-free contextual bar positioning
+    readonly property int activeModeDockHeight: {
+        if (root.topBarFacade && root.topBarFacade.canvasOnly) return 0
+        if (!root.studioModeFacade || !root.studioModeFacade.v2ModesEnabled) return 0
+        if (root.studioModeFacade.activeMode === 1) {
+            const collapsed = root.timelineFacade ? root.timelineFacade.collapsed : false
+            return collapsed ? 58 : (root.isCompact ? 136 : 148)
+        }
+        if (root.studioModeFacade.activeMode === 2) {
+            return 60
+        }
+        return 0
+    }
+
+    readonly property int contextualBottomMargin: {
+        if (root.isCompact) {
+            const phoneBarHeight = (root.topBarFacade && root.topBarFacade.canvasOnly) ? 0 : (64 + 8)
+            const dockHeight = root.activeModeDockHeight > 0 ? (root.activeModeDockHeight + 12) : 0
+            return phoneBarHeight + dockHeight + 12
+        }
+        if (root.activeModeDockHeight > 0) {
+            return root.activeModeDockHeight + 12 + 12
+        }
+        return 18
+    }
+
     // Color-Drop state forwarded from top bar drag gesture
     property alias colorDropActive: colorDropOverlay.active
     property alias colorDropThreshold: colorDropOverlay.threshold
@@ -57,6 +83,32 @@ Item {
         if (timelineFacade) timelineFacade.onionSkinOpen = false
     }
 
+    // Mutual exclusion between SelectionBar and TransformBar
+    Connections {
+        target: root.selectionFacade
+        function onActiveChanged() {
+            if (root.selectionFacade && root.selectionFacade.active && root.transformFacade && root.transformFacade.active) {
+                root.transformFacade.active = false
+            }
+        }
+    }
+    Connections {
+        target: root.transformFacade
+        function onActiveChanged() {
+            if (root.transformFacade && root.transformFacade.active && root.selectionFacade && root.selectionFacade.active) {
+                root.selectionFacade.active = false
+            }
+        }
+    }
+
+    // Clear transient popovers and Onion Skin popup whenever StudioMode changes
+    Connections {
+        target: root.studioModeFacade
+        function onActiveModeChanged() {
+            root.dismissAllPopovers()
+        }
+    }
+
     // Floating TopBar (expanded tablet/desktop mode)
     TopBar {
         id: topBar
@@ -69,6 +121,118 @@ Item {
         studioModeFacade: root.studioModeFacade
         timelineFacade: root.timelineFacade
         comicFacade: root.comicFacade
+        toolOptionsFacade: root.toolOptionsFacade
+    }
+
+    // Compact Phone Top Micro-Bar (< 600dp) so Gallery, Mode Switch, Tool Options, and Actions stay reachable
+    Rectangle {
+        id: phoneTopMicroBar
+        visible: root.isCompact && !(root.topBarFacade && root.topBarFacade.canvasOnly)
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.margins: 8
+        height: 52
+        radius: 16
+        color: "#D916161A"
+        border.width: 1
+        border.color: "#1AFFFFFF"
+        opacity: visible ? 1.0 : 0.0
+        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+        Row {
+            anchors.centerIn: parent
+            spacing: 6
+
+            // Gallery
+            Rectangle {
+                width: Math.max(44, phoneGalTxt.implicitWidth + 16)
+                height: 44
+                radius: 12
+                color: phoneGalMouse.pressed ? "#334DA3FF" : "transparent"
+                Text {
+                    id: phoneGalTxt
+                    anchors.centerIn: parent
+                    text: qsTr("Gallery")
+                    color: "#F4F4F8"
+                    font.pixelSize: 12
+                }
+                MouseArea {
+                    id: phoneGalMouse
+                    anchors.fill: parent
+                    onClicked: if (root.topBarFacade) root.topBarFacade.requestGallery()
+                }
+            }
+
+            // Mode Switcher Pill (cycles Draw | Anim | Comic)
+            Rectangle {
+                visible: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled
+                readonly property int mode: root.studioModeFacade ? root.studioModeFacade.activeMode : 0
+                width: Math.max(68, phoneModeTxt.implicitWidth + 20)
+                height: 44
+                radius: 22
+                color: phoneModeMouse.pressed ? "#444DA3FF" : "#2E4DA3FF"
+                border.width: 1
+                border.color: "#4DA3FF"
+                Text {
+                    id: phoneModeTxt
+                    anchors.centerIn: parent
+                    text: (parent.mode === 1 ? qsTr("Anim") : (parent.mode === 2 ? qsTr("Comic") : qsTr("Draw"))) + " ↻"
+                    color: "#F4F4F8"
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                }
+                MouseArea {
+                    id: phoneModeMouse
+                    anchors.fill: parent
+                    onClicked: {
+                        if (root.studioModeFacade) {
+                            root.studioModeFacade.activeMode = (root.studioModeFacade.activeMode + 1) % 3
+                        }
+                    }
+                }
+            }
+
+            // Tool Options
+            Rectangle {
+                width: Math.max(44, phoneOptTxt.implicitWidth + 16)
+                height: 44
+                radius: 12
+                color: phoneOptMouse.pressed ? "#334DA3FF" : "transparent"
+                Text {
+                    id: phoneOptTxt
+                    anchors.centerIn: parent
+                    text: qsTr("Opts")
+                    color: "#F4F4F8"
+                    font.pixelSize: 12
+                }
+                MouseArea {
+                    id: phoneOptMouse
+                    anchors.fill: parent
+                    onClicked: if (root.toolOptionsFacade) root.toolOptionsFacade.popoverOpen = !root.toolOptionsFacade.popoverOpen
+                }
+            }
+
+            // Actions (includes KisLegacyDialogBridge escape hatch)
+            Rectangle {
+                width: Math.max(44, phoneActTxt.implicitWidth + 16)
+                height: 44
+                radius: 12
+                color: phoneActMouse.pressed ? "#334DA3FF" : "transparent"
+                Text {
+                    id: phoneActTxt
+                    anchors.centerIn: parent
+                    text: qsTr("Actions")
+                    color: "#F4F4F8"
+                    font.pixelSize: 12
+                }
+                MouseArea {
+                    id: phoneActMouse
+                    anchors.fill: parent
+                    onClicked: if (root.topBarFacade) root.topBarFacade.toggleActions()
+                }
+            }
+        }
     }
 
     // Flippable Edge Thumb Sidebar (expanded tablet/desktop mode)
@@ -90,6 +254,9 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: 8
         topBarFacade: root.topBarFacade
+        studioModeFacade: root.studioModeFacade
+        timelineFacade: root.timelineFacade
+        comicFacade: root.comicFacade
     }
 
     // Contextual Selection Bar
@@ -97,7 +264,8 @@ Item {
         id: selectionBar
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.isCompact ? 80 : ((animationModeSlot.active && root.timelineFacade && !root.timelineFacade.collapsed) ? 166 : 18)
+        anchors.bottomMargin: root.contextualBottomMargin
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
         selectionFacade: root.selectionFacade
     }
 
@@ -106,7 +274,8 @@ Item {
         id: transformBar
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.isCompact ? 80 : ((animationModeSlot.active && root.timelineFacade && !root.timelineFacade.collapsed) ? 166 : 18)
+        anchors.bottomMargin: root.contextualBottomMargin
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
         transformFacade: root.transformFacade
     }
 
@@ -115,7 +284,7 @@ Item {
         id: colorDropOverlay
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: root.isCompact ? 16 : 72
+        anchors.topMargin: root.isCompact ? 68 : 72
     }
 
     // Transient Gesture Feedback Toast
@@ -123,7 +292,7 @@ Item {
         id: statusToast
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: colorDropOverlay.visible ? 72 : (root.isCompact ? 16 : 72)
+        anchors.topMargin: colorDropOverlay.visible ? (root.isCompact ? 124 : 128) : (root.isCompact ? 68 : 72)
     }
 
     // Transient Popovers & Drawers (auto-dismiss on outside canvas touch)
@@ -136,6 +305,7 @@ Item {
         id: actionsPopover
         actionsFacade: root.actionsFacade
         legacyDialogBridge: root.legacyDialogBridge
+        toolOptionsFacade: root.toolOptionsFacade
     }
 
     AdjustmentsPopover {
@@ -148,35 +318,68 @@ Item {
         toolOptionsFacade: root.toolOptionsFacade
     }
 
-    // v2.0.0 bottom contextual slot for Animation Mode (Filmstrip Timeline)
-    Loader {
+    // v2.0.0 bottom contextual slot for Animation Mode (Filmstrip Timeline) with smooth transition
+    Item {
         id: animationModeSlot
-        active: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled && root.studioModeFacade.activeMode === 1
-        visible: active && !(root.topBarFacade && root.topBarFacade.canvasOnly)
+        readonly property bool shown: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled
+                                      && root.studioModeFacade.activeMode === 1
+                                      && !(root.topBarFacade && root.topBarFacade.canvasOnly)
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 8
         anchors.bottomMargin: root.isCompact ? 80 : 12
-        sourceComponent: Component {
-            AnimationTimelineDock {
-                timelineFacade: root.timelineFacade
-                legacyDialogBridge: root.legacyDialogBridge
+        height: animLoader.item ? animLoader.item.height : (root.isCompact ? 136 : 148)
+        opacity: shown ? 1.0 : 0.0
+        visible: opacity > 0.01
+        enabled: shown
+        transform: Translate {
+            y: animationModeSlot.shown ? 0 : 18
+            Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        }
+        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+        Loader {
+            id: animLoader
+            anchors.fill: parent
+            active: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled && animationModeSlot.visible
+            sourceComponent: Component {
+                AnimationTimelineDock {
+                    timelineFacade: root.timelineFacade
+                    legacyDialogBridge: root.legacyDialogBridge
+                }
             }
         }
     }
 
-    // v2.0.0 bottom contextual slot for Comic Mode (Contextual Pill)
-    Loader {
+    // v2.0.0 bottom contextual slot for Comic Mode (Contextual Pill) with smooth transition
+    Item {
         id: comicModeSlot
-        active: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled && root.studioModeFacade.activeMode === 2
-        visible: active && !(root.topBarFacade && root.topBarFacade.canvasOnly)
+        readonly property bool shown: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled
+                                      && root.studioModeFacade.activeMode === 2
+                                      && !(root.topBarFacade && root.topBarFacade.canvasOnly)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.isCompact ? 80 : 12
-        sourceComponent: Component {
-            ComicModePill {
-                comicFacade: root.comicFacade
+        width: comicLoader.item ? comicLoader.item.width : 0
+        height: 60
+        opacity: shown ? 1.0 : 0.0
+        visible: opacity > 0.01
+        enabled: shown
+        transform: Translate {
+            y: comicModeSlot.shown ? 0 : 18
+            Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        }
+        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+        Loader {
+            id: comicLoader
+            anchors.fill: parent
+            active: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled && comicModeSlot.visible
+            sourceComponent: Component {
+                ComicModePill {
+                    comicFacade: root.comicFacade
+                }
             }
         }
     }

@@ -111,6 +111,8 @@ Q_SIGNALS:
     void sigDuplicateFrameRequested(int frameIndex);
 
 private:
+    int insertFrameAt(int insertPos, bool isKey, int holdSpan);
+
     int m_currentFrame = 0;
     int m_fps = 12;
     bool m_playing = false;
