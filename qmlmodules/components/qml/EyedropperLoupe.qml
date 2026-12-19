@@ -27,6 +27,9 @@ Item {
         id: loupeRing
         width: root.loupeSize
         height: root.loupeSize
+        // Figma 07 Motion cell (4:362): scale 0.6 → 1.0 above finger, 120 ms OutBack.
+        scale: (root.loupeFacade && root.loupeFacade.active) ? 1.0 : 0.6
+        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
         x: Math.max(8, Math.min(root.width - width - 8, (root.loupeFacade ? root.loupeFacade.touchPoint.x : root.width / 2) - width / 2))
         y: Math.max(8, (root.loupeFacade ? root.loupeFacade.touchPoint.y : root.height / 2) - height - root.offsetY)
 

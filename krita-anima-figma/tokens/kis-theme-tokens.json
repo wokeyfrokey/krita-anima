@@ -52,8 +52,8 @@
     "pill": 999
   },
   "motion": {
-    "popoverEnterMs": 170,
-    "popoverExitMs": 120,
+    "popoverEnterMs": 180,
+    "popoverExitMs": 140,
     "switchMs": 160,
     "buttonMs": 110,
     "pressScale": 0.95,

@@ -52,14 +52,14 @@ Popup {
 
     enter: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 0.94; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic }
         }
     }
     exit: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 140; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "scale"; from: 1.0; to: 0.96; duration: 140; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 1.0; to: 0.94; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.OutCubic }
         }
     }
 
@@ -337,6 +337,19 @@ Popup {
                                     }
                                 }
                             }
+                        }
+
+                        // Figma LayerRow Meta sub-label "Normal · 100%" (node I1:415;1:262,
+                        // bound --text-secondary). Left-padded 48 to align under the layer
+                        // name (thumbnail 40px + row spacing 8px).
+                        Label {
+                            visible: text.length > 0
+                            text: model.blendMode
+                                  ? model.blendMode + " · " + Math.round((model.opacity !== undefined ? model.opacity : 1) * 100) + "%"
+                                  : ""
+                            color: root.colorTextSecondary
+                            font.pixelSize: 11
+                            leftPadding: 48
                         }
 
                         // Expanded controls: inline Blend Mode picker + Alpha Lock + Opacity slider

@@ -59,8 +59,8 @@ QtObject {
     readonly property int radiusPill: 999
 
     // ---- motion ----
-    readonly property int motionPopoverEnterMs: 170
-    readonly property int motionPopoverExitMs: 120
+    readonly property int motionPopoverEnterMs: 180
+    readonly property int motionPopoverExitMs: 140
     readonly property int motionSwitchMs: 160
     readonly property int motionButtonMs: 110
     readonly property real motionPressScale: 0.95

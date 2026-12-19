@@ -42,11 +42,11 @@ mirrors:
 | `color.glassBg` | `#D81C1C1E` | `AnimaTokens.glassBg` | TopBar, ThumbSidebar chrome |
 | `color.popoverBg` | `#F0242426` | `AnimaTokens.popoverBg` | PopoverCard, live badges |
 | `color.accentBlue` | `#0A84FF` | `AnimaTokens.accentBlue` | active tools, fills, handles |
-| `color.borderHairline` | `#24FFFFFF` | `AnimaTokens.borderHairline` | glass rims |
-| `color.textPrimary` / `textSecondary` | `#F2F2F7` / `#98989D` | same keys | labels, icon tints |
+| `color.borderHairline` | `#1FFFFFFF` | `AnimaTokens.borderHairline` | glass rims |
+| `color.textPrimary` / `textSecondary` | `#F2F2F7` / `#ADEBEBF5` | same keys | labels, icon tints |
 | `layout.topBarHeight` / `sidebarWidth` / `touchTargetMin` | 46 / 50 / 44 | verbatim | chrome metrics |
 | `radius.glass` / `popover` / `card` / `button` / `pill` | 16 / 16 / 12 / 10 / 999 | `radiusGlass` … | corners |
-| `motion.popoverEnterMs` / `popoverExitMs` | 170 / 120 | `motionPopoverEnterMs` … | PopoverCard enter/exit |
+| `motion.popoverEnterMs` / `popoverExitMs` | 180 / 140 | `motionPopoverEnterMs` … | all popover/drawer enter-exit transitions |
 | `motion.switchMs` / `buttonMs` / `badgeFadeMs` | 160 / 110 / 140 | `motionSwitchMs` … | tints, fades |
 | `motion.pressScale` | 0.95 | `motionPressScale` | PillButton & chrome press |
 | `motion.springStiffness` / `springDamping` | 3.2 / 0.32 | `motionSpringStiffness` / `motionSpringDamping` | SpringAnimation behaviors |
@@ -67,7 +67,8 @@ Checklist: [`mappings/icon-manifest.md`](mappings/icon-manifest.md).
 * **Style:** monoline strokes `1.75–2 px`, round caps & joins,
   **outline strokes before export** (zero render drift Android ↔ Windows).
 * **Color:** flat `#FFFFFF` only — QML tints dynamically via `MultiEffect`
-  colorization (`#F2F2F7` resting / `#0A84FF` active / `#98989D` disabled).
+  colorization (`AnimaTokens.textPrimary` resting / `AnimaTokens.accentBlue`
+  active / `AnimaTokens.textSecondary` disabled).
   Multi-color artwork is flattened to the single active tint, so keep hue
   decisions in code, not in the SVG.
 * **Filename:** exactly the manifest name (`brush.svg`, `alpha-lock.svg`, …),
@@ -110,3 +111,45 @@ never break, and do **not** reach for heavier third-party engines (Rive, Spine,
 custom GL particle libs) — they add Windows + Android-NDK C++ dependencies and
 fight Krita's color-managed `KisOpenGLCanvas2` context for no benefit in UI
 chrome.
+
+## 6. Brand & Motion audit — page `07_Brand_Motion` (frame 4:329)
+
+Signed off in Batch 12 using structured metadata only (`get_metadata` /
+`get_variable_defs`; `get_design_context` and `get_screenshot` are banned by
+this project's MCP contract).
+
+### 6.1 Brand asset drop zones (placeholders only — no artwork committed)
+
+| Figma node | Slot | Canvas size | QML landing point |
+|---|---|---|---|
+| `4:334` | `AppIcon_DropZone` — "APP ICON SLOT" | 200 × 200 px | app icon / packaging assets (out of QML scope) |
+| `4:337` | `Wordmark_DropZone` — "TOPBAR / GALLERY WORDMARK" | 360 × 200 px | `TopBar.qml` / `GalleryScreen.qml` header (replace text label with `Image` when exported) |
+| `4:340` | `SplashLogo_DropZone` — "SPLASH SCREEN MARK" | 440 × 200 px | splash / welcome screen (`GalleryScreen` welcome mode) |
+
+Export drops as PNG (transparent) or SVG via the §3 icon rules. There are **no
+Lottie files and no `animations/` directory in the repo today** — §5's slot
+remains purely prospective and `qml6` preview runs without `Qt6::Lottie`.
+
+### 6.2 Motion spec cells vs. canonical `motion` tokens
+
+| Figma cell | Spec | Status in QML |
+|---|---|---|
+| `4:346` Popover Open / Close | 180 ms OutCubic, scale 0.94 → 1.0 + fade | ✅ canonical: `motionPopoverEnterMs = 180` / `motionPopoverExitMs = 140`, enter scale 0.94; every popover/drawer enter-exit transition binds these tokens |
+| `4:350` Layers Drawer Slide | 220 ms Spring (damping 0.85), TranslateX 24 → 0 + fade | ⚠ deviation: drawer uses the fade + 0.94-scale popover family (its `x` is a positional binding; a translate spring would fight it). Kept — visual intent (soft material pop-in) preserved |
+| `4:355` Phone Bottom Sheet | 260 ms interactive drag to detent | ⚠ partial: sheets fade via `motionPopoverEnterMs`; swipe-down dismiss exists on `LayersDrawer` compact mode, free-drag detent physics not implemented |
+| `4:358` 4-Finger Focus Fade | 160 ms EaseInOut, chrome opacity 1 → 0 | ❌ not implemented: no 4-finger gesture handler / immersive chrome mode exists yet |
+| `4:362` Eyedropper Loupe | 120 ms OutBack, scale 0.6 → 1.0 above finger | ✅ implemented Batch 12: `EyedropperLoupe` ring scales 0.6 → 1.0 with a 120 ms OutBack behavior alongside the existing fade |
+| `4:366` Mode Switcher Pill | 200 ms OutExpo sliding accent capsule | ⚠ deviation: segmented `PillButton` tabs cross-fade their fills via `motionButtonMs` + `ColorAnimation` instead of one sliding indicator (same visual language, no shared capsule) |
+
+Remaining literal durations in components (shell `anchors.bottomMargin`/`y`
+slides, `SetupWizard` fades, bar fades, `StatusToast`, quick-action swipe)
+describe chrome motions **not covered by any 07-page cell** and intentionally
+stay literal until the spec assigns them timings.
+
+### 6.3 LayerRow meta (deferred from Batch 3 — resolved)
+
+Every Figma `LayerRow` instance (`I1:415;1:262` family) carries a
+`"Normal · 100%"` sub-label bound `--text-secondary`. `LayersDrawer.qml` now
+renders `blendMode · opacity%` under the layer name from the model's
+`blendMode` / `opacity` roles (`KisLayersDrawerModel::roleNames`), hidden when
+the model exposes no blend mode.
