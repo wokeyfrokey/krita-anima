@@ -7,7 +7,7 @@
 
 #include "KoDrag.h"
 
-#include <QApplication>
+#include <QGuiApplication>
 #include <QBuffer>
 #include <QByteArray>
 #include <QClipboard>
@@ -86,7 +86,7 @@ void KoDrag::setData(const QString &mimeType, const QByteArray &data)
 void KoDrag::addToClipboard()
 {
     if (d->mimeData) {
-        QApplication::clipboard()->setMimeData(d->mimeData);
+        QGuiApplication::clipboard()->setMimeData(d->mimeData);
         d->mimeData = 0;
     }
 }

@@ -7,7 +7,7 @@
 #include "kis_memory_statistics_server.h"
 
 #include <QGlobalStatic>
-#include <QApplication>
+#include <QCoreApplication>
 
 #include "kis_image.h"
 #include "kis_image_config.h"

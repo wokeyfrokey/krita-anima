@@ -61,7 +61,6 @@
 class QAction;
 class KUndo2CommandPrivate;
 class KUndo2Group;
-class KisKActionCollection;
 
 #ifndef QT_NO_UNDOCOMMAND
 
@@ -245,9 +244,9 @@ class KRITACOMMAND_EXPORT KUndo2Stack : public KUndo2QStack
 public:
     explicit KUndo2Stack(QObject *parent = 0);
 
-    // functions from KUndoStack
-    QAction* createRedoAction(KisKActionCollection* actionCollection, const QString& actionName = QString());
-    QAction* createUndoAction(KisKActionCollection* actionCollection, const QString& actionName = QString());
+    // Note: KisKActionCollection overloads live in KisKUndoActions
+    // (libs/widgetutils/xmlgui/kundoactions.h) to keep kritacommand decoupled
+    // from kritawidgetutils.
 };
 
 #endif // QT_NO_UNDOSTACK

@@ -12,7 +12,6 @@
 #include <kis_debug.h>
 #include <klocalizedstring.h>
 
-#include <KoIcon.h>
 #include <kis_icon.h>
 #include <KoColorSpace.h>
 #include <KoColorProfile.h>

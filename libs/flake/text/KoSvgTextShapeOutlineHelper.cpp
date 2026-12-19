@@ -13,7 +13,6 @@
 #include <KisHandlePainterHelper.h>
 #include <KoShapeManager.h>
 #include <KoSelection.h>
-#include <QApplication>
 #include <QPalette>
 #include <KoColorDisplayRendererInterface.h>
 

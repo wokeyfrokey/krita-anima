@@ -11,7 +11,6 @@
 #include <QCryptographicHash>
 #include <QDate>
 #include <QDir>
-#include <QMessageBox>
 #include <QPainter>
 #include <QProcessEnvironment>
 #include <QScopedPointer>

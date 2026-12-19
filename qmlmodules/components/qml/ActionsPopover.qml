@@ -1,0 +1,403 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+/**
+ * Transient Actions / Settings popover for v1.0.0 Core UI.
+ * Tabs: Canvas | Share/Export | Prefs.
+ * Converts to a bottom sheet when width < 600dp.
+ */
+Popup {
+    id: root
+
+    property var actionsFacade: null
+    property var legacyDialogBridge: null
+    property var toolOptionsFacade: null
+    property var setupWizardFacade: null
+    property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
+    readonly property bool isCompact: parent ? parent.width < 600 : false
+    readonly property bool isDesktopWide: parent ? parent.width >= 1280 : false
+    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
+    readonly property var tabs: ["Canvas", "Export", "Prefs"]
+
+    readonly property color colorSurfacePopover: "#E61C1C22"
+    readonly property color colorSurfaceCard: "#F22A2A32"
+    readonly property color colorHairline: "#1AFFFFFF"
+    readonly property color colorTextPrimary: "#F4F4F8"
+    readonly property color colorTextSecondary: "#A9ABB8"
+
+    visible: actionsFacade ? actionsFacade.popoverOpen : false
+    modal: false
+    focus: true
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    width: isCompact ? (parent ? parent.width : 360) : Math.min(parent ? parent.width - 32 : 420, Math.round(340 * uiScale))
+    height: isCompact
+            ? Math.min(parent ? parent.height - 72 : 520, Math.round(520 * uiScale))
+            : Math.min(parent ? parent.height - 80 : 620, Math.round(540 * uiScale))
+    x: isCompact ? 0 : 16
+    y: isCompact ? (parent ? parent.height - height : 0) : Math.max(48, Math.round(64 * uiScale))
+    padding: 12
+
+    onClosed: {
+        if (root.actionsFacade && root.actionsFacade.popoverOpen) {
+            root.actionsFacade.dismiss()
+        }
+    }
+
+    enter: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+        }
+    }
+    exit: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 140; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 1.0; to: 0.96; duration: 140; easing.type: Easing.OutCubic }
+        }
+    }
+
+    background: Rectangle {
+        radius: 18
+        color: root.colorSurfacePopover
+        border.width: 1
+        border.color: root.colorHairline
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 10
+
+        // Compact phone swipe-down dismiss handle
+        Rectangle {
+            visible: root.isCompact
+            Layout.alignment: Qt.AlignHCenter
+            width: 40
+            height: 4
+            radius: 2
+            color: "#55FFFFFF"
+
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -12
+                property real startY: 0
+                onPressed: (mouse) => { startY = mouse.y }
+                onReleased: (mouse) => {
+                    if (mouse.y - startY > 40) {
+                        root.close()
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 4
+
+            Repeater {
+                model: root.tabs
+                delegate: Button {
+                    Layout.fillWidth: true
+                    implicitHeight: root.minTouch
+                    readonly property bool active: root.actionsFacade ? root.actionsFacade.activeTab === modelData : modelData === "Canvas"
+                    onClicked: {
+                        if (root.actionsFacade) {
+                            root.actionsFacade.activeTab = modelData
+                        }
+                    }
+                    background: Rectangle {
+                        radius: 10
+                        color: parent.active ? "#384DA3FF" : "transparent"
+                    }
+                    contentItem: Label {
+                        text: modelData
+                        color: parent.active ? root.colorTextPrimary : root.colorTextSecondary
+                        font.pixelSize: 13
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+            }
+        }
+
+        // Canvas Tab
+        ColumnLayout {
+            visible: !root.actionsFacade || root.actionsFacade.activeTab === "Canvas"
+            Layout.fillWidth: true
+            spacing: 6
+
+            Button {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Crop / Resize Canvas")
+                onClicked: if (root.actionsFacade) root.actionsFacade.requestCropResize()
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                Button {
+                    Layout.fillWidth: true
+                    implicitHeight: root.minTouch
+                    text: qsTr("Flip Horizontal")
+                    onClicked: if (root.actionsFacade) root.actionsFacade.flipHorizontal()
+                }
+                Button {
+                    Layout.fillWidth: true
+                    implicitHeight: root.minTouch
+                    text: qsTr("Flip Vertical")
+                    onClicked: if (root.actionsFacade) root.actionsFacade.flipVertical()
+                }
+            }
+            Button {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Canvas Information")
+                onClicked: if (root.actionsFacade) root.actionsFacade.requestCanvasInfo()
+            }
+            Button {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Tool Options…")
+                onClicked: {
+                    if (root.toolOptionsFacade) {
+                        root.toolOptionsFacade.popoverOpen = true
+                    }
+                    root.close()
+                }
+            }
+            Switch {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Reference Window")
+                checked: root.actionsFacade ? root.actionsFacade.referenceVisible : false
+                onToggled: if (root.actionsFacade) root.actionsFacade.referenceVisible = checked
+            }
+            Switch {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Guides & Assistants")
+                checked: root.actionsFacade ? root.actionsFacade.guidesVisible : false
+                onToggled: if (root.actionsFacade) root.actionsFacade.guidesVisible = checked
+            }
+            Switch {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Soft Proof / Gamut Warning")
+                checked: root.actionsFacade ? root.actionsFacade.softProofEnabled : false
+                onToggled: if (root.actionsFacade) root.actionsFacade.softProofEnabled = checked
+            }
+        }
+
+        // Share / Export Tab
+        ColumnLayout {
+            visible: root.actionsFacade && root.actionsFacade.activeTab === "Export"
+            Layout.fillWidth: true
+            spacing: 8
+
+            Switch {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Transparent Background")
+                checked: root.actionsFacade ? root.actionsFacade.transparentBackground : false
+                onToggled: if (root.actionsFacade) root.actionsFacade.transparentBackground = checked
+            }
+
+            Repeater {
+                model: [
+                    { fmt: "png", label: qsTr("Export PNG") },
+                    { fmt: "jpg", label: qsTr("Export JPG") },
+                    { fmt: "psd", label: qsTr("Export PSD") },
+                    { fmt: "kra", label: qsTr("Export KRA") }
+                ]
+                delegate: Button {
+                    Layout.fillWidth: true
+                    implicitHeight: root.minTouch
+                    text: modelData.label
+                    onClicked: if (root.actionsFacade) root.actionsFacade.exportDocument(modelData.fmt)
+                }
+            }
+        }
+
+        // Prefs Tab
+        ColumnLayout {
+            visible: root.actionsFacade && root.actionsFacade.activeTab === "Prefs"
+            Layout.fillWidth: true
+            spacing: 8
+
+            Switch {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Right-Hand Thumb Sidebar")
+                checked: root.actionsFacade ? root.actionsFacade.sidebarOnRight : false
+                onToggled: if (root.actionsFacade) root.actionsFacade.sidebarOnRight = checked
+            }
+            Switch {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Touch Gestures (2/3/4-Finger)")
+                checked: root.actionsFacade ? root.actionsFacade.touchGesturesEnabled : true
+                onToggled: if (root.actionsFacade) root.actionsFacade.touchGesturesEnabled = checked
+            }
+            Switch {
+                visible: root.isDesktopWide
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Pin Panels on Wide Screens")
+                checked: root.actionsFacade ? root.actionsFacade.pinDesktopPanels : false
+                onToggled: if (root.actionsFacade) root.actionsFacade.pinDesktopPanels = checked
+            }
+            Button {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Stylus Pressure Curve…")
+                onClicked: if (root.actionsFacade) root.actionsFacade.openPressureCurve()
+            }
+            Button {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Re-run Setup Wizard")
+                onClicked: {
+                    if (root.setupWizardFacade) {
+                        root.setupWizardFacade.resetWizard()
+                    }
+                    root.close()
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: root.colorHairline
+            }
+
+            // UI Scale (75% - 150%, default 100%)
+            Label {
+                text: qsTr("UI Scale: ") + Math.round((root.actionsFacade ? root.actionsFacade.uiScale : 1.0) * 100) + "%"
+                color: root.colorTextPrimary
+                font.pixelSize: 12
+                font.weight: Font.Medium
+            }
+
+            Slider {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                from: 0.75
+                to: 1.50
+                stepSize: 0.05
+                value: root.actionsFacade ? root.actionsFacade.uiScale : 1.0
+                Accessible.name: qsTr("UI Scale")
+                onMoved: if (root.actionsFacade) root.actionsFacade.setUiScale(value)
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+
+                Repeater {
+                    model: [
+                        { val: 0.75, label: "75%" },
+                        { val: 1.00, label: "100%" },
+                        { val: 1.25, label: "125%" },
+                        { val: 1.50, label: "150%" }
+                    ]
+                    delegate: Button {
+                        readonly property bool active: root.actionsFacade && Math.abs(root.actionsFacade.uiScale - modelData.val) < 0.025
+                        Layout.fillWidth: true
+                        implicitHeight: root.minTouch
+                        onClicked: if (root.actionsFacade) root.actionsFacade.setUiScale(modelData.val)
+                        background: Rectangle {
+                            radius: 10
+                            color: parent.active ? "#384DA3FF" : root.colorSurfaceCard
+                            border.width: 1
+                            border.color: parent.active ? "#4DA3FF" : root.colorHairline
+                        }
+                        contentItem: Label {
+                            text: modelData.label
+                            color: parent.active ? "#4DA3FF" : root.colorTextPrimary
+                            font.pixelSize: 12
+                            font.weight: parent.active ? Font.DemiBold : Font.Normal
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: root.colorHairline
+            }
+
+            Label {
+                text: qsTr("More Krita Tools & Settings…")
+                color: root.colorTextSecondary
+                font.pixelSize: 12
+                font.weight: Font.Medium
+            }
+
+            Flickable {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 132
+                contentHeight: legacyCol.implicitHeight
+                clip: true
+
+                ColumnLayout {
+                    id: legacyCol
+                    width: parent.width
+                    spacing: 4
+
+                    Repeater {
+                        model: [
+                            { id: "configure",    label: qsTr("Configure Krita…") },
+                            { id: "layer_props",  label: qsTr("Layer Properties…") },
+                            { id: "layer_styles", label: qsTr("Layer Styles…") },
+                            { id: "resources",    label: qsTr("Resource Manager…") },
+                            { id: "gradient",     label: qsTr("Gradient Editor…") },
+                            { id: "pattern",      label: qsTr("Pattern Selector…") },
+                            { id: "anim_render",  label: qsTr("Animation Renderer…") },
+                            { id: "color_mgmt",   label: qsTr("Color Management…") },
+                            { id: "tablet_test",  label: qsTr("Tablet Tester…") }
+                        ]
+                        delegate: Button {
+                            Layout.fillWidth: true
+                            implicitHeight: root.minTouch
+                            text: modelData.label
+                            onClicked: {
+                                if (!root.legacyDialogBridge) return
+                                if (modelData.id === "configure") root.legacyDialogBridge.openConfigureKrita()
+                                else if (modelData.id === "layer_props") root.legacyDialogBridge.openLayerProperties()
+                                else if (modelData.id === "layer_styles") root.legacyDialogBridge.openLayerStyles()
+                                else if (modelData.id === "resources") root.legacyDialogBridge.openResourceManager()
+                                else if (modelData.id === "gradient") root.legacyDialogBridge.openGradientEditor()
+                                else if (modelData.id === "pattern") root.legacyDialogBridge.openPatternSelector()
+                                else if (modelData.id === "anim_render") root.legacyDialogBridge.openAnimationRenderer()
+                                else if (modelData.id === "color_mgmt") root.legacyDialogBridge.openColorManagement()
+                                else if (modelData.id === "tablet_test") root.legacyDialogBridge.openTabletTester()
+                                root.close()
+                            }
+                            background: Rectangle {
+                                radius: 10
+                                color: parent.pressed ? "#384DA3FF" : root.colorSurfaceCard
+                                border.width: 1
+                                border.color: root.colorHairline
+                            }
+                            contentItem: Label {
+                                text: parent.text
+                                color: root.colorTextPrimary
+                                font.pixelSize: 12
+                                verticalAlignment: Text.AlignVCenter
+                                leftPadding: 10
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+}

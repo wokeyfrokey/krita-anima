@@ -18,7 +18,6 @@
 #include <QElapsedTimer>
 #include <QDataStream>
 #include <QByteArray>
-#include <QMessageBox>
 
 #include <KritaVersionWrapper.h>
 
@@ -350,7 +349,7 @@ QSqlError createDatabase(const QString &location)
                 }
 
                 if (schemaIsOutDated) {
-                    QMessageBox::critical(0, i18nc("@title:window", "Krita"), i18n("The resource database scheme has changed. Krita will backup your database and create a new database."));
+                    qCritical().noquote() << i18n("The resource database scheme has changed. Krita will backup your database and create a new database.");
                     if (QVersionNumber::compare(oldSchemaVersionNumber, QVersionNumber::fromString("0.0.14")) > 0) {
                         KisResourceLocator::instance()->saveTags();
                     }

@@ -1,0 +1,90 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+#ifndef KIS_COLOR_STUDIO_FACADE_H
+#define KIS_COLOR_STUDIO_FACADE_H
+
+#include <QColor>
+#include <QObject>
+#include <QStringList>
+#include <QVariantList>
+#include <QtQml/qqmlregistration.h>
+
+/**
+ * @brief QML-facing color state facade for the Phase 4 Color Studio popover.
+ *
+ * Wraps active foreground/background color state, harmony rules, and swatch
+ * palettes without coupling directly to desktop @c KisVisualColorSelector widgets.
+ */
+class KisColorStudioFacade : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+
+    Q_PROPERTY(QColor foregroundColor READ foregroundColor WRITE setForegroundColor NOTIFY foregroundColorChanged)
+    Q_PROPERTY(QColor backgroundColor READ backgroundColor WRITE setBackgroundColor NOTIFY backgroundColorChanged)
+    Q_PROPERTY(QString activeTab READ activeTab WRITE setActiveTab NOTIFY activeTabChanged)
+    Q_PROPERTY(QString harmonyRule READ harmonyRule WRITE setHarmonyRule NOTIFY harmonyRuleChanged)
+    Q_PROPERTY(QStringList harmonyRules READ harmonyRules CONSTANT)
+    Q_PROPERTY(QVariantList paletteSwatches READ paletteSwatches NOTIFY paletteSwatchesChanged)
+    Q_PROPERTY(bool popoverOpen READ popoverOpen WRITE setPopoverOpen NOTIFY popoverOpenChanged)
+    Q_PROPERTY(bool miniPaletteDetached READ miniPaletteDetached WRITE setMiniPaletteDetached NOTIFY miniPaletteDetachedChanged)
+
+public:
+    explicit KisColorStudioFacade(QObject *parent = nullptr);
+    ~KisColorStudioFacade() override = default;
+
+    QColor foregroundColor() const;
+    void setForegroundColor(const QColor &color);
+
+    QColor backgroundColor() const;
+    void setBackgroundColor(const QColor &color);
+
+    QString activeTab() const;
+    void setActiveTab(const QString &tab);
+
+    QString harmonyRule() const;
+    void setHarmonyRule(const QString &rule);
+
+    QStringList harmonyRules() const;
+    QVariantList paletteSwatches() const;
+
+    bool popoverOpen() const;
+    void setPopoverOpen(bool open);
+
+    bool miniPaletteDetached() const;
+    void setMiniPaletteDetached(bool detached);
+
+    /** @brief Swaps foreground and background colors. */
+    Q_INVOKABLE void swapColors();
+
+    /** @brief Replaces displayed palette swatches. */
+    Q_INVOKABLE void setPaletteSwatches(const QVariantList &swatches);
+
+    /** @brief Returns computed harmony colors for the active foreground color and rule. */
+    Q_INVOKABLE QVariantList harmonyColors() const;
+
+    /** @brief Dismisses the unpinned popover on outside stylus canvas touch. */
+    Q_INVOKABLE void dismissOnCanvasTouch();
+
+Q_SIGNALS:
+    void foregroundColorChanged();
+    void backgroundColorChanged();
+    void activeTabChanged();
+    void harmonyRuleChanged();
+    void paletteSwatchesChanged();
+    void popoverOpenChanged();
+    void miniPaletteDetachedChanged();
+
+private:
+    QColor m_fgColor = QColor(77, 163, 255);
+    QColor m_bgColor = Qt::white;
+    QString m_activeTab = QStringLiteral("Disc");
+    QString m_harmonyRule = QStringLiteral("Complementary");
+    QVariantList m_paletteSwatches;
+    bool m_popoverOpen = false;
+    bool m_miniPaletteDetached = false;
+};
+
+#endif // KIS_COLOR_STUDIO_FACADE_H

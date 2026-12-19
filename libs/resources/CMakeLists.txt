@@ -68,7 +68,6 @@ generate_export_header(kritaresources BASE_NAME kritaresources)
 target_link_libraries(kritaresources
     PUBLIC
         Qt${QT_MAJOR_VERSION}::Core
-        Qt${QT_MAJOR_VERSION}::Widgets
         Qt${QT_MAJOR_VERSION}::Sql
         Boost::boost
     PRIVATE

@@ -163,3 +163,22 @@ These capabilities differentiate `krita-anima` from streamlined mobile illustrat
 - On launch and during everyday sketching, `krita-anima` stays **clean, fast, and uncluttered** (canvas-first chrome, transient popovers, touch-sized controls).
 - One tap deeper—inside contextual bottom pills, smart layer sheets, and engine-aware brush drawers—artists unlock **100% of Krita's desktop-grade engine** without ever fighting a shrunk Qt Widgets dialog.
 
+---
+
+## 8. v1.0.0 Core UI Complete (Implemented in `org.krita.components`, Qt 6)
+
+All 10 core v1.0.0 screens/overlays are implemented on `feat/v1-core-ui-complete`:
+1. **`TopBar.qml` + `KisTopBarFacade`** — Left cluster (Gallery, Actions, Adjustments, Selection, Transform) and Right cluster (Brush, Smudge, Eraser, Layers, Active Color dot).
+2. **`ActionsPopover.qml` + `KisActionsFacade`** — Canvas, Share/Export (`PNG`, `JPG`, `PSD`, `KRA`), and Prefs tabs.
+3. **`AdjustmentsPopover.qml` + `KisAdjustmentsFacade`** — Core adjustments + live bottom slider bar + `Filter Layer` non-destructive toggle.
+4. **`SelectionBar.qml` + `KisSelectionBarFacade`** — Contextual bottom pill (Free, Rect, Ellipse, Auto, Invert, Feather, Copy, Cut, Paste, Clear, Done).
+5. **`TransformBar.qml` + `KisTransformBarFacade`** — Contextual bottom pill (Freeform, Uniform, Distort, Warp, Cage/Mesh, Mask toggle, Flip H/V, Reset, Cancel, Apply).
+6. **`LayersDrawer.qml` + `KisLayersDrawerModel`** — Swipe-left quick actions (`Lock`, `Dup`, `Del`), Alpha Lock toggle, inline Blend Mode picker, `+` Smart Layer menu (`Paint`, `Group`, `Filter Layer`, `Vector Layer`, `Clone Layer`, `Colorize Mask`).
+7. **`ColorDropOverlay.qml`** — Top-center live threshold bar (`0–100%`).
+8. **`StatusToast.qml`** — Non-blocking transient feedback pill.
+9. **`PhoneBottomBar.qml`** — Compact (`< 600dp`) bottom thumb toolbar.
+10. **`AnimaCanvasShell.qml`** — Root pass-through QML orchestrator combining all v1.0.0 chrome, drawers, bars, and Phase 4 popovers.
+
+*Explicitly deferred to v2.0.0:* 3-mode studio switcher, animation filmstrip bar, comic panel tools, cloud sync, and brush engine rewrites.
+
+

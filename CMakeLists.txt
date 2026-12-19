@@ -469,7 +469,10 @@ endif(WIN32)
 #########################
 ########################
 
-if (BUILD_WITH_QT6)
+if (DEFINED QT_MAJOR_VERSION AND QT_MAJOR_VERSION STREQUAL "5")
+    set(QT_MAJOR_VERSION 5)
+    find_package(ECM 5.91 REQUIRED CONFIG)
+elseif (BUILD_WITH_QT6 OR (ANDROID AND NOT DEFINED QT_MAJOR_VERSION))
     set(QT_MAJOR_VERSION 6)
     find_package(ECM 6.0 REQUIRED CONFIG)
 else()

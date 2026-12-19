@@ -1,0 +1,465 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+pragma Singleton
+import QtQuick
+
+/**
+ * Zero-compile mock data and QML facade instances mirroring the C++
+ * QML_ELEMENT facades inside qmlmodules/components/ for desktop qml6 previewing.
+ */
+QtObject {
+    id: mock
+
+    // Callback wired by MockLauncher to surface transient toast feedback
+    property var toastHandler: function(msg) { console.log("[Toast]", msg) }
+
+    function notify(msg) {
+        if (toastHandler) {
+            toastHandler(msg)
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. Gallery / Welcome Screen Mock (KisGalleryModel)
+    // -----------------------------------------------------------------------
+    property ListModel galleryModel: ListModel {
+        id: galleryList
+        property var canvasPresets: [
+            { id: "screen", label: "Screen Size", width: 2560, height: 1600, dpi: 144 },
+            { id: "square", label: "Square",      width: 2048, height: 2048, dpi: 300 },
+            { id: "a4",     label: "A4 Print",    width: 2480, height: 3508, dpi: 300 },
+            { id: "4k",     label: "4K Cinema",   width: 3840, height: 2160, dpi: 144 },
+            { id: "custom", label: "Custom…",     width: 1920, height: 1080, dpi: 300 }
+        ]
+
+        ListElement { title: "Character Study 04"; filePath: "mock://char_04.kra"; resolutionLabel: "2560 × 1600 · 144 DPI"; aspectRatio: 1.6; thumbnailUrl: "" }
+        ListElement { title: "Cloudscape Keyframe"; filePath: "mock://clouds.kra"; resolutionLabel: "3840 × 2160 · 144 DPI"; aspectRatio: 1.78; thumbnailUrl: "" }
+        ListElement { title: "Botanical Ink Sheet"; filePath: "mock://botanical.kra"; resolutionLabel: "2480 × 3508 · 300 DPI"; aspectRatio: 0.71; thumbnailUrl: "" }
+        ListElement { title: "Prop Sheet — Lantern"; filePath: "mock://lantern.kra"; resolutionLabel: "2048 × 2048 · 300 DPI"; aspectRatio: 1.0; thumbnailUrl: "" }
+        ListElement { title: "Night Street Color Key"; filePath: "mock://street.kra"; resolutionLabel: "2560 × 1440 · 144 DPI"; aspectRatio: 1.78; thumbnailUrl: "" }
+        ListElement { title: "Gesture Warmups"; filePath: "mock://gestures.kra"; resolutionLabel: "2048 × 2048 · 300 DPI"; aspectRatio: 1.0; thumbnailUrl: "" }
+
+        function openDocument(path) { mock.notify("Opening " + path) }
+        function createCanvasFromPreset(id, w, h, dpi) { mock.notify("New Canvas: " + w + "×" + h + " @ " + dpi + " DPI") }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. Thumb Sidebar Mock (KisThumbSidebarFacade)
+    // -----------------------------------------------------------------------
+    property QtObject thumbSidebarFacade: QtObject {
+        property real brushSize: 36
+        property real brushOpacity: 0.85
+        property bool eraserMode: false
+        property bool canUndo: true
+        property bool canRedo: true
+        property bool alignRight: false
+
+        function triggerEyedropper() {
+            mock.loupeFacade.beginSampling(Qt.point(520, 380), mock.colorFacade.foregroundColor)
+            mock.notify("Eyedropper Active")
+        }
+        function undo() { mock.notify("Undid Paint Stroke") }
+        function redo() { mock.notify("Redid Paint Stroke") }
+        function toggleEraserMode() {
+            eraserMode = !eraserMode
+            mock.notify(eraserMode ? "Eraser Mode On" : "Brush Mode On")
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. Layers Drawer Mock (KisLayersDrawerModel)
+    // -----------------------------------------------------------------------
+    property ListModel layersModel: ListModel {
+        id: layersList
+        property int activeRow: 1
+        property bool drawerOpen: false
+        property var blendModes: ["Normal", "Multiply", "Screen", "Overlay", "Darken", "Lighten", "Color Dodge", "Color Burn", "Soft Light", "Hard Light", "Add"]
+
+        ListElement { name: "Highlights";   active: false; visible: true;  opacity: 0.72; locked: false; alphaLocked: false; blendMode: "Screen" }
+        ListElement { name: "Lineart";      active: true;  visible: true;  opacity: 1.00; locked: false; alphaLocked: true;  blendMode: "Multiply" }
+        ListElement { name: "Midtones";     active: false; visible: true;  opacity: 0.90; locked: false; alphaLocked: false; blendMode: "Normal" }
+        ListElement { name: "Rough Sketch"; active: false; visible: false; opacity: 0.45; locked: true;  alphaLocked: false; blendMode: "Normal" }
+        ListElement { name: "Background";   active: false; visible: true;  opacity: 1.00; locked: true;  alphaLocked: false; blendMode: "Normal" }
+
+        function dismissOnCanvasTouch() { drawerOpen = false }
+        function selectLayer(row) {
+            for (let i = 0; i < count; i++) setProperty(i, "active", i === row)
+            activeRow = row
+        }
+        function toggleVisibility(row) { setProperty(row, "visible", !get(row).visible) }
+        function toggleLock(row) { setProperty(row, "locked", !get(row).locked) }
+        function toggleAlphaLock(row) {
+            const next = !get(row).alphaLocked
+            setProperty(row, "alphaLocked", next)
+            mock.notify(next ? "Alpha Lock On" : "Alpha Lock Off")
+        }
+        function setLayerBlendMode(row, mode) {
+            setProperty(row, "blendMode", mode)
+            mock.notify("Blend Mode: " + mode)
+        }
+        function setLayerOpacity(row, opacity) { setProperty(row, "opacity", opacity) }
+        function duplicateLayer(row) {
+            const src = get(row)
+            insert(row, { name: src.name + " Copy", active: false, visible: src.visible, opacity: src.opacity, locked: false, alphaLocked: src.alphaLocked, blendMode: src.blendMode })
+            mock.notify("Duplicated " + src.name)
+        }
+        function deleteLayer(row) {
+            if (count > 1) {
+                const nm = get(row).name
+                remove(row)
+                mock.notify("Deleted " + nm)
+            }
+        }
+        function moveLayer(fromRow, toRow) {
+            if (fromRow !== toRow && fromRow >= 0 && toRow >= 0 && toRow < count) {
+                move(fromRow, toRow, 1)
+            }
+        }
+        function addLayer(layerType) {
+            insert(0, { name: "New " + layerType, active: false, visible: true, opacity: 1.0, locked: false, alphaLocked: false, blendMode: "Normal" })
+            mock.notify("Added " + layerType + " layer")
+        }
+        function thumbnailForRow(row) { return "" }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. Brush Library & Studio Mock (KisBrushLibraryModel)
+    // -----------------------------------------------------------------------
+    property ListModel brushModel: ListModel {
+        id: brushList
+        property var categories: ["All", "Sketch", "Ink", "Paint", "Smudge", "Texture"]
+        property string activeCategory: "All"
+        property string activePresetId: "ink_gpen"
+        property string activeEngineId: "pixelbrush"
+        property var studioTabs: ["Stroke Path", "Stabilization", "Dynamics", "Grain", "Shape"]
+        property bool popoverOpen: false
+        property bool studioOpen: false
+
+        ListElement { presetId: "sketch_hb";     name: "Soft Pencil HB"; category: "Sketch"; engineId: "pixelbrush"; strokePreviewUrl: "" }
+        ListElement { presetId: "ink_gpen";      name: "Clean G-Pen";    category: "Ink";    engineId: "pixelbrush"; strokePreviewUrl: "" }
+        ListElement { presetId: "paint_opaque";  name: "Opaque Round";   category: "Paint";  engineId: "colorsmudge"; strokePreviewUrl: "" }
+        ListElement { presetId: "smudge_blend";  name: "Wet Smudge";     category: "Smudge"; engineId: "colorsmudge"; strokePreviewUrl: "" }
+        ListElement { presetId: "tex_charcoal";  name: "Grain Charcoal"; category: "Texture"; engineId: "pixelbrush"; strokePreviewUrl: "" }
+
+        function selectPreset(id) {
+            activePresetId = id
+            mock.notify("Brush: " + id)
+        }
+        function openStudioForPreset(id) {
+            activePresetId = id
+            studioOpen = true
+        }
+        function dismissOnCanvasTouch() {
+            popoverOpen = false
+            studioOpen = false
+        }
+        function setStudioParameter(tab, key, val) {
+            mock.notify(tab + " · " + key + " = " + Math.round(val * 100) + "%")
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. Color Studio Mock (KisColorStudioFacade)
+    // -----------------------------------------------------------------------
+    property QtObject colorFacade: QtObject {
+        property color foregroundColor: "#4DA3FF"
+        property color backgroundColor: "#F4F4F8"
+        property string activeTab: "Disc"
+        property string harmonyRule: "Complementary"
+        property var harmonyRules: ["Complementary", "Analogous", "Triadic", "Split Complementary"]
+        property var paletteSwatches: ["#F4F4F8", "#A9ABB8", "#4DA3FF", "#3CCB7F", "#F5B841", "#F06464", "#9B72FF", "#2A2A32"]
+        property bool popoverOpen: false
+        property bool miniPaletteDetached: false
+
+        function swapColors() {
+            const tmp = foregroundColor
+            foregroundColor = backgroundColor
+            backgroundColor = tmp
+        }
+        function harmonyColors() { return ["#4DA3FF", "#FFA84D", "#3CCB7F"] }
+        function setPaletteSwatches(swatches) { paletteSwatches = swatches }
+        function dismissOnCanvasTouch() { popoverOpen = false }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. Radial Quick Menu Mock (KisRadialMenuFacade)
+    // -----------------------------------------------------------------------
+    property QtObject radialMenuFacade: QtObject {
+        property bool menuOpen: false
+        property point anchorPoint: Qt.point(590, 410)
+        property var actionSlots: [
+            { id: "flip_horizontal",  label: "Flip H" },
+            { id: "alpha_lock",       label: "Alpha Lock" },
+            { id: "clear_layer",      label: "Clear" },
+            { id: "merge_down",       label: "Merge" },
+            { id: "copy_canvas",      label: "Copy All" },
+            { id: "reference_toggle", label: "Ref Toggle" }
+        ]
+        property var favoriteBrushes: [
+            { presetId: "fav_1", label: "1" },
+            { presetId: "fav_2", label: "2" },
+            { presetId: "fav_3", label: "3" },
+            { presetId: "fav_4", label: "4" },
+            { presetId: "fav_5", label: "5" },
+            { presetId: "fav_6", label: "6" }
+        ]
+        function openAt(pt) { anchorPoint = pt; menuOpen = true }
+        function dismiss() { menuOpen = false }
+        function setActionSlots(slots) { actionSlots = slots }
+        function setFavoriteBrushes(brushes) { favoriteBrushes = brushes }
+        function triggerSlot(id) { mock.notify("Quick Menu: " + id); menuOpen = false }
+        function selectFavoriteBrush(id) { mock.notify("Favorite Brush: " + id); menuOpen = false }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. Eyedropper Loupe Mock (KisEyedropperLoupeFacade)
+    // -----------------------------------------------------------------------
+    property QtObject loupeFacade: QtObject {
+        property bool active: false
+        property point touchPoint: Qt.point(520, 380)
+        property color sampledColor: "#3CCB7F"
+        property color previousColor: "#4DA3FF"
+        property real verticalOffsetDp: 76
+
+        function beginSampling(pt, prev) { touchPoint = pt; previousColor = prev; active = true }
+        function updateSampling(pt, color) { touchPoint = pt; sampledColor = color }
+        function commitSampling() { active = false; mock.colorFacade.foregroundColor = sampledColor }
+        function cancelSampling() { active = false }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. TopBar / Actions / Adjustments / Selection / Transform / ToolOptions
+    // -----------------------------------------------------------------------
+    property QtObject topBarFacade: QtObject {
+        property string activeTool: "brush"
+        property color activeColor: mock.colorFacade.foregroundColor
+        property bool canvasOnly: false
+        property var onGalleryRequested: null
+
+        function requestGallery() { if (onGalleryRequested) onGalleryRequested() }
+        function toggleActions() { mock.actionsFacade.popoverOpen = !mock.actionsFacade.popoverOpen }
+        function toggleAdjustments() { mock.adjustmentsFacade.popoverOpen = !mock.adjustmentsFacade.popoverOpen }
+        function toggleSelection() { mock.selectionFacade.active = !mock.selectionFacade.active }
+        function toggleTransform() { mock.transformFacade.active = !mock.transformFacade.active }
+        function activateTool(toolId) {
+            if (activeTool === toolId) mock.brushModel.popoverOpen = !mock.brushModel.popoverOpen
+            else activeTool = toolId
+        }
+        function toggleLayers() { mock.layersModel.drawerOpen = !mock.layersModel.drawerOpen }
+        function toggleColor() { mock.colorFacade.popoverOpen = !mock.colorFacade.popoverOpen }
+    }
+
+    property QtObject actionsFacade: QtObject {
+        property bool popoverOpen: false
+        property string activeTab: "Canvas"
+        property bool referenceVisible: false
+        property bool guidesVisible: false
+        property bool softProofEnabled: false
+        property bool transparentBackground: false
+        property bool sidebarOnRight: false
+        property bool touchGesturesEnabled: true
+        property real uiScale: 1.0
+        property bool pinDesktopPanels: false
+
+        onSidebarOnRightChanged: mock.thumbSidebarFacade.alignRight = sidebarOnRight
+
+        function setUiScale(val) {
+            const clamped = Math.max(0.75, Math.min(1.50, Math.round(val * 20) / 20))
+            if (Math.abs(uiScale - clamped) > 0.001) {
+                uiScale = clamped
+                mock.notify("UI Scale: " + Math.round(clamped * 100) + "%")
+            }
+        }
+        function requestCropResize() { mock.notify("Crop / Resize"); dismiss() }
+        function flipHorizontal() { mock.notify("Flipped Horizontal") }
+        function flipVertical() { mock.notify("Flipped Vertical") }
+        function requestCanvasInfo() { mock.notify("2560 × 1600 · sRGB 8-bit"); dismiss() }
+        function exportDocument(fmt) { mock.notify("Exporting " + fmt.toUpperCase()); dismiss() }
+        function openPressureCurve() { mock.notify("Stylus Pressure Curve"); dismiss() }
+        function dismiss() { popoverOpen = false }
+    }
+
+    property QtObject adjustmentsFacade: QtObject {
+        property bool popoverOpen: false
+        property var adjustments: [
+            { id: "hue_sat",             label: "Hue / Saturation" },
+            { id: "curves",              label: "Color Curves" },
+            { id: "brightness_contrast", label: "Brightness / Contrast" },
+            { id: "levels",              label: "Levels" },
+            { id: "gaussian_blur",       label: "Gaussian Blur" },
+            { id: "motion_blur",         label: "Motion Blur" },
+            { id: "sharpen",             label: "Sharpen" },
+            { id: "liquify",             label: "Liquify" }
+        ]
+        property string activeAdjustmentId: ""
+        property string activeAdjustmentLabel: ""
+        property real intensity: 0.5
+        property bool addAsFilterLayer: true
+
+        function selectAdjustment(id) {
+            for (let i = 0; i < adjustments.length; i++) {
+                if (adjustments[i].id === id) {
+                    activeAdjustmentId = id
+                    activeAdjustmentLabel = adjustments[i].label
+                    popoverOpen = false
+                    return
+                }
+            }
+        }
+        function applyActiveAdjustment() {
+            mock.notify("Applied " + activeAdjustmentLabel + (addAsFilterLayer ? " (Filter Layer)" : ""))
+            activeAdjustmentId = ""
+            activeAdjustmentLabel = ""
+        }
+        function cancelActiveAdjustment() { activeAdjustmentId = ""; activeAdjustmentLabel = "" }
+        function dismiss() { popoverOpen = false }
+    }
+
+    property QtObject selectionFacade: QtObject {
+        property bool active: false
+        property string activeMode: "freehand"
+        function selectMode(mode) { activeMode = mode }
+        function triggerAction(id) {
+            mock.notify("Selection: " + id)
+            if (id === "done") active = false
+        }
+    }
+
+    property QtObject transformFacade: QtObject {
+        property bool active: false
+        property string activeMode: "freeform"
+        property bool nonDestructiveMask: false
+        function selectMode(mode) { activeMode = mode }
+        function triggerAction(id) {
+            mock.notify("Transform: " + id + (nonDestructiveMask ? " (Mask)" : ""))
+            if (id === "apply" || id === "cancel") active = false
+        }
+    }
+
+    property QtObject legacyDialogBridge: QtObject {
+        function openConfigureKrita() { mock.notify("Dialog: Configure Krita") }
+        function openLayerProperties() { mock.notify("Dialog: Layer Properties") }
+        function openLayerStyles() { mock.notify("Dialog: Layer Styles") }
+        function openResourceManager() { mock.notify("Dialog: Resource Manager") }
+        function openGradientEditor() { mock.notify("Dialog: Gradient Editor") }
+        function openPatternSelector() { mock.notify("Dialog: Pattern Selector") }
+        function openAnimationRenderer() { mock.notify("Dialog: Animation Renderer") }
+        function openColorManagement() { mock.notify("Dialog: Color Management") }
+        function openTabletTester() { mock.notify("Dialog: Tablet Tester") }
+    }
+
+    property QtObject toolOptionsFacade: QtObject {
+        property bool popoverOpen: false
+        property string activeToolId: "shape"
+        property string activeToolTitle: "Shape Options"
+        property var options: [
+            { key: "fill_enabled", label: "Fill Shape", type: "toggle", value: false },
+            { key: "stroke_width", label: "Outline Thickness", type: "slider", value: 0.3 },
+            { key: "keep_vector",  label: "Keep as Vector", type: "toggle", value: true }
+        ]
+        function updateOption(key, val) {
+            const next = options.slice()
+            for (let i = 0; i < next.length; i++) {
+                if (next[i].key === key) {
+                    next[i] = { key: next[i].key, label: next[i].label, type: next[i].type, value: val }
+                    break
+                }
+            }
+            options = next
+            mock.notify("Tool Option: " + key + " = " + val)
+        }
+        function setOptions(newOptions) { options = newOptions }
+        function dismiss() { popoverOpen = false }
+    }
+
+    property QtObject studioModeFacade: QtObject {
+        property int activeMode: 0 // 0 = Illustration, 1 = Animation, 2 = Comic
+        property bool v2ModesEnabled: true
+    }
+
+    property QtObject timelineFacade: QtObject {
+        property int currentFrame: 0
+        property int totalFrames: frames.length
+        property int fps: 12
+        property bool playing: false
+        property bool looping: true
+        property bool collapsed: false
+        property bool onionSkinOpen: false
+        property bool onionSkinEnabled: true
+        property int onionPastFrames: 2
+        property int onionFutureFrames: 1
+        property real onionOpacity: 0.4
+        property bool onionTintEnabled: true
+        property var frames: [
+            { index: 0, isKey: true,  holdSpan: 2, label: "1" },
+            { index: 1, isKey: false, holdSpan: 1, label: "2" },
+            { index: 2, isKey: true,  holdSpan: 1, label: "3" },
+            { index: 3, isKey: true,  holdSpan: 3, label: "4" },
+            { index: 4, isKey: false, holdSpan: 1, label: "5" },
+            { index: 5, isKey: false, holdSpan: 1, label: "6" }
+        ]
+
+        onOnionPastFramesChanged: {
+            const clamped = Math.max(0, Math.min(6, onionPastFrames))
+            if (onionPastFrames !== clamped) onionPastFrames = clamped
+        }
+        onOnionFutureFramesChanged: {
+            const clamped = Math.max(0, Math.min(6, onionFutureFrames))
+            if (onionFutureFrames !== clamped) onionFutureFrames = clamped
+        }
+
+        function insertFrameAt(insertPos, isKey, holdSpan) {
+            const next = frames.slice()
+            const pos = Math.max(0, Math.min(insertPos, next.length))
+            next.splice(pos, 0, { index: pos, isKey: isKey, holdSpan: Math.max(1, holdSpan), label: String(pos + 1) })
+            for (let i = 0; i < next.length; i++) {
+                next[i] = { index: i, isKey: next[i].isKey, holdSpan: next[i].holdSpan, label: String(i + 1) }
+            }
+            frames = next
+            currentFrame = pos
+        }
+
+        function togglePlay() { playing = !playing; mock.notify(playing ? "Playing" : "Paused") }
+        function prevFrame() { currentFrame = currentFrame > 0 ? currentFrame - 1 : (looping ? frames.length - 1 : 0) }
+        function nextFrame() { currentFrame = (currentFrame + 1 < frames.length) ? currentFrame + 1 : (looping ? 0 : currentFrame) }
+        function addBlankFrame() {
+            insertFrameAt(currentFrame + 1, true, 1)
+            mock.notify("Added Blank Frame")
+        }
+        function duplicateCurrentFrame() {
+            const src = (currentFrame >= 0 && currentFrame < frames.length) ? frames[currentFrame] : { isKey: true, holdSpan: 1 }
+            insertFrameAt(currentFrame + 1, src.isKey, src.holdSpan)
+            mock.notify("Duplicated Frame")
+        }
+        function cycleFps() { fps = fps === 12 ? 24 : (fps === 24 ? 30 : 12); mock.notify("FPS: " + fps) }
+        function toggleOnionSkinPopover() { onionSkinOpen = !onionSkinOpen }
+    }
+
+    property QtObject comicFacade: QtObject {
+        property string activeComicTool: "panel_cut"
+        property bool assistantsEnabled: false
+        property bool colorizeMaskActive: false
+
+        function selectTool(toolId) { activeComicTool = toolId; mock.notify("Comic Tool: " + toolId) }
+        function updateColorizeMask() { mock.notify("Colorize Mask Updated") }
+        function convertColorizeMaskToPaint() { mock.notify("Converted Colorize Mask to Paint Layer") }
+    }
+
+    property QtObject setupWizardFacade: QtObject {
+        property bool completed: true // Defaults true in preview so Canvas Shell opens immediately
+        property int currentStep: 0
+        readonly property int totalSteps: 4
+
+        function nextStep() {
+            if (currentStep < totalSteps - 1) currentStep++
+            else completeWizard()
+        }
+        function prevStep() {
+            if (currentStep > 0) currentStep--
+        }
+        function skipWizard() { completed = true; mock.notify("Setup Skipped") }
+        function completeWizard() { completed = true; mock.notify("Setup Complete — Ready to Draw") }
+        function resetWizard() { currentStep = 0; completed = false }
+    }
+}

@@ -6,7 +6,7 @@
 #include "KisSafeBlockingQueueConnectionProxy.h"
 
 #include <QThread>
-#include <QApplication>
+#include <QCoreApplication>
 #include <KisBusyWaitBroker.h>
 
 void KisSafeBlockingQueueConnectionProxyPrivate::passBlockingSignalSafely(FunctionToSignalProxy &source, SignalToFunctionProxy &destination)

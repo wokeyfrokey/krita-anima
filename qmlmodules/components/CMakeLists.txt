@@ -27,6 +27,45 @@ if (QT_MAJOR_VERSION STREQUAL "6")
             TagFilterProxyModelQmlWrapper.h
             KisQmlPopupWidgetManager.cpp
             KisQmlPopupWidgetManager.h
+            KisGalleryModel.cpp
+            KisGalleryModel.h
+            KisThumbSidebarFacade.cpp
+            KisThumbSidebarFacade.h
+            KisLayersDrawerModel.cpp
+            KisLayersDrawerModel.h
+            KisBrushLibraryModel.cpp
+            KisBrushLibraryModel.h
+            KisColorStudioFacade.cpp
+            KisColorStudioFacade.h
+            KisRadialMenuFacade.cpp
+            KisRadialMenuFacade.h
+            KisEyedropperLoupeFacade.cpp
+            KisEyedropperLoupeFacade.h
+            KisTopBarFacade.cpp
+            KisTopBarFacade.h
+            KisActionsFacade.cpp
+            KisActionsFacade.h
+            KisAdjustmentsFacade.cpp
+            KisAdjustmentsFacade.h
+            KisSelectionBarFacade.cpp
+            KisSelectionBarFacade.h
+            KisTransformBarFacade.cpp
+            KisTransformBarFacade.h
+            KisLegacyDialogBridge.cpp
+            KisLegacyDialogBridge.h
+            KisToolOptionsFacade.cpp
+            KisToolOptionsFacade.h
+            KisStudioModeFacade.cpp
+            KisStudioModeFacade.h
+            AnimaBrushKeys.h
+            AnimaFeatureFlags.h
+            CloudSyncProvider.h
+            KisAnimationTimelineFacade.cpp
+            KisAnimationTimelineFacade.h
+            KisComicModeFacade.cpp
+            KisComicModeFacade.h
+            KisSetupWizardFacade.cpp
+            KisSetupWizardFacade.h
 
     )
 
@@ -131,6 +170,29 @@ ecm_target_qml_sources(kritaqmlcomponents SOURCES
 
 )
 if (QT_MAJOR_VERSION STREQUAL "6")
+    ecm_target_qml_sources(kritaqmlcomponents SOURCES
+        qml/GalleryScreen.qml
+        qml/ThumbSidebar.qml
+        qml/LayersDrawer.qml
+        qml/BrushLibraryPopover.qml
+        qml/ColorStudioPopover.qml
+        qml/RadialQuickMenu.qml
+        qml/EyedropperLoupe.qml
+        qml/TopBar.qml
+        qml/ActionsPopover.qml
+        qml/AdjustmentsPopover.qml
+        qml/SelectionBar.qml
+        qml/TransformBar.qml
+        qml/ColorDropOverlay.qml
+        qml/StatusToast.qml
+        qml/PhoneBottomBar.qml
+        qml/AnimaCanvasShell.qml
+        qml/ToolOptionsPopover.qml
+        qml/AnimationTimelineDock.qml
+        qml/ComicModePill.qml
+        qml/SetupWizard.qml
+        qml/DesktopShortcuts.qml
+    )
     target_link_libraries(kritaqmlcomponents
         PRIVATE
         kritaui

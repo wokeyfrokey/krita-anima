@@ -22,8 +22,8 @@ import android.view.WindowManager;
 import android.util.Log;
 import android.widget.ProgressBar;
 
-import org.qtproject.qt5.android.QtNative;
-import org.qtproject.qt5.android.bindings.QtActivity;
+import org.qtproject.qt.android.QtNative;
+import org.qtproject.qt.android.bindings.QtActivity;
 
 import java.io.File;
 import java.io.FileOutputStream;

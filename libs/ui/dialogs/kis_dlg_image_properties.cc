@@ -21,7 +21,7 @@
 #include <kis_signal_compressor.h>
 #include <kis_image_config.h>
 #include "kis_hdr_metadata.h"
-#include <kis_hdr_metadata_models.h>
+#include "kis_hdr_metadata_models.h"
 #include "kis_layer_utils.h"
 #include <kis_display_color_converter.h>
 #include <KisWidgetConnectionUtils.h>

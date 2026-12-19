@@ -27,7 +27,7 @@
 #include "KoViewConverter.h"
 #include "KisQPainterStateSaver.h"
 #include "KoSvgTextShape.h"
-#include <QApplication>
+#include <QCoreApplication>
 
 #include <QPainter>
 #include <QPainterPath>

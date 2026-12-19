@@ -51,3 +51,9 @@ _packaging
 env
 env_deactivate
 krita-deps-management/
+
+# Local Figma MCP / environment secrets (never commit)
+.env
+.env.local
+krita-anima-figma/figma-mcp-config.local.json
+

@@ -25,16 +25,17 @@ ext {
     ndkpath = System.getenv('KDECI_ANDROID_NDK_ROOT') ?: project.ext.properties['ndk.dir']  // TODO: Newer versions of Qt do support this dir
     installPrefix = System.getenv('KRITA_INSTALL_PREFIX')
 
-    // Note about qtResPath vs qt5AndroidDir:
+    // Note about qtResPath vs qtAndroidDir:
     //
-    // qt5AndroidDir is set up by androiddeployqt and points to exact files
-    // in _install directory, which is not available on the builder that builds
-    // AppBundle packages, so we should access these files from a manually copied
-    // location.
+    // qtAndroidDir is set up by Qt 6 androiddeployqt (qt5AndroidDir on Qt 5) and
+    // points to files in the _install directory, which is not available on the
+    // builder that packages AppBundles, so we access them from a copied location.
     //
-    // tldr; at one time, either qt5AndroidDir or qtResPath is valid and points
-    //       to the same files
+    // At any given time, either qtAndroidDir or qtResPath is valid.
     qtResPath = System.getenv('KRITA_BUILD_APPBUNDLE') ? 'extra-bundle-deps/android/java' : ""
+    qtDeployAndroidDir = project.hasProperty('qtAndroidDir')
+            ? project.property('qtAndroidDir')
+            : (project.hasProperty('qt5AndroidDir') ? project.property('qt5AndroidDir') : "")
 
     props = new Properties().tap {
         def propsFile = file('version.properties')
@@ -145,11 +146,6 @@ def isPackagingAPK() {
 }
 
 android {
-    /**
-     * We store the application ID in both, `namespace` tag and in the
-     * `package` attribute in the manifest, because androiddeployqt from Qt 5.15.x
-     * does not know how to fetch the package name from the Manifest
-     */
     namespace = "org.krita"
 
     ndkPath ndkpath
@@ -163,11 +159,10 @@ android {
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = [qt5AndroidDir + '/src', qtResPath + '/src', 'src', 'java']
-            aidl.srcDirs = [qt5AndroidDir + '/src', qtResPath + '/src', 'src', 'aidl']
-            res.srcDirs = [qt5AndroidDir + '/res',  qtResPath + '/res', 'res']
+            java.srcDirs = [qtDeployAndroidDir + '/src', qtResPath + '/src', 'src', 'java']
+            aidl.srcDirs = [qtDeployAndroidDir + '/src', qtResPath + '/src', 'src', 'aidl']
+            res.srcDirs = [qtDeployAndroidDir + '/res',  qtResPath + '/res', 'res']
             resources.srcDirs = ['src']
-            renderscript.srcDirs = ['src']
             assets.srcDirs = ['assets']
             jniLibs.srcDirs = ['libs', 'lib']
         }
@@ -227,7 +222,6 @@ android {
         archivesBaseName = System.getenv('KRITA_BUILD_APPBUNDLE') ? "krita-$versionName$unstableSuffix" : "krita-$abi-$versionName$unstableSuffix"
     }
     buildFeatures {
-        renderScript true
         aidl true
     }
 

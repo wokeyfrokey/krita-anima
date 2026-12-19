@@ -124,3 +124,279 @@ Exact read-only counts recorded before Phase 1 modifications:
 | **`WRITE_EXTERNAL_STORAGE`** | Present | `packaging/android/apk/AndroidManifest.xml:161` |
 | **`renderScript`** | Enabled (`renderScript true`) | `packaging/android/apk/build.gradle:230` |
 
+---
+
+## Phase 1 Static Check Results (`2026-12-19`, branch `phase-1/android-qt6-migration`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **`org.qtproject.qt5.android` in `packaging/android/`** | `rg -n "org\.qtproject\.qt5\.android" packaging/android/` | **PASS — 0 matches** (down from 10 across 5 files) |
+| **`renderScript` in `build.gradle`** | `rg -n "renderScript\|renderscript" packaging/android/apk/build.gradle` | **PASS — 0 matches** |
+| **`QPlatformScreen::densityAdjustment` on Qt 6** | `libs/ui/KisAndroidScaling.cpp:13,148` | **PASS** — gated behind `QT_VERSION < QT_VERSION_CHECK(6, 0, 0) && defined(KRITA_QT_HAS_ANDROID_QPLATFORMSCREEN_DENSITY_ADJUSTMENT)` |
+| **`WRITE_EXTERNAL_STORAGE`** | `packaging/android/apk/AndroidManifest.xml:161` | **PASS** — scoped with `android:maxSdkVersion="28"` |
+| **Android `QT_MAJOR_VERSION` default** | `CMakeLists.txt:472-477` | **PASS** — defaults to `6` when `ANDROID` is set and `QT_MAJOR_VERSION` is not overridden to `5` |
+| **Follow-up C++ JNI refs (`libs/`)** | `rg -n "qtproject/qt5/android" libs/` | **7 remaining** (guarded Qt 5 fallback in `KisAndroidScaling.cpp:198`; unmigrated calls in `KisAndroidUtils.cpp` [3], `KisAndroidExitInfo.cpp` [1], `KisMainWindow.cpp` [1], `KisAndroidMediaEncoderRunnable.cpp` [1]) |
+| **Full Qt 6 Android SDK/NDK build** | Not run in this container | **Pending** — requires Qt 6 for Android + NDK `27.3.13750724` + SDK `36` environment |
+
+---
+
+## Phase 2 MVP Verification (`2026-12-19`, branch `phase-2/mvp-vertical-slice`)
+
+### Implemented Vertical Slice (`org.krita.components`)
+1. **Gallery / Welcome Screen:** `KisGalleryModel.{h,cpp}` + `qml/GalleryScreen.qml` (responsive `< 600dp` Phone / `>= 600dp` Tablet grid, `+` New Canvas preset sheet). Legacy `KisWelcomePageWidget` kept intact as fallback.
+2. **Floating Edge Thumb Sidebar:** `KisThumbSidebarFacade.{h,cpp}` + `qml/ThumbSidebar.qml` (vertical Brush Size & Opacity sliders with live drag badges, `48dp` Eyedropper button, Undo/Redo, flippable Left/Right edge). `KisOpenGLCanvasRenderer` untouched.
+3. **Auto-Dismissing Layers Drawer:** `KisLayersDrawerModel.{h,cpp}` + `qml/LayersDrawer.qml` (wraps `KisNodeModel`, visibility toggle, selection, drag-to-reorder signal, inline opacity slider, thumbnail accessor, `dismissOnCanvasTouch()`).
+
+### Device Verification Checklist (Go/No-Go Gate)
+- [ ] **GLES3 Frame Pacing:** Verify steady `60 fps` (or display refresh) while painting/panning/zooming with `ThumbSidebar.qml` active over `KisOpenGLCanvas2`.
+- [ ] **Touch & Stylus Pass-Through:** Confirm taps/strokes outside `chromePanel` reach `KisOpenGLCanvas2` with zero lost events or z-ordering flicker.
+- [ ] **Live `KisNodeModel` Sync:** Verify layer selection, visibility toggle, and inline opacity slider updates reflect immediately on canvas.
+- [ ] **Auto-Dismiss:** Confirm `LayersDrawer.qml` dismisses immediately on stylus canvas touch outside the drawer.
+- [ ] **Touch Target Audit:** All interactive controls use `>= 44dp` (`48dp` for Gallery `+` button, preset rows, and Thumb Sidebar buttons/sliders).
+- [ ] **Environment Build Note:** Full Qt 6 Android CMake/Gradle compile not run in this container (Qt 6 SDK/NDK not pre-installed).
+
+---
+
+## Phase 3 — PR #1 Verification (`kritaresources`, `2026-12-19`, branch `phase-3/decouple-kritaresources`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **No `QMessageBox` / `QApplication` / `Qt::Widgets`** | `rg -n "QMessageBox\|#include\s*<QApplication>\|Qt::Widgets\|Qt\\\$\{QT_MAJOR_VERSION\}::Widgets" libs/resources/` | **PASS — 0 matches** |
+| **CMake link removal** | `libs/resources/CMakeLists.txt` | **PASS** — `Qt${QT_MAJOR_VERSION}::Widgets` removed from `PUBLIC` link libraries |
+| **Headless error handling** | `libs/resources/KisResourceCacheDb.cpp:352` | **PASS** — `QMessageBox::critical(...)` replaced with `qCritical().noquote()` |
+| **Dead includes removed** | `KisResourceLocator.cpp`, `KoResourceBundle.cpp` | **PASS** — 2 unused `#include <QMessageBox>` lines deleted |
+| **QCoreApplication swap** | `KisResourceStorage.cpp`, `KisResourceLoaderRegistry.cpp`, `KoResourceServer.h`, `KisResourceLocator.cpp`, `KisRequiredResourcesOperators.cpp` | **PASS** — 5 `#include <QApplication>` replaced with `#include <QCoreApplication>` |
+
+---
+
+## Phase 3 — PR #2 Verification (`kritacommand`, `2026-12-19`, branch `phase-3/decouple-kritacommand`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **No `kactioncollection` / `kstandardaction` / `KoIcon` / `kritawidgetutils` code** | `rg -n "kactioncollection\|kstandardaction\|KoIcon\|KStandardShortcut\|kritawidgetutils" libs/command/` | **PASS — 0 code/CMake matches** (1 explanatory comment in `kundo2stack.h:249`) |
+| **`KisKActionCollection` overloads removed** | `libs/command/kundo2stack.{h,cpp}` | **PASS** — 0 external callers in `libs/`, `plugins/`, `krita/`; `KisKUndoActions` already exists in `libs/widgetutils/xmlgui/kundoactions.h` |
+| **CMake link update** | `libs/command/CMakeLists.txt` | **PASS** — `kritawidgetutils` replaced with `kritaglobal`; `Qt6::Gui` linked on Qt 6, `Qt5::Widgets` gated strictly behind `if (QT_MAJOR_VERSION STREQUAL "5")` |
+
+---
+
+## Phase 3 — PR #3 Verification (`kritaimage`, `2026-12-19`, branch `phase-3/decouple-kritaimage`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **Non-test `#include <QApplication>`** | `libs/image/` (excluding `tests/`) | **PASS — 0 matches** (8 files swapped to `<QCoreApplication>`) |
+| **`KisWidgetConnectionUtils` / `kritawidgets`** | `libs/image/` (excluding `tests/`) | **PASS — 0 matches** (`kis_hdr_metadata_models.{h,cpp}` moved to `libs/ui/dialogs/`, `kritawidgets` removed from `libs/image/CMakeLists.txt`) |
+| **Dead include removed** | `libs/image/filter/kis_filter_configuration.cc` | **PASS** — unused `#include "kis_config_widget.h"` deleted |
+| **Follow-up (PR #3b)** | `libs/image/` (`kritawidgetutils` / `QWidget`) | **12 files remaining**: `kis_config_widget.h:10` (inherited by `brushengine/kis_paintop_config_widget.h`) + 11 layer/mask `<KoIcon.h>` includes |
+
+---
+
+## Phase 3 — PR #3b Verification (`kritaimage`, `2026-12-19`, branch `phase-3/decouple-kritaimage-b`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **`<KoIcon.h>` in `libs/image/` (non-test)** | `rg -n "<KoIcon\.h>" libs/image/ --glob '!tests/**'` | **PASS — 0 matches** (11 redundant includes removed) |
+| **Remaining `KisIconUtils` / `<kis_icon.h>`** | `libs/image/` (non-test) | 10 layer/mask `icon()` overrides + `kis_layer_properties_icons.cpp` (15 calls) + `kis_colorize_mask.cpp:483` + `kis_external_layer_iface.h:33` + `kis_base_node.cpp:11` (tracked to preserve theme icon loading) |
+| **`KisConfigWidget` / `KisPaintOpConfigWidget` ripple** | `rg -l "KisConfigWidget\|kis_config_widget\.h" libs/ plugins/` | **217 files** (`KisPaintOpConfigWidget`: **16 files**) — intentionally kept in place for compiler-verified follow-up PR |
+| **`kritawidgetutils` in `libs/image/CMakeLists.txt`** | `libs/image/CMakeLists.txt:391` | Retained strictly for remaining `KisIconUtils` + `KisConfigWidget` follow-up |
+
+---
+
+## Phase 3 — PR #4 Verification (`kritaflake`, `2026-12-19`, branch `phase-3/decouple-kritaflake`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **`OpenGLWidgets` in `libs/flake/CMakeLists.txt`** | `rg -n "OpenGLWidgets" libs/flake/CMakeLists.txt` | **PASS — 0 matches** (unused `PRIVATE` link removed) |
+| **Non-test `#include <QApplication>`** | `rg -n "#include\s*<QApplication>" libs/flake/ --glob '!tests/**'` | **PASS — 0 matches** (2 deleted, 2 → `<QCoreApplication>`, 4 → `<QGuiApplication>` + `QStyleHints`) |
+| **Active `QOpenGLWidget` in `libs/flake/` (non-test)** | `rg -n "QOpenGLWidget" libs/flake/ --glob '!tests/**'` | **PASS — 0 code matches** (1 docstring comment at `KoCanvasController.h:51`) |
+| **Compiler-verified follow-ups** | `libs/flake/` (`kritawidgetutils` / `KF::WidgetsAddons`) | `KisKActionCollection` (8 files), `KPageDialog` (`KoShapeController.cpp`), `KisIconUtils` (3 files), `KoShapeConfigWidgetBase` (22 files) |
+
+---
+
+## Phase 4 QML UI Verification (`2026-12-19`, branch `phase-4/touch-first-qml-ui`)
+
+### Implemented Qt 6 Components (`org.krita.components`, Qt 5 unaffected)
+1. `KisBrushLibraryModel.{h,cpp}` + `qml/BrushLibraryPopover.qml` — Two-column Brush Library + compact tabbed Studio drawer (`Stroke Path`, `Stabilization`, `Dynamics`, `Grain`, `Shape`).
+2. `KisColorStudioFacade.{h,cpp}` + `qml/ColorStudioPopover.qml` — `Disc`, `Square`, `Harmony`, `Palettes` tabs + detachable floating mini-palette (tablet/desktop) + swipe-down bottom sheet (phone).
+3. `KisRadialMenuFacade.{h,cpp}` + `qml/RadialQuickMenu.qml` — 6 default customizable action slots (`flip_horizontal`, `alpha_lock`, `clear_layer`, `merge_down`, `copy_canvas`, `reference_toggle`) + inner favorite-brush ring.
+4. `KisEyedropperLoupeFacade.{h,cpp}` + `qml/EyedropperLoupe.qml` — Offset circular split-ring loupe (new vs. previous color) with `beginSampling` / `updateSampling` / `commitSampling` / `cancelSampling` hooks.
+
+### Runtime QA Checklist (Pending Qt 6 Build)
+- [ ] **Popover Auto-Dismiss:** Brush Library/Studio, Color Studio, and Radial Quick Menu all dismiss cleanly on outside stylus/canvas touch.
+- [ ] **Eyedropper Loupe Offset:** Loupe renders clearly *above* the fingertip (`verticalOffsetDp = 76`) and compares new vs. previous colors accurately without intercepting touch events (`enabled: false`).
+- [ ] **Radial Menu Slot Triggers:** All 6 default action slots and inner favorite-brush slots emit their signals and auto-close the menu.
+- [ ] **Detachable Mini-Palette:** Only visible in expanded mode (`width >= 600dp`), drags cleanly, and swaps active foreground color.
+- [ ] **Phone / Tablet Layouts:** Compact mode (`width < 600dp`) renders bottom-anchored sheets with swipe-down dismiss on Color Studio; all interactive controls `>= 44–48dp`.
+
+---
+
+## v1.0.0 Core UI Verification (`2026-12-19`, branch `feat/v1-core-ui-complete`)
+
+- [ ] **`TopBar.qml`:** Left cluster (Gallery, Actions, Adjust, Select, Xform) and Right cluster (B, S, E, L, Active Color dot) trigger corresponding facades/popovers; middle gap passes events to canvas.
+- [ ] **`ActionsPopover.qml`:** Canvas, Export (`PNG`, `JPG`, `PSD`, `KRA`), and Prefs tabs render cleanly and auto-dismiss on outside canvas touch.
+- [ ] **`AdjustmentsPopover.qml`:** Selecting any adjustment opens the live bottom slider bar; `Filter Layer` toggle emits `asFilterLayer` accurately on Apply.
+- [ ] **`SelectionBar.qml`:** Modes and actions emit cleanly; `Done` hides the floating pill.
+- [ ] **`TransformBar.qml`:** Modes, `Mask` toggle, Flip H/V, Reset, Cancel, and Apply emit cleanly; `Apply`/`Cancel` hide the floating pill.
+- [ ] **`LayersDrawer.qml`:** Swipe-left reveals `Lock`/`Dup`/`Del`; `+` opens Smart Layer menu (`Paint`, `Group`, `Filter Layer`, `Vector Layer`, `Clone Layer`, `Colorize Mask`); inline Blend Mode picker and Alpha Lock toggle work cleanly.
+- [ ] **`PhoneBottomBar.qml`:** Displays only when `width < 600dp`; `TopBar` and `ThumbSidebar` hide automatically in compact mode.
+- [ ] **`AnimaCanvasShell.qml`:** All 10 v1.0.0 components + Phase 4 popovers mount cleanly; `dismissAllPopovers()` dismisses every unpinned overlay; `showToast()` displays non-blocking pill toast.
+
+---
+
+## v1.0.0 UI Polish & Animations Pass (`2026-12-19`, branch `fix/v1-ui-polish-animations`)
+
+| Check | Result |
+| :--- | :--- |
+| **Animations (`Behavior` / `NumberAnimation` / `Transition`)** | **PASS — 14 / 14** popovers, drawers, bars, and overlays (`TopBar`, `ThumbSidebar`, `PhoneBottomBar`, `LayersDrawer`, `BrushLibraryPopover`, `ColorStudioPopover`, `RadialQuickMenu`, `EyedropperLoupe`, `ActionsPopover`, `AdjustmentsPopover`, `SelectionBar`, `TransformBar`, `ColorDropOverlay`, `StatusToast`) |
+| **Interactive touch targets (`>= 44dp`)** | **PASS — 0 violations** (`LayersDrawer` Slider/ComboBox/α Lock and `AdjustmentsPopover` Slider bumped to `44dp`) |
+| **Compact phone swipe-down handles** | **PASS** — Standardized across `ColorStudioPopover`, `LayersDrawer`, `BrushLibraryPopover`, `ActionsPopover`, and `AdjustmentsPopover` |
+| **2-finger swipe-right Alpha Lock gesture** | **PASS** — Added `MultiPointTouchArea` handler on `LayersDrawer.qml` layer rows |
+| **Android phone screen support** | **PASS** — `packaging/android/apk/AndroidManifest.xml:152-153` flipped to `normalScreens="true"` and `smallScreens="true"` |
+
+**Updated 38-Item Audit Scorecard:** **27 `PASS`** / **8 `PARTIAL`** / **3 `NOT IMPLEMENTED`** (remaining: live `KisOpenGLCanvas2` host wiring, live C++ `lager::` / ICC / thumbnail / eyedropper / color-drop hooks, draw-and-hold shape snapping, gallery drag-to-stack folders, and real Qt 6 / Android GLES3 build QA).
+
+---
+
+## v1.5.0 Parity Bridge & v2.0.0 Foundation (`2026-12-19`, branch `feat/v1.5-parity-and-v2-prep`, tag `v1.5.0-prep`)
+
+| Component | Static Check | Status |
+| :--- | :--- | :--- |
+| **`KisLegacyDialogBridge.{h,cpp}`** | All 9 desktop dialog invokables/signals registered strictly inside Qt 6 CMake block; exposed in `ActionsPopover.qml` (`Prefs` tab, `44dp` rows) | **PASS** |
+| **`KisToolOptionsFacade.{h,cpp}` + `ToolOptionsPopover.qml`** | Non-brush tool options (Shape, Gradient, Smart Patch, Assistant, Vector Path, Text), `enter:`/`exit:` transitions, phone swipe-down handle, `44dp` targets | **PASS** |
+| **`KisStudioModeFacade.{h,cpp}`** | `StudioMode { Illustration = 0, Animation = 1, Comic = 2 }`, default `Illustration`, `v2ModesEnabled = false`, reserved `Loader` slots in `AnimaCanvasShell.qml` | **PASS** |
+| **`AnimaBrushKeys.h`** | Reserved `anima/*` constants (`taperStartLength`, `taperEndLength`, `antiAliasingStep`, `postCorrection`) with desktop Krita fallback docstring | **PASS** |
+| **`CloudSyncProvider.h`** | Pure abstract `QObject` interface (`SyncState { Offline, Synced, Syncing, Error }`), zero cloud/OAuth SDK links; hidden-by-default badge slot in `GalleryScreen.qml` | **PASS** |
+
+---
+
+## v1.7.0 Zero-Compile Desktop Preview (`2026-12-19`, branch `feat/v1.7-desktop-mock-preview`, tag `v1.7.0-preview`)
+
+```bash
+qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+```
+
+- **CMake Qt 6 Audit:** 51 QML refs, **0 duplicates**, **0 missing** QML/C++/H files in `qmlmodules/components/CMakeLists.txt`.
+- **Figma MCP Config Audit:** `figma-mcp-config.json` contains `${FIGMA_ACCESS_TOKEN}` and `${FIGMA_FILE_KEY}` placeholders only (0 real `figd_` tokens).
+- **Preview Viewports:** `Phone (390×844)` · `Tablet (1180×820)` · `Desktop (1536×864)` · `Gallery` & `Canvas Shell` modes.
+
+---
+
+## v1.7.5 Upstream Krita Sync Preparation (`2026-12-19`, branch `chore/v1.7.5-upstream-sync-prep`, tag `v1.7.5-sync-ready`)
+
+```text
+=== krita-anima Upstream Sync Boundary Check ===
+PASS: All Anima QML/C++ entries are gated inside Qt 6 blocks
+PASS: libs/resources/ has 0 QMessageBox / Qt::Widgets references
+PASS: libs/command/ has 0 kritawidgetutils / kactioncollection code/CMake links
+PASS: AndroidManifest.xml has normalScreens=true and smallScreens=true
+PASS: krita-anima-figma/figma-mcp-config.json contains no real figd_ tokens
+=== Summary: 5 passed, 0 failed ===
+```
+
+---
+
+## v2.0.0 Track A — 3-Mode Studio (`2026-12-19`, branch `feat/v2.0-three-mode-studio`, tag `v2.0.0-alpha.1`)
+
+- **Modes:** `Illustration` (default) · `Animation` (Filmstrip Timeline + Onion Skin popover + `ThumbSidebar` transport swap) · `Comic` (Contextual pill: Panel Cut, Node Edit, Balloon, Halftone, Assistants toggle, Colorize Mask Update/Convert).
+- **Flags:** `AnimaFeatureFlags::kDefaultEnableV2Modes = true` and `KisStudioModeFacade::m_v2ModesEnabled = true`.
+- **Static Checks:** `upstream-check.sh` **5/5 PASS**, all new interactive controls `>= 44dp`, all new QML files have `Behavior`/`Transition` animations.
+- **Desktop Preview:**
+  ```bash
+  qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+  ```
+
+---
+
+## v2.0.0-alpha.2 Track A Bugfix & Usability Pass (`2026-12-19`, branch `feat/v2.0-three-mode-studio`, tag `v2.0.0-alpha.2`)
+
+Resolved all 13 findings from the read-only Track A audit plus 3 `MockData.qml` parity gaps:
+
+- **Bottom-chrome collisions & mutual exclusion:** Added `activeModeDockHeight` + `contextualBottomMargin` in `AnimaCanvasShell.qml` (accounts for `PhoneBottomBar`, expanded/collapsed `AnimationTimelineDock`, and `ComicModePill`) and mutual exclusion between `SelectionBar` and `TransformBar`.
+- **Phone (`< 600dp`) 3-mode usability:** Added compact `phoneTopMicroBar` (`Gallery`, `Draw | Anim | Comic` pill, `Opts`, `Actions` → `KisLegacyDialogBridge`) and wired `studioModeFacade`, `timelineFacade`, and `comicFacade` into `PhoneBottomBar.qml`.
+- **In-app `ToolOptionsPopover` reachability:** Added `Options` / `Opt` in `TopBar.qml`, `Opts` in `phoneTopMicroBar`, and `Tool Options…` in `ActionsPopover.qml` (`Canvas` tab).
+- **Narrow-tablet `TopBar` (`600–720px`) & Comic states:** Added `isNarrowTablet` short labels (`width < 840`), wrapped `leftCluster` in a clipped horizontal `Flickable` constrained against `rightCluster`, fixed `T` (`Balloon`) and `Panels` active states, styled `F` / `+K` as action buttons, and moved `root.facade` guards per branch.
+- **State leaks & transitions:** `studioModeFacade.activeModeChanged` calls `dismissAllPopovers()` (clearing `onionSkinOpen`); replaced instant `Loader.active` snaps with smooth `opacity`/`Translate` transitions (`150ms`, `Easing.OutCubic`).
+- **Timeline duplicate & Onion Skin clamping:** Extracted `insertFrameAt(...)` in `KisAnimationTimelineFacade.{h,cpp}` and `MockData.qml` (preserves `isKey`/`holdSpan`, emits only `sigDuplicateFrameRequested`), clamped `onionPastFrames`/`onionFutureFrames` to `0..6` in `AnimationTimelineDock.qml` and `MockData.qml`, and persisted `toolOptionsFacade.updateOption` mutations in `MockData.qml`.
+- **Hygiene:** Updated `KisStudioModeFacade.h` doc comment and bumped `MockLauncher.qml` title to `v2.0.0-alpha.2`.
+
+---
+
+## UI Scale Setting Verification (`75%` – `150%`, default `100%`)
+
+- **Persistence:** `KisActionsFacade::uiScale` (`Q_PROPERTY(double uiScale ...)`) clamps to `0.75..1.50` and persists under `QSettings` key `"anima/uiScale"`; mirrored in `MockData.qml` (`actionsFacade.uiScale` + `setUiScale(val)`).
+- **Presets & Slider:** `ActionsPopover.qml` (`Prefs` tab) exposes live readout label, `Slider` (`0.75`–`1.50`, `stepSize: 0.05`, `implicitHeight: 44`), and 4 quick-tap preset pills (`75%`, `100%`, `125%`, `150%`, all `>= 44dp`).
+- **Shell-Wide Scaling & Touch Safety:** `AnimaCanvasShell.qml` binds `uiScale`, factors it into `activeModeDockHeight` and `contextualBottomMargin`, and passes `uiScale` to `TopBar`, `PhoneBottomBar`, `ThumbSidebar`, `AnimationTimelineDock`, `ComicModePill`, `SelectionBar`, `TransformBar`, and `ActionsPopover` — clamping all interactive touch targets via `Math.max(44, Math.round(base * uiScale))`.
+- [ ] **Visual QA (`MockLauncher.qml`):** Verify no overlap or clipping across `75%`, `100%`, `125%`, and `150%` on Phone (`390×844`), Tablet (`1180×820`), and Desktop (`1536×864`).
+
+---
+
+## v2.0.0-alpha.3 Supreme UI Audit Fix Pass (`2026-12-19`, branch `feat/v2.0-three-mode-studio`, tag `v2.0.0-alpha.3`)
+
+Resolved all 6 prioritized findings from the read-only Supreme End-to-End UI/UX Audit:
+
+- **`TopBar.qml` dynamic heights:** Replaced fixed `implicitHeight: 56` and `leftCluster`/`rightCluster` `height: 52` with `root.minTouch + 12` / `root.minTouch + 8`, eliminating vertical button clipping at `uiScale = 1.50`.
+- **`AnimaCanvasShell.qml` `topChromeClearance`:** Computed from scaled `TopBar` / `phoneTopMicroBar` height and bound to `ColorDropOverlay` and `StatusToast` so `uiScale = 1.50` never overlaps either overlay.
+- **`AdjustmentsPopover.qml` bottom clearance & phone layout:** Bound active adjustment slider bar to `contextualBottomMargin`, added `uiScale`, and split the header across two rows on compact phones (`< 600dp`).
+- **Shell-wide `uiScale` & `miniPalette` offset:** Propagated `uiScale` into `phoneTopMicroBar`, `LayersDrawer`, `BrushLibraryPopover`, `ColorStudioPopover`, `ToolOptionsPopover`, `RadialQuickMenu`, `EyedropperLoupe`, `ColorDropOverlay`, and `StatusToast`; offset detached `miniPalette` above `contextualBottomMargin`.
+- **`GalleryScreen.qml` transition & `MockData.qml` parity:** Added `150ms` fade+scale `enter:`/`exit:` transitions on `presetPopup` and stubbed `layersModel.thumbnailForRow`, `colorFacade.setPaletteSwatches`, `radialMenuFacade.setActionSlots` / `setFavoriteBrushes`, and `toolOptionsFacade.setOptions`.
+- **Hygiene:** Bumped `MockLauncher.qml` window title to `v2.0.0-alpha.3`.
+
+---
+
+## v2.0.0-beta.1-setup First-Run Setup Wizard (`2026-12-19`, branch `feat/v2.0-setup-wizard`, tag `v2.0.0-beta.1-setup`)
+
+- **Persistence:** `KisSetupWizardFacade.{h,cpp}` persists completion under `QSettings("anima/setupCompleted")` (`nextStep()`, `prevStep()`, `skipWizard()`, `completeWizard()`, `resetWizard()`).
+- **4-Step Flow (`SetupWizard.qml`):** Welcome → Default Studio Mode → Handedness & live UI Scale (`75%–150%`) → Input/Gestures & optional `/krita-anima` Cloud Sync notice (`150ms` `Easing.OutCubic` step transitions, `>= 44dp` targets even at `0.75x`, `< 600dp` phone responsive).
+- **Re-entry:** `Re-run Setup Wizard` button in `ActionsPopover.qml` (`Prefs` tab) and live `Setup Wizard` toggle in `MockLauncher.qml`.
+- [ ] **Runtime QA:** Verify first-run display when `anima/setupCompleted` is unset and smooth step transitions across Phone (`390×844`) and Tablet (`1180×820`).
+
+---
+
+## v2.0.0-rc.1-apk-ready Android APK Build Setup (`2026-12-19`, branch `chore/v2.0-apk-build-setup`, tag `v2.0.0-rc.1-apk-ready`)
+
+- **Packaging verified:** `minSdkVersion 24`, `targetSdkVersion 36`, `buildToolsVersion "36.0.0"`, `ndkVersion "27.3.13750724"`, `<supports-screens>` all `"true"`.
+- **Build helper:** `packaging/android/anima-build-apk.sh` (`bash -n` syntax verified; `--debug` / `--release`, env-var signing only, zero hardcoded secrets).
+- **Docs & CI:** `specs-krita-anima/ANDROID_APK_BUILD.md` and manual `workflow_dispatch` template `.github/workflows/android-apk-draft.yml`.
+- [ ] **Device Build QA:** Execute on a host with Qt 6 Android SDK/NDK `27.3.13750724`, install via `adb install -r`, and run GLES3 + stylus QA.
+
+---
+
+## v2.1.0-desktop-parity Desktop Capabilities QA (`2026-12-19`, branch `feat/v2.1-desktop-capabilities`, tag `v2.1.0-desktop-parity`)
+
+- **Pinned Wide Panels:** `isDesktopWide` (`width >= 1280`) + `KisActionsFacade::pinDesktopPanels` (`QSettings` `"anima/pinDesktopPanels"`) keeps `LayersDrawer` and `BrushLibraryPopover` open on outside canvas clicks when enabled.
+- **Keyboard Shortcuts (`DesktopShortcuts.qml`):**
+  - [ ] `Ctrl+Z` (Undo) · `Ctrl+Shift+Z` / `Ctrl+Y` (Redo)
+  - [ ] `B` (Brush) · `S` (Smudge) · `E` (Eraser) · `V` (Selection Bar) · `Ctrl+T` (Transform Bar)
+  - [ ] `[` / `]` (Decrease / Increase brush size by 4) · `Tab` (Canvas-Only toggle)
+  - [ ] `1` / `2` / `3` (Switch `Illustration` / `Animation` / `Comic`) · `Space` (Play/Pause in Animation mode)
+- **Hover & Tooltips:** Verify `hoverEnabled` highlights and `ToolTip` hints (`400ms` delay) across `TopBar`, `ThumbSidebar`, `AnimationTimelineDock`, and `ComicModePill`.
+
+---
+
+## v2.5.0 Final Automated UI & Architecture Verification (`2026-12-19`, branch `chore/v2.5-backend-handoff`, tag `v2.5.0-handoff-ready`)
+
+| Check | Result |
+| :--- | :--- |
+| **`upstream-check.sh`** | **PASS — 5 passed, 0 failed** |
+| **All-QML Animation Check** | **PASS — 20/20** visual Anima QML views (`DesktopShortcuts.qml` is non-visual) |
+| **Touch Targets (`< 44dp`)** | **PASS — 0 violations** |
+| **Brace Balance (`{}`)** | **PASS — 21/21** Anima QML files |
+| **CMake Qt 6 Gating & Refs** | **PASS** — 55 QML refs (0 duplicates, 0 missing); 59 C++/H refs (0 missing; 10 upstream Qt 5/Qt 6 branch pairs only, 0 Anima duplicates) |
+| **Shell Syntax (`bash -n`)** | **PASS — 3/3** (`launch-preview.sh`, `upstream-check.sh`, `anima-build-apk.sh`) |
+| **Secret & Keystore Hygiene** | **PASS — 0** real `figd_` tokens, `.jks`, or `.keystore` files |
+
+> **Environment Note:** Qt 6 / KDE / Android SDK/NDK is not installed in this container; all checks above are static. Live compilation and GLES3/stylus QA remain tracked in `specs-krita-anima/BACKEND_HANDOFF.md` and `specs-krita-anima/ANDROID_APK_BUILD.md`.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -6,7 +6,6 @@
 
 #include <QMutex>
 #include <QMutexLocker>
-#include <KoIcon.h>
 #include <kis_icon.h>
 #include <KoCompositeOpRegistry.h>
 

@@ -1,0 +1,107 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+/**
+ * Floating contextual bottom pill for v2.0.0 Comic Mode.
+ * Tools: Panel Cut / Gutter, Vector Node Edit, Text / Word Balloon,
+ * Screentone / Halftone, Colorize Mask (Update / Convert), and
+ * Perspective / Panel Assistants toggle.
+ */
+Rectangle {
+    id: root
+
+    property var comicFacade: null
+    property real uiScale: 1.0
+    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
+    readonly property color colorSurfacePopover: "#E61C1C22"
+    readonly property color colorSurfaceCard: "#F22A2A32"
+    readonly property color colorHairline: "#1AFFFFFF"
+    readonly property color colorTextPrimary: "#F4F4F8"
+    readonly property color colorAccent: "#4DA3FF"
+
+    height: Math.max(52, Math.round(60 * uiScale))
+    radius: 18
+    color: colorSurfacePopover
+    border.width: 1
+    border.color: colorHairline
+    implicitWidth: Math.min(parent ? parent.width - 24 : 820, comicRow.implicitWidth + 16)
+    width: implicitWidth
+
+    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+    Flickable {
+        anchors.fill: parent
+        anchors.leftMargin: 8
+        anchors.rightMargin: 8
+        contentWidth: comicRow.implicitWidth
+        contentHeight: height
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+
+        RowLayout {
+            id: comicRow
+            height: parent.height
+            spacing: 4
+
+            Repeater {
+                model: [
+                    { id: "panel_cut",    label: qsTr("Panel Cut") },
+                    { id: "vector_node",  label: qsTr("Node Edit") },
+                    { id: "text_balloon", label: qsTr("Balloon") },
+                    { id: "screentone",   label: qsTr("Halftone") }
+                ]
+                delegate: Button {
+                    readonly property bool isActive: root.comicFacade && root.comicFacade.activeComicTool === modelData.id
+                    implicitHeight: root.minTouch
+                    implicitWidth: Math.max(root.minTouch, lbl.implicitWidth + 16)
+                    hoverEnabled: true
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 400
+                    ToolTip.text: modelData.label
+                    onClicked: if (root.comicFacade) root.comicFacade.selectTool(modelData.id)
+                    background: Rectangle {
+                        radius: 12
+                        color: parent.isActive ? "#384DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent")
+                    }
+                    contentItem: Label {
+                        id: lbl
+                        text: modelData.label
+                        color: parent.isActive ? root.colorAccent : root.colorTextPrimary
+                        font.pixelSize: 12
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+            }
+
+            Rectangle { width: 1; height: 28; color: root.colorHairline }
+
+            Switch {
+                text: qsTr("Assistants")
+                implicitHeight: root.minTouch
+                checked: root.comicFacade ? root.comicFacade.assistantsEnabled : false
+                onToggled: if (root.comicFacade) root.comicFacade.assistantsEnabled = checked
+            }
+
+            Button {
+                implicitHeight: root.minTouch
+                implicitWidth: Math.max(root.minTouch, updLbl.implicitWidth + 14)
+                onClicked: if (root.comicFacade) root.comicFacade.updateColorizeMask()
+                background: Rectangle { radius: 12; color: root.colorSurfaceCard; border.width: 1; border.color: root.colorHairline }
+                contentItem: Label { id: updLbl; text: qsTr("Update Mask"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+            }
+
+            Button {
+                implicitHeight: root.minTouch
+                implicitWidth: Math.max(root.minTouch, convLbl.implicitWidth + 14)
+                onClicked: if (root.comicFacade) root.comicFacade.convertColorizeMaskToPaint()
+                background: Rectangle { radius: 12; color: root.colorAccent }
+                contentItem: Label { id: convLbl; text: qsTr("Convert"); color: "#FFFFFF"; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+            }
+        }
+    }
+}

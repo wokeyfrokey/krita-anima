@@ -6,7 +6,7 @@
 
 #include "KoSvgPaste.h"
 
-#include <QApplication>
+#include <QGuiApplication>
 #include <QClipboard>
 #include <QMimeData>
 
@@ -20,7 +20,7 @@ class KoSvgPaste::Private
 {
 public:
     Private()
-        : mimeData(QApplication::clipboard()->mimeData())
+        : mimeData(QGuiApplication::clipboard()->mimeData())
         {
 
         }
