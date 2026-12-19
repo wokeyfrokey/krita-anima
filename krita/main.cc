@@ -56,7 +56,12 @@
 #include "config-qt-patches-present.h"
 
 #ifdef Q_OS_ANDROID
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QJniObject>
+#include <QtCore/private/qandroidextras_p.h>
+#else
 #include <QtAndroid>
+#endif
 #include <KisAndroidCrashHandler.h>
 #include <KisAndroidUtils.h>
 #endif
@@ -196,7 +201,11 @@ Java_org_krita_android_JNIWrappers_openFileFromIntent(JNIEnv* /*env*/,
                                                       jobject /*obj*/,
                                                       jstring str)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QJniObject jUri(str);
+#else
     QAndroidJniObject jUri(str);
+#endif
     if (jUri.isValid()) {
         QString uri = jUri.toString();
         QMetaObject::invokeMethod(KisApplication::instance(), "fileOpenRequested",
@@ -271,6 +280,18 @@ extern "C" MAIN_EXPORT int MAIN_FN(int argc, char **argv)
 
 #ifdef Q_OS_ANDROID
     const QString write_permission = "android.permission.WRITE_EXTERNAL_STORAGE";
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    const QtAndroidPrivate::PermissionResult result =
+            QtAndroidPrivate::requestPermission(write_permission).result();
+
+    if (result == QtAndroidPrivate::PermissionResult::Denied) {
+        // TODO: show a dialog and graciously exit
+        dbgKrita << "Permission denied by the user";
+    }
+    else {
+        dbgKrita << "Permission granted";
+    }
+#else
     const QStringList permissions = { write_permission };
     const QtAndroid::PermissionResultMap resultHash =
             QtAndroid::requestPermissionsSync(QStringList(permissions));
@@ -282,6 +303,7 @@ extern "C" MAIN_EXPORT int MAIN_FN(int argc, char **argv)
     else {
         dbgKrita << "Permission granted";
     }
+#endif
 
     KisAndroidCrashHandler::handler_init();
 
@@ -586,6 +608,18 @@ if (!qEnvironmentVariableIsEmpty("KRITA_OPENGL_DEBUG")) {
         // QLocale::uiLanguages() fails on Android, so if the fallback locale is being
         // used we, try to fetch the device's default locale.
         if (locale.name() == QLocale::c().name()) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            QJniObject localeJniObj = QJniObject::callStaticObjectMethod(
+                "java/util/Locale", "getDefault", "()Ljava/util/Locale;");
+
+            if (localeJniObj.isValid()) {
+                QJniObject tag = localeJniObj.callObjectMethod("toLanguageTag",
+                                                               "()Ljava/lang/String;");
+                if (tag.isValid()) {
+                    locale = QLocale(tag.toString());
+                }
+            }
+#else
             QAndroidJniObject localeJniObj = QAndroidJniObject::callStaticObjectMethod(
                 "java/util/Locale", "getDefault", "()Ljava/util/Locale;");
 
@@ -596,6 +630,7 @@ if (!qEnvironmentVariableIsEmpty("KRITA_OPENGL_DEBUG")) {
                     locale = QLocale(tag.toString());
                 }
             }
+#endif
         }
 #endif
         if (locale.name() != QStringLiteral("en")) {

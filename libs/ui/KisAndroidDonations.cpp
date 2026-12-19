@@ -7,7 +7,17 @@
 #include "kis_config.h"
 #include "kis_splash_screen.h"
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QJniEnvironment>
+#include <QJniObject>
+using KisJniObject = QJniObject;
+using KisJniEnvironment = QJniEnvironment;
+#else
 #include <QAndroidJniEnvironment>
+#include <QtAndroid>
+using KisJniObject = QAndroidJniObject;
+using KisJniEnvironment = QAndroidJniEnvironment;
+#endif
 #include <QBuffer>
 #include <QGraphicsDropShadowEffect>
 #include <QGraphicsPixmapItem>
@@ -17,7 +27,6 @@
 #include <QSvgRenderer>
 #include <QTemporaryFile>
 #include <QTextOption>
-#include <QtAndroid>
 
 // See DonationHelper.java for notes!
 
@@ -29,12 +38,12 @@ void cleanupProductIconData(void *info)
     delete[] data;
 }
 
-QPixmap getProductIcon(const QAndroidJniObject &javaProduct)
+QPixmap getProductIcon(const KisJniObject &javaProduct)
 {
     jint width = 256;
     jint height = 256;
 
-    QAndroidJniObject pixelsArrayObject = javaProduct.callObjectMethod("getIconPixels", "(II)[I", width, height);
+    KisJniObject pixelsArrayObject = javaProduct.callObjectMethod("getIconPixels", "(II)[I", width, height);
     if (!pixelsArrayObject.isValid()) {
         return QPixmap();
     }
@@ -44,7 +53,7 @@ QPixmap getProductIcon(const QAndroidJniObject &javaProduct)
         return QPixmap();
     }
 
-    QAndroidJniEnvironment env;
+    KisJniEnvironment env;
     jsize length = env->GetArrayLength(pixelsArray);
     if (length != jsize(width) * jsize(height)) {
         return QPixmap();
@@ -89,13 +98,13 @@ KisAndroidDonations *KisAndroidDonations::instance()
 
 void KisAndroidDonations::setLoaded(bool loaded)
 {
-    QAndroidJniObject::callStaticMethod<void>("org/krita/android/MainActivity", "setLoaded", "(Z)V", jboolean(loaded));
+    KisJniObject::callStaticMethod<void>("org/krita/android/MainActivity", "setLoaded", "(Z)V", jboolean(loaded));
 }
 
 void KisAndroidDonations::setLoadingText(const QString &text)
 {
-    QAndroidJniObject textObject = QAndroidJniObject::fromString(text);
-    QAndroidJniObject::callStaticMethod<void>("org/krita/android/MainActivity",
+    KisJniObject textObject = KisJniObject::fromString(text);
+    KisJniObject::callStaticMethod<void>("org/krita/android/MainActivity",
                                               "setLoadingText",
                                               "(Ljava/lang/String;)V",
                                               textObject.object<jstring>());
@@ -103,7 +112,7 @@ void KisAndroidDonations::setLoadingText(const QString &text)
 
 void KisAndroidDonations::showDonationDialog(bool splash)
 {
-    QAndroidJniEnvironment env;
+    KisJniEnvironment env;
     jbyteArray splashBytes = nullptr;
     QString splashArtist;
     if (splash) {
@@ -114,9 +123,9 @@ void KisAndroidDonations::showDonationDialog(bool splash)
             env->SetByteArrayRegion(splashBytes, 0, length, reinterpret_cast<const jbyte *>(buf.constData()));
         }
     }
-    QAndroidJniObject splashArtistObject = QAndroidJniObject::fromString(splashArtist);
-    QAndroidJniObject splashVersionObject = QAndroidJniObject::fromString(qApp->applicationVersion());
-    QAndroidJniObject::callStaticMethod<void>("org/krita/android/MainActivity",
+    KisJniObject splashArtistObject = KisJniObject::fromString(splashArtist);
+    KisJniObject splashVersionObject = KisJniObject::fromString(qApp->applicationVersion());
+    KisJniObject::callStaticMethod<void>("org/krita/android/MainActivity",
                                               "showDonationDialog",
                                               "(Z[BLjava/lang/String;Ljava/lang/String;)V",
                                               jboolean(splash),
@@ -146,13 +155,13 @@ void KisAndroidDonations::setShowDonationManagementDialogPending(bool pending)
 QVector<KisSupporterProduct> KisAndroidDonations::getCurrentProducts() const
 {
     QVector<KisSupporterProduct> products;
-    QAndroidJniObject currentProducts = QAndroidJniObject::callStaticObjectMethod("org/krita/android/DonationHelper",
+    KisJniObject currentProducts = KisJniObject::callStaticObjectMethod("org/krita/android/DonationHelper",
                                                                                   "getCurrentProducts",
                                                                                   "()Ljava/util/List;");
     jint size = currentProducts.callMethod<jint>("size", "()I");
     products.reserve(size);
     for (jint i = 0; i < size; ++i) {
-        QAndroidJniObject javaProduct = currentProducts.callObjectMethod("get", "(I)Ljava/lang/Object;", i);
+        KisJniObject javaProduct = currentProducts.callObjectMethod("get", "(I)Ljava/lang/Object;", i);
 
         products.append(KisSupporterProduct{
             KisSupporterProductType(javaProduct.callMethod<jint>("getType", "()I")),
@@ -170,9 +179,9 @@ QVector<KisSupporterProduct> KisAndroidDonations::getCurrentProducts() const
 
 void KisAndroidDonations::startBillingFlowFor(const QString &productId, const QString &offerToken)
 {
-    QAndroidJniObject productIdObject = QAndroidJniObject::fromString(productId);
-    QAndroidJniObject offerTokenObject = QAndroidJniObject::fromString(offerToken);
-    QAndroidJniObject::callStaticMethod<void>("org/krita/android/DonationHelper",
+    KisJniObject productIdObject = KisJniObject::fromString(productId);
+    KisJniObject offerTokenObject = KisJniObject::fromString(offerToken);
+    KisJniObject::callStaticMethod<void>("org/krita/android/DonationHelper",
                                               "startBillingFlowForProductId",
                                               "(Ljava/lang/String;Ljava/lang/String;)V",
                                               productIdObject.object<jstring>(),
@@ -186,13 +195,13 @@ void KisAndroidDonations::slotStartDonationFlow()
 
 void KisAndroidDonations::slotManageSubscriptions()
 {
-    QAndroidJniObject::callStaticMethod<void>("org/krita/android/MainActivity", "manageSubscriptions", "()V");
+    KisJniObject::callStaticMethod<void>("org/krita/android/MainActivity", "manageSubscriptions", "()V");
 }
 
 void KisAndroidDonations::slotManageSubscription(const QString &productId)
 {
-    QAndroidJniObject productIdObject = QAndroidJniObject::fromString(productId);
-    QAndroidJniObject::callStaticMethod<void>("org/krita/android/MainActivity",
+    KisJniObject productIdObject = KisJniObject::fromString(productId);
+    KisJniObject::callStaticMethod<void>("org/krita/android/MainActivity",
                                               "manageSubscription",
                                               "(Ljava/lang/String;)V",
                                               productIdObject.object<jstring>());
@@ -225,15 +234,15 @@ KisAndroidDonations::KisAndroidDonations(QObject *parent)
 
 bool KisAndroidDonations::isProductOwned(const QString &productId) const
 {
-    QAndroidJniObject productIdObject = QAndroidJniObject::fromString(productId);
-    return QAndroidJniObject::callStaticMethod<jboolean>("org/krita/android/DonationHelper",
+    KisJniObject productIdObject = KisJniObject::fromString(productId);
+    return KisJniObject::callStaticMethod<jboolean>("org/krita/android/DonationHelper",
                                                          "isProductOwned",
                                                          "(Ljava/lang/String;)B");
 }
 
 void KisAndroidDonations::syncState()
 {
-    QAndroidJniObject::callStaticMethod<void>("org/krita/android/DonationHelper", "syncState", "()V");
+    KisJniObject::callStaticMethod<void>("org/krita/android/DonationHelper", "syncState", "()V");
 }
 
 QByteArray KisAndroidDonations::makeSplashScreen(QString &outSplashArtist)

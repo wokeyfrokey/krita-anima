@@ -28,7 +28,11 @@
 #include <KisPortingUtils.h>
 
 #ifdef Q_OS_ANDROID
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QJniObject>
+#else
 #include <QtAndroid>
+#endif
 #endif
 
 DlgBugInfo::DlgBugInfo(QWidget *parent, KoDialog::ButtonCodes customButtons)
@@ -128,10 +132,17 @@ QString DlgBugInfo::basicSystemInformationReplacementText()
     info.append("\n  Product Type: ").append(QSysInfo::productType());
     info.append("\n  Product Version: ").append(QSysInfo::productVersion());
 #ifdef Q_OS_ANDROID
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QString manufacturer =
+        QJniObject::getStaticObjectField("android/os/Build", "MANUFACTURER", "Ljava/lang/String;").toString();
+    const QString model =
+        QJniObject::getStaticObjectField("android/os/Build", "MODEL", "Ljava/lang/String;").toString();
+#else
     QString manufacturer =
         QAndroidJniObject::getStaticObjectField("android/os/Build", "MANUFACTURER", "Ljava/lang/String;").toString();
     const QString model =
         QAndroidJniObject::getStaticObjectField("android/os/Build", "MODEL", "Ljava/lang/String;").toString();
+#endif
     manufacturer[0] = manufacturer[0].toUpper();
     info.append("\n  Product Model: ").append(manufacturer + " " + model);
 #endif

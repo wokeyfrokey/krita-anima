@@ -18,7 +18,11 @@
 #include <QStyleHints>
 #include <QTimer>
 #ifdef Q_OS_ANDROID
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QJniObject>
+#else
 #include <QtAndroid>
+#endif
 #endif
 
 KisLongPressEventFilter::KisLongPressEventFilter(QObject *parent)
@@ -29,8 +33,13 @@ KisLongPressEventFilter::KisLongPressEventFilter(QObject *parent)
     m_timer->setSingleShot(true);
     connect(m_timer, &QTimer::timeout, this, &KisLongPressEventFilter::triggerLongPress);
 #ifdef Q_OS_ANDROID
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    m_longPressTimeout =
+        QJniObject::callStaticMethod<jint>("org/krita/android/MainActivity", "getLongPressTimeout", "()I");
+#else
     m_longPressTimeout =
         QAndroidJniObject::callStaticMethod<jint>("org/krita/android/MainActivity", "getLongPressTimeout", "()I");
+#endif
 #endif
 }
 
