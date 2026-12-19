@@ -120,3 +120,7 @@ Remove `PUBLIC` widget dependencies from core engine libraries so headless or pu
 ## v2.1.0 — Desktop Capabilities Parity (`v2.1.0-desktop-parity`)
 - **Status:** Complete (static QA) — branch `feat/v2.1-desktop-capabilities`, tag `v2.1.0-desktop-parity`.
 - **Includes:** `isDesktopWide` (`width >= 1280`) + persistent `pinDesktopPanels` (`QSettings` `"anima/pinDesktopPanels"`), `DesktopShortcuts.qml` (`Ctrl+Z`/`Ctrl+Shift+Z`/`Ctrl+Y`, `B`/`S`/`E`/`V`/`Ctrl+T`, `[`/`]`, `Tab`, `1`/`2`/`3`, `Space`), hover highlights & `ToolTip` hints across `TopBar`, `ThumbSidebar`, `AnimationTimelineDock`, and `ComicModePill`, and `Pin Panels` toggle in `ActionsPopover` & `MockLauncher`.
+
+## v2.5.0 — Final UI Sign-Off & Backend Handoff (`v2.5.0-handoff-ready`)
+- **Status:** UI & architecture signed off (static QA) — branch `chore/v2.5-backend-handoff`, tag `v2.5.0-handoff-ready`.
+- **Includes:** Final automated sweep recorded in `specs-krita-anima/TESTING.md` and complete 18-facade C++ integration contract in `specs-krita-anima/BACKEND_HANDOFF.md` (covering live `KisOpenGLCanvas2` mounting, Track B `AnimaBrushKeys.h`, Track C `CloudSyncProvider.h`, and future parity backlog).

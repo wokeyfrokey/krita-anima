@@ -370,6 +370,22 @@ Resolved all 6 prioritized findings from the read-only Supreme End-to-End UI/UX 
   - [ ] `1` / `2` / `3` (Switch `Illustration` / `Animation` / `Comic`) · `Space` (Play/Pause in Animation mode)
 - **Hover & Tooltips:** Verify `hoverEnabled` highlights and `ToolTip` hints (`400ms` delay) across `TopBar`, `ThumbSidebar`, `AnimationTimelineDock`, and `ComicModePill`.
 
+---
+
+## v2.5.0 Final Automated UI & Architecture Verification (`2026-12-19`, branch `chore/v2.5-backend-handoff`, tag `v2.5.0-handoff-ready`)
+
+| Check | Result |
+| :--- | :--- |
+| **`upstream-check.sh`** | **PASS — 5 passed, 0 failed** |
+| **All-QML Animation Check** | **PASS — 20/20** visual Anima QML views (`DesktopShortcuts.qml` is non-visual) |
+| **Touch Targets (`< 44dp`)** | **PASS — 0 violations** |
+| **Brace Balance (`{}`)** | **PASS — 21/21** Anima QML files |
+| **CMake Qt 6 Gating & Refs** | **PASS** — 55 QML refs (0 duplicates, 0 missing); 59 C++/H refs (0 missing; 10 upstream Qt 5/Qt 6 branch pairs only, 0 Anima duplicates) |
+| **Shell Syntax (`bash -n`)** | **PASS — 3/3** (`launch-preview.sh`, `upstream-check.sh`, `anima-build-apk.sh`) |
+| **Secret & Keystore Hygiene** | **PASS — 0** real `figd_` tokens, `.jks`, or `.keystore` files |
+
+> **Environment Note:** Qt 6 / KDE / Android SDK/NDK is not installed in this container; all checks above are static. Live compilation and GLES3/stylus QA remain tracked in `specs-krita-anima/BACKEND_HANDOFF.md` and `specs-krita-anima/ANDROID_APK_BUILD.md`.
+
 
 
 
