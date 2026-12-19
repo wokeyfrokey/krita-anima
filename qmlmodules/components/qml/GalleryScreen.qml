@@ -1,0 +1,236 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+/**
+ * Responsive dark-mode QML Gallery / Welcome Screen for Phase 2 MVP.
+ * Replaces KisWelcomePageWidget behind a toggle inside KisQQuickWidget.
+ * Tokens mirror krita-anima-figma/tokens/kis-theme-tokens.json.
+ */
+Item {
+    id: root
+
+    property var galleryModel: null
+    readonly property bool isCompact: width < 600
+    readonly property int minTouch: 48
+    readonly property int gridColumns: isCompact ? 2 : Math.max(3, Math.floor(width / 260))
+
+    readonly property color colorBg: "#121216"
+    readonly property color colorSurfacePopover: "#E61C1C22"
+    readonly property color colorSurfaceCard: "#F22A2A32"
+    readonly property color colorHairline: "#1AFFFFFF"
+    readonly property color colorTextPrimary: "#F4F4F8"
+    readonly property color colorTextSecondary: "#A9ABB8"
+    readonly property color colorAccent: "#4DA3FF"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.colorBg
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: root.isCompact ? 12 : 24
+        spacing: root.isCompact ? 12 : 16
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+
+            Label {
+                text: qsTr("Gallery")
+                color: root.colorTextPrimary
+                font.pixelSize: 20
+                font.weight: Font.DemiBold
+                Layout.fillWidth: true
+            }
+
+            Button {
+                id: newCanvasButton
+                text: qsTr("+")
+                implicitWidth: root.minTouch
+                implicitHeight: root.minTouch
+                Accessible.name: qsTr("New Canvas")
+                onClicked: presetPopup.open()
+
+                background: Rectangle {
+                    radius: 999
+                    color: newCanvasButton.pressed ? Qt.darker(root.colorAccent, 1.15) : root.colorAccent
+                }
+                contentItem: Label {
+                    text: newCanvasButton.text
+                    color: "#FFFFFF"
+                    font.pixelSize: 22
+                    font.weight: Font.Medium
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
+
+        GridView {
+            id: artworkGrid
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            model: root.galleryModel
+            cellWidth: Math.floor(width / root.gridColumns)
+            cellHeight: Math.floor(cellWidth * 0.78) + 48
+
+            delegate: Item {
+                width: artworkGrid.cellWidth
+                height: artworkGrid.cellHeight
+
+                Rectangle {
+                    id: card
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    radius: 12
+                    color: root.colorSurfaceCard
+                    border.width: 1
+                    border.color: root.colorHairline
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (root.galleryModel) {
+                                root.galleryModel.openDocument(model.filePath)
+                            }
+                        }
+                    }
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 6
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: 8
+                            color: "#1B1B22"
+                            clip: true
+
+                            Image {
+                                anchors.fill: parent
+                                source: model.thumbnailUrl
+                                fillMode: Image.PreserveAspectFit
+                                asynchronous: true
+                                cache: true
+                            }
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: model.title
+                            color: root.colorTextPrimary
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: model.resolutionLabel
+                            color: root.colorTextSecondary
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+            }
+
+            Label {
+                anchors.centerIn: parent
+                visible: artworkGrid.count === 0
+                text: qsTr("Tap + to create a new canvas")
+                color: root.colorTextSecondary
+                font.pixelSize: 14
+            }
+        }
+    }
+
+    Popup {
+        id: presetPopup
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        width: root.isCompact ? root.width : Math.min(420, root.width - 48)
+        height: Math.min(440, root.height - 48)
+        x: root.isCompact ? 0 : (root.width - width) / 2
+        y: root.isCompact ? root.height - height : (root.height - height) / 2
+        padding: 16
+
+        background: Rectangle {
+            radius: root.isCompact ? 18 : 16
+            color: root.colorSurfacePopover
+            border.width: 1
+            border.color: root.colorHairline
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 8
+
+            Label {
+                text: qsTr("New Canvas")
+                color: root.colorTextPrimary
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+                Layout.fillWidth: true
+            }
+
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 6
+                model: root.galleryModel ? root.galleryModel.canvasPresets : []
+
+                delegate: Button {
+                    width: ListView.view.width
+                    height: root.minTouch
+                    onClicked: {
+                        if (root.galleryModel) {
+                            root.galleryModel.createCanvasFromPreset(
+                                modelData.id,
+                                modelData.width,
+                                modelData.height,
+                                modelData.dpi
+                            )
+                        }
+                        presetPopup.close()
+                    }
+
+                    background: Rectangle {
+                        radius: 10
+                        color: parent.pressed ? "#334DA3FF" : root.colorSurfaceCard
+                        border.width: 1
+                        border.color: root.colorHairline
+                    }
+
+                    contentItem: RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+
+                        Label {
+                            text: modelData.label
+                            color: root.colorTextPrimary
+                            font.pixelSize: 13
+                            Layout.fillWidth: true
+                        }
+
+                        Label {
+                            text: modelData.width + " × " + modelData.height + " · " + modelData.dpi + " DPI"
+                            color: root.colorTextSecondary
+                            font.pixelSize: 11
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

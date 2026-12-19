@@ -138,4 +138,22 @@ Exact read-only counts recorded before Phase 1 modifications:
 | **Follow-up C++ JNI refs (`libs/`)** | `rg -n "qtproject/qt5/android" libs/` | **7 remaining** (guarded Qt 5 fallback in `KisAndroidScaling.cpp:198`; unmigrated calls in `KisAndroidUtils.cpp` [3], `KisAndroidExitInfo.cpp` [1], `KisMainWindow.cpp` [1], `KisAndroidMediaEncoderRunnable.cpp` [1]) |
 | **Full Qt 6 Android SDK/NDK build** | Not run in this container | **Pending** — requires Qt 6 for Android + NDK `27.3.13750724` + SDK `36` environment |
 
+---
+
+## Phase 2 MVP Verification (`2026-12-19`, branch `phase-2/mvp-vertical-slice`)
+
+### Implemented Vertical Slice (`org.krita.components`)
+1. **Gallery / Welcome Screen:** `KisGalleryModel.{h,cpp}` + `qml/GalleryScreen.qml` (responsive `< 600dp` Phone / `>= 600dp` Tablet grid, `+` New Canvas preset sheet). Legacy `KisWelcomePageWidget` kept intact as fallback.
+2. **Floating Edge Thumb Sidebar:** `KisThumbSidebarFacade.{h,cpp}` + `qml/ThumbSidebar.qml` (vertical Brush Size & Opacity sliders with live drag badges, `48dp` Eyedropper button, Undo/Redo, flippable Left/Right edge). `KisOpenGLCanvasRenderer` untouched.
+3. **Auto-Dismissing Layers Drawer:** `KisLayersDrawerModel.{h,cpp}` + `qml/LayersDrawer.qml` (wraps `KisNodeModel`, visibility toggle, selection, drag-to-reorder signal, inline opacity slider, thumbnail accessor, `dismissOnCanvasTouch()`).
+
+### Device Verification Checklist (Go/No-Go Gate)
+- [ ] **GLES3 Frame Pacing:** Verify steady `60 fps` (or display refresh) while painting/panning/zooming with `ThumbSidebar.qml` active over `KisOpenGLCanvas2`.
+- [ ] **Touch & Stylus Pass-Through:** Confirm taps/strokes outside `chromePanel` reach `KisOpenGLCanvas2` with zero lost events or z-ordering flicker.
+- [ ] **Live `KisNodeModel` Sync:** Verify layer selection, visibility toggle, and inline opacity slider updates reflect immediately on canvas.
+- [ ] **Auto-Dismiss:** Confirm `LayersDrawer.qml` dismisses immediately on stylus canvas touch outside the drawer.
+- [ ] **Touch Target Audit:** All interactive controls use `>= 44dp` (`48dp` for Gallery `+` button, preset rows, and Thumb Sidebar buttons/sliders).
+- [ ] **Environment Build Note:** Full Qt 6 Android CMake/Gradle compile not run in this container (Qt 6 SDK/NDK not pre-installed).
+
+
 

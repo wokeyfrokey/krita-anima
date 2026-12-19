@@ -27,6 +27,12 @@ if (QT_MAJOR_VERSION STREQUAL "6")
             TagFilterProxyModelQmlWrapper.h
             KisQmlPopupWidgetManager.cpp
             KisQmlPopupWidgetManager.h
+            KisGalleryModel.cpp
+            KisGalleryModel.h
+            KisThumbSidebarFacade.cpp
+            KisThumbSidebarFacade.h
+            KisLayersDrawerModel.cpp
+            KisLayersDrawerModel.h
 
     )
 
@@ -128,6 +134,10 @@ ecm_target_qml_sources(kritaqmlcomponents SOURCES
     qml/resourceDelegates/FontFamilyDelegate.qml
     qml/PopupBase.qml
     qml/resourceDelegates/CssStylePresetDelegate.qml
+
+    qml/GalleryScreen.qml
+    qml/ThumbSidebar.qml
+    qml/LayersDrawer.qml
 
 )
 if (QT_MAJOR_VERSION STREQUAL "6")
