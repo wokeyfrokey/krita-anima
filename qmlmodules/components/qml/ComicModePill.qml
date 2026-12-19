@@ -22,6 +22,7 @@ Rectangle {
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
     height: Math.max(52, Math.round(60 * uiScale))
     radius: 18
@@ -65,7 +66,7 @@ Rectangle {
                     onClicked: if (root.comicFacade) root.comicFacade.selectTool(modelData.id)
                     background: Rectangle {
                         radius: 12
-                        color: parent.isActive ? "#380A84FF" : (parent.hovered ? AnimaTokens.borderHairline : "transparent")
+                        color: parent.isActive ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent")
                     }
                     contentItem: Label {
                         id: lbl
@@ -100,7 +101,7 @@ Rectangle {
                 implicitWidth: Math.max(root.minTouch, convLbl.implicitWidth + 14)
                 onClicked: if (root.comicFacade) root.comicFacade.convertColorizeMaskToPaint()
                 background: Rectangle { radius: 12; color: root.colorAccent }
-                contentItem: Label { id: convLbl; text: qsTr("Convert"); color: "#FFFFFF"; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                contentItem: Label { id: convLbl; text: qsTr("Convert"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
             }
         }
     }

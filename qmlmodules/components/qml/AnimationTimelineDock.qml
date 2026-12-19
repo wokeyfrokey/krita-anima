@@ -26,6 +26,8 @@ Rectangle {
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
+    readonly property color accentTintHold: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.4)
 
     height: Math.max(isCollapsed ? 52 : 120, Math.round((isCollapsed ? 58 : (isCompact ? 136 : 148)) * uiScale))
     radius: 18
@@ -63,7 +65,7 @@ Rectangle {
                     text: qsTr("⏮")
                     Accessible.name: qsTr("Previous Frame")
                     onClicked: if (root.timelineFacade) root.timelineFacade.prevFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#380A84FF" : (parent.hovered ? AnimaTokens.borderHairline : "transparent") }
+                    background: Rectangle { radius: 10; color: parent.pressed ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent") }
                     contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
@@ -78,7 +80,7 @@ Rectangle {
                     Accessible.name: qsTr("Play or Pause")
                     onClicked: if (root.timelineFacade) root.timelineFacade.togglePlay()
                     background: Rectangle { radius: 12; color: parent.hovered ? Qt.lighter(root.colorAccent, 1.1) : root.colorAccent }
-                    contentItem: Label { text: parent.text; color: "#FFFFFF"; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                    contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
                 Button {
@@ -91,7 +93,7 @@ Rectangle {
                     text: qsTr("⏭")
                     Accessible.name: qsTr("Next Frame")
                     onClicked: if (root.timelineFacade) root.timelineFacade.nextFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#380A84FF" : (parent.hovered ? AnimaTokens.borderHairline : "transparent") }
+                    background: Rectangle { radius: 10; color: parent.pressed ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent") }
                     contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
@@ -107,7 +109,7 @@ Rectangle {
                     onClicked: if (root.timelineFacade) root.timelineFacade.looping = !root.timelineFacade.looping
                     background: Rectangle {
                         radius: 10
-                        color: (root.timelineFacade && root.timelineFacade.looping) ? "#380A84FF" : (parent.hovered ? AnimaTokens.borderHairline : "transparent")
+                        color: (root.timelineFacade && root.timelineFacade.looping) ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent")
                     }
                     contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
@@ -130,7 +132,7 @@ Rectangle {
                     implicitHeight: root.minTouch
                     implicitWidth: Math.max(root.minTouch, blankLbl.implicitWidth + 16)
                     onClicked: if (root.timelineFacade) root.timelineFacade.addBlankFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#380A84FF" : AnimaTokens.borderHairline }
+                    background: Rectangle { radius: 10; color: parent.pressed ? root.accentTint : AnimaTokens.borderHairline }
                     contentItem: Label { id: blankLbl; text: qsTr("+ Frame"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
@@ -138,7 +140,7 @@ Rectangle {
                     implicitHeight: root.minTouch
                     implicitWidth: Math.max(root.minTouch, dupLbl.implicitWidth + 16)
                     onClicked: if (root.timelineFacade) root.timelineFacade.duplicateCurrentFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#380A84FF" : AnimaTokens.borderHairline }
+                    background: Rectangle { radius: 10; color: parent.pressed ? root.accentTint : AnimaTokens.borderHairline }
                     contentItem: Label { id: dupLbl; text: qsTr("Dup"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
@@ -148,7 +150,7 @@ Rectangle {
                     onClicked: if (root.timelineFacade) root.timelineFacade.toggleOnionSkinPopover()
                     background: Rectangle {
                         radius: 10
-                        color: (root.timelineFacade && root.timelineFacade.onionSkinEnabled) ? "#380A84FF" : AnimaTokens.borderHairline
+                        color: (root.timelineFacade && root.timelineFacade.onionSkinEnabled) ? root.accentTint : AnimaTokens.borderHairline
                         border.width: 1
                         border.color: (root.timelineFacade && root.timelineFacade.onionSkinEnabled) ? root.colorAccent : root.colorHairline
                     }
@@ -190,7 +192,7 @@ Rectangle {
                 width: modelData.isKey ? 68 : 48
                 height: ListView.view.height
                 radius: 10
-                color: isCurrent ? "#380A84FF" : root.colorSurfaceCard
+                color: isCurrent ? root.accentTint : root.colorSurfaceCard
                 border.width: isCurrent ? 2 : 1
                 border.color: isCurrent ? root.colorAccent : root.colorHairline
 
@@ -214,7 +216,7 @@ Rectangle {
                     anchors.margins: 6
                     height: 4
                     radius: 2
-                    color: "#660A84FF"
+                    color: root.accentTintHold
                 }
 
                 Label {
