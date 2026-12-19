@@ -17,10 +17,10 @@ Rectangle {
     property real threshold: 0.5 // normalized 0.0–1.0
     property real uiScale: 1.0
 
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorAccent: "#0A84FF"
 
     visible: opacity > 0.01
     opacity: active ? 1.0 : 0.0

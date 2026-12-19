@@ -20,12 +20,12 @@ Popup {
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     property string activeStudioTab: "Stroke Path"
 
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorSurfaceCard: "#F22A2A32"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorTextSecondary: "#A9ABB8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorSurfaceCard: "#FF323234"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorTextSecondary: "#98989D"
+    readonly property color colorAccent: "#0A84FF"
 
     visible: brushModel ? brushModel.popoverOpen : false
     modal: false
@@ -56,12 +56,7 @@ Popup {
         }
     }
 
-    background: Rectangle {
-        radius: 18
-        color: root.colorSurfacePopover
-        border.width: 1
-        border.color: root.colorHairline
-    }
+    background: AnimaSurface { radius: 18 }
 
     ColumnLayout {
         anchors.fill: parent
@@ -111,7 +106,7 @@ Popup {
                 }
                 background: Rectangle {
                     radius: 10
-                    color: parent.pressed ? "#334DA3FF" : root.colorSurfaceCard
+                    color: parent.pressed ? "#330A84FF" : root.colorSurfaceCard
                     border.width: 1
                     border.color: root.colorHairline
                 }
@@ -171,7 +166,7 @@ Popup {
                     }
                     background: Rectangle {
                         radius: 10
-                        color: parent.isSelected ? "#384DA3FF" : "transparent"
+                        color: parent.isSelected ? "#380A84FF" : "transparent"
                     }
                     contentItem: Label {
                         text: modelData
@@ -196,7 +191,7 @@ Popup {
                     width: ListView.view.width
                     height: 68
                     radius: 12
-                    color: isSelected ? "#384DA3FF" : root.colorSurfaceCard
+                    color: isSelected ? "#380A84FF" : root.colorSurfaceCard
                     border.width: 1
                     border.color: isSelected ? root.colorAccent : root.colorHairline
 
@@ -234,7 +229,7 @@ Popup {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 20
                                         radius: 6
-                                        color: "#1B1B22"
+                                        color: "#1C1C1E"
                                         clip: true
 
                                         Image {
@@ -260,7 +255,7 @@ Popup {
                             }
                             background: Rectangle {
                                 radius: 10
-                                color: parent.pressed ? "#444DA3FF" : "#22FFFFFF"
+                                color: parent.pressed ? "#440A84FF" : "#22FFFFFF"
                             }
                             contentItem: Label {
                                 text: parent.text
@@ -296,7 +291,7 @@ Popup {
                     onClicked: root.activeStudioTab = modelData
                     background: Rectangle {
                         radius: 10
-                        color: parent.isTabSelected ? "#384DA3FF" : "transparent"
+                        color: parent.isTabSelected ? "#380A84FF" : "transparent"
                     }
                     contentItem: Label {
                         text: modelData
@@ -338,7 +333,7 @@ Popup {
                             font.pixelSize: 12
                         }
 
-                        Slider {
+                        AnimaSlider {
                             Layout.fillWidth: true
                             from: 0.0
                             to: 1.0

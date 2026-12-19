@@ -45,7 +45,7 @@ ApplicationWindow {
         Rectangle {
             Layout.fillWidth: true
             height: 52
-            color: "#18181F"
+            color: "#1C1C1E"
             border.width: 1
             border.color: "#22FFFFFF"
 
@@ -64,7 +64,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("Viewport:")
-                        color: "#A9ABB8"
+                        color: "#98989D"
                         font.pixelSize: 12
                     }
 
@@ -89,7 +89,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("Scale:")
-                        color: "#A9ABB8"
+                        color: "#98989D"
                         font.pixelSize: 12
                     }
                     Repeater {
@@ -110,7 +110,7 @@ ApplicationWindow {
 
                     Label {
                         text: qsTr("BG:")
-                        color: "#A9ABB8"
+                        color: "#98989D"
                         font.pixelSize: 12
                     }
                     Button {
@@ -242,7 +242,7 @@ ApplicationWindow {
                 width: win.simWidth
                 height: win.simHeight
                 scale: fitScale
-                color: "#1B1B22"
+                color: "#1C1C1E"
                 border.width: 2
                 border.color: "#33FFFFFF"
                 clip: true
@@ -269,7 +269,7 @@ ApplicationWindow {
                                       ? "#1E222B"
                                       : (((row + col) % 2 === 0) ? "#2B2B34" : "#22222A"))
                             border.width: win.canvasBgMode === "grid" ? 1 : 0
-                            border.color: win.canvasBgMode === "grid" ? "#334DA3FF" : "transparent"
+                            border.color: win.canvasBgMode === "grid" ? "#330A84FF" : "transparent"
                         }
                     }
                 }
@@ -328,9 +328,9 @@ ApplicationWindow {
         Rectangle {
             Layout.fillWidth: true
             height: 28
-            color: "#14141A"
+            color: "#101012"
             border.width: 1
-            border.color: "#1AFFFFFF"
+            border.color: "#22FFFFFF"
 
             RowLayout {
                 anchors.fill: parent
@@ -339,7 +339,7 @@ ApplicationWindow {
 
                 Label {
                     text: win.simPresetName + " · Mode: " + (win.screenMode === "gallery" ? "Gallery" : "Canvas Shell")
-                    color: "#A9ABB8"
+                    color: "#98989D"
                     font.pixelSize: 11
                     Layout.fillWidth: true
                 }
@@ -347,7 +347,7 @@ ApplicationWindow {
                 Label {
                     text: "StudioMode: " + (MockData.studioModeFacade.activeMode === 0 ? "Illustration" : (MockData.studioModeFacade.activeMode === 1 ? "Animation" : "Comic"))
                           + " · v2ModesEnabled: " + MockData.studioModeFacade.v2ModesEnabled
-                    color: "#A9ABB8"
+                    color: "#98989D"
                     font.pixelSize: 11
                 }
             }

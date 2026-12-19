@@ -20,12 +20,12 @@ Item {
     readonly property int gridColumns: isCompact ? 2 : Math.max(3, Math.floor(width / 260))
 
     readonly property color colorBg: "#121216"
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorSurfaceCard: "#F22A2A32"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorTextSecondary: "#A9ABB8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorSurfaceCard: "#FF323234"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorTextSecondary: "#98989D"
+    readonly property color colorAccent: "#0A84FF"
 
     Rectangle {
         anchors.fill: parent
@@ -112,7 +112,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             radius: 8
-                            color: "#1B1B22"
+                            color: "#1C1C1E"
                             clip: true
 
                             Image {
@@ -234,7 +234,7 @@ Item {
 
                     background: Rectangle {
                         radius: 10
-                        color: parent.pressed ? "#334DA3FF" : root.colorSurfaceCard
+                        color: parent.pressed ? "#330A84FF" : root.colorSurfaceCard
                         border.width: 1
                         border.color: root.colorHairline
                     }

@@ -25,12 +25,12 @@ Item {
     readonly property int step: wizardFacade ? wizardFacade.currentStep : 0
     readonly property bool isOpen: wizardFacade ? !wizardFacade.completed : false
 
-    readonly property color colorSurfacePopover: "#F018181E"
-    readonly property color colorSurfaceCard: "#F2262630"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorTextSecondary: "#A9ABB8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorSurfaceCard: "#FF323234"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorTextSecondary: "#98989D"
+    readonly property color colorAccent: "#0A84FF"
 
     anchors.fill: parent
     visible: opacity > 0.01
@@ -167,7 +167,7 @@ Item {
                             Layout.fillWidth: true
                             implicitHeight: Math.max(64, modeCardCol.implicitHeight + 20)
                             radius: 14
-                            color: selected ? "#2E4DA3FF" : root.colorSurfaceCard
+                            color: selected ? "#2E0A84FF" : root.colorSurfaceCard
                             border.width: selected ? 2 : 1
                             border.color: selected ? root.colorAccent : root.colorHairline
 
@@ -240,7 +240,7 @@ Item {
                                 onClicked: if (root.actionsFacade) root.actionsFacade.sidebarOnRight = modelData.right
                                 background: Rectangle {
                                     radius: 12
-                                    color: parent.active ? "#384DA3FF" : root.colorSurfaceCard
+                                    color: parent.active ? "#380A84FF" : root.colorSurfaceCard
                                     border.width: 1
                                     border.color: parent.active ? root.colorAccent : root.colorHairline
                                 }
@@ -280,7 +280,7 @@ Item {
                                 onClicked: if (root.actionsFacade) root.actionsFacade.setUiScale(modelData.val)
                                 background: Rectangle {
                                     radius: 12
-                                    color: parent.active ? "#384DA3FF" : root.colorSurfaceCard
+                                    color: parent.active ? "#380A84FF" : root.colorSurfaceCard
                                     border.width: 1
                                     border.color: parent.active ? root.colorAccent : root.colorHairline
                                 }
@@ -315,7 +315,7 @@ Item {
                         font.weight: Font.DemiBold
                     }
 
-                    Switch {
+                    AnimaSwitch {
                         Layout.fillWidth: true
                         implicitHeight: root.minTouch
                         text: qsTr("Touch Gestures (2/3-Finger Undo/Redo, 4-Finger Fullscreen)")

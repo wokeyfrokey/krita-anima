@@ -19,16 +19,16 @@ Item {
     property real uiScale: 1.0
     readonly property bool alignRight: facade ? facade.alignRight : false
     readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
-    readonly property color colorSurfaceChrome: "#C716161A"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfaceChrome: "#D81C1C1E"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorAccent: "#0A84FF"
 
     Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
     Rectangle {
         id: chromePanel
-        width: Math.max(52, Math.round(56 * root.uiScale))
+        width: Math.max(48, Math.round(52 * root.uiScale))
         radius: 16
         color: root.colorSurfaceChrome
         border.width: 1
@@ -40,13 +40,27 @@ Item {
         implicitHeight: layout.implicitHeight + 16
         height: implicitHeight
 
+        // Top inner specular rim (frosted acrylic highlight).
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: 1
+            anchors.topMargin: 1.5
+            height: parent.height / 2
+            radius: parent.radius - 1
+            color: "transparent"
+            border.width: 1
+            border.color: "#24FFFFFF"
+        }
+
         ColumnLayout {
             id: layout
             anchors.centerIn: parent
             spacing: 8
 
             // Top vertical slider: Brush Size (always pinned)
-            Slider {
+            AnimaSlider {
                 id: sizeSlider
                 orientation: Qt.Vertical
                 from: 1
@@ -71,6 +85,8 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
+                scale: pressed ? 0.93 : 1.0
+                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: root.animationMode ? qsTr("Play / Pause (Space)") : qsTr("Eyedropper")
@@ -84,7 +100,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: middleButton.pressed ? "#444DA3FF" : (middleButton.hovered ? "#33FFFFFF" : (root.animationMode ? "#384DA3FF" : "#26FFFFFF"))
+                    color: middleButton.pressed ? "#440A84FF" : (middleButton.hovered ? "#33FFFFFF" : (root.animationMode ? "#380A84FF" : "#26FFFFFF"))
                     border.width: 1
                     border.color: root.colorHairline
                 }
@@ -100,7 +116,7 @@ Item {
             }
 
             // Bottom vertical slider: Brush Opacity (always pinned)
-            Slider {
+            AnimaSlider {
                 id: opacitySlider
                 orientation: Qt.Vertical
                 from: 0.0
@@ -125,6 +141,8 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
+                scale: pressed ? 0.93 : 1.0
+                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: root.animationMode ? qsTr("Previous Frame") : qsTr("Undo (Ctrl+Z)")
@@ -138,7 +156,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: undoButton.pressed ? "#444DA3FF" : (undoButton.hovered ? "#1AFFFFFF" : "transparent")
+                    color: undoButton.pressed ? "#440A84FF" : (undoButton.hovered ? "#22FFFFFF" : "transparent")
                 }
                 contentItem: AnimaIcon {
                     iconName: root.animationMode ? "prev-frame" : "undo"
@@ -157,6 +175,8 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
+                scale: pressed ? 0.93 : 1.0
+                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: root.animationMode ? qsTr("Next Frame") : qsTr("Redo (Ctrl+Shift+Z)")
@@ -170,7 +190,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: redoButton.pressed ? "#444DA3FF" : (redoButton.hovered ? "#1AFFFFFF" : "transparent")
+                    color: redoButton.pressed ? "#440A84FF" : (redoButton.hovered ? "#22FFFFFF" : "transparent")
                 }
                 contentItem: AnimaIcon {
                     iconName: root.animationMode ? "next-frame" : "redo"
@@ -189,7 +209,7 @@ Item {
         width: 68
         height: 36
         radius: 10
-        color: "#E61C1C22"
+        color: "#F0242426"
         border.width: 1
         border.color: root.colorHairline
         anchors.top: chromePanel.top
@@ -204,6 +224,7 @@ Item {
             color: root.colorTextPrimary
             font.pixelSize: 12
             font.weight: Font.Medium
+            font.features: ({ tnum: true })
         }
     }
 
@@ -213,7 +234,7 @@ Item {
         width: 68
         height: 36
         radius: 10
-        color: "#E61C1C22"
+        color: "#F0242426"
         border.width: 1
         border.color: root.colorHairline
         anchors.verticalCenter: chromePanel.verticalCenter
@@ -228,6 +249,7 @@ Item {
             color: root.colorTextPrimary
             font.pixelSize: 12
             font.weight: Font.Medium
+            font.features: ({ tnum: true })
         }
     }
 }

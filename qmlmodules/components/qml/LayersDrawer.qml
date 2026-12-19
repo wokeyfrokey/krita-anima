@@ -20,12 +20,12 @@ Popup {
     property bool pinned: false
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorSurfaceCard: "#F22A2A32"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorTextSecondary: "#A9ABB8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorSurfaceCard: "#FF323234"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorTextSecondary: "#98989D"
+    readonly property color colorAccent: "#0A84FF"
     readonly property color colorDanger: "#F06464"
 
     visible: layersModel ? layersModel.drawerOpen : false
@@ -58,12 +58,7 @@ Popup {
         }
     }
 
-    background: Rectangle {
-        radius: 18
-        color: root.colorSurfacePopover
-        border.width: 1
-        border.color: root.colorHairline
-    }
+    background: AnimaSurface { radius: 18 }
 
     ColumnLayout {
         anchors.fill: parent
@@ -112,7 +107,7 @@ Popup {
                 onClicked: addLayerMenu.open()
                 background: Rectangle {
                     radius: 10
-                    color: parent.pressed ? Qt.darker(root.colorAccent, 1.15) : "#384DA3FF"
+                    color: parent.pressed ? Qt.darker(root.colorAccent, 1.15) : "#380A84FF"
                 }
                 contentItem: Label {
                     text: parent.text
@@ -228,7 +223,7 @@ Popup {
                     height: parent.height
                     x: rowContainer.quickActionsOpen ? -180 : 0
                     radius: 12
-                    color: model.active ? "#384DA3FF" : root.colorSurfaceCard
+                    color: model.active ? "#380A84FF" : root.colorSurfaceCard
                     border.width: 1
                     border.color: model.active ? root.colorAccent : root.colorHairline
 
@@ -247,7 +242,7 @@ Popup {
                                 width: 44
                                 height: 44
                                 radius: 6
-                                color: "#1B1B22"
+                                color: "#1C1C1E"
                                 border.width: 1
                                 border.color: root.colorHairline
                             }
@@ -362,7 +357,7 @@ Popup {
                                 onClicked: if (root.layersModel) root.layersModel.toggleAlphaLock(index)
                                 background: Rectangle {
                                     radius: 8
-                                    color: model.alphaLocked ? "#444DA3FF" : "#22FFFFFF"
+                                    color: model.alphaLocked ? "#440A84FF" : "#22FFFFFF"
                                     border.width: 1
                                     border.color: model.alphaLocked ? root.colorAccent : root.colorHairline
                                 }
@@ -389,7 +384,7 @@ Popup {
                                 font.pixelSize: 11
                             }
 
-                            Slider {
+                            AnimaSlider {
                                 Layout.fillWidth: true
                                 from: 0.0
                                 to: 1.0

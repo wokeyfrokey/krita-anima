@@ -20,12 +20,12 @@ Rectangle {
     readonly property bool isCollapsed: timelineFacade ? timelineFacade.collapsed : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
 
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorSurfaceCard: "#F22A2A32"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorTextSecondary: "#A9ABB8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorSurfaceCard: "#FF323234"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorTextSecondary: "#98989D"
+    readonly property color colorAccent: "#0A84FF"
 
     height: Math.max(isCollapsed ? 52 : 120, Math.round((isCollapsed ? 58 : (isCompact ? 136 : 148)) * uiScale))
     radius: 18
@@ -63,7 +63,7 @@ Rectangle {
                     text: qsTr("⏮")
                     Accessible.name: qsTr("Previous Frame")
                     onClicked: if (root.timelineFacade) root.timelineFacade.prevFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#384DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent") }
+                    background: Rectangle { radius: 10; color: parent.pressed ? "#380A84FF" : (parent.hovered ? "#22FFFFFF" : "transparent") }
                     contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
@@ -91,7 +91,7 @@ Rectangle {
                     text: qsTr("⏭")
                     Accessible.name: qsTr("Next Frame")
                     onClicked: if (root.timelineFacade) root.timelineFacade.nextFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#384DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent") }
+                    background: Rectangle { radius: 10; color: parent.pressed ? "#380A84FF" : (parent.hovered ? "#22FFFFFF" : "transparent") }
                     contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
@@ -107,7 +107,7 @@ Rectangle {
                     onClicked: if (root.timelineFacade) root.timelineFacade.looping = !root.timelineFacade.looping
                     background: Rectangle {
                         radius: 10
-                        color: (root.timelineFacade && root.timelineFacade.looping) ? "#384DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent")
+                        color: (root.timelineFacade && root.timelineFacade.looping) ? "#380A84FF" : (parent.hovered ? "#22FFFFFF" : "transparent")
                     }
                     contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
@@ -130,7 +130,7 @@ Rectangle {
                     implicitHeight: root.minTouch
                     implicitWidth: Math.max(root.minTouch, blankLbl.implicitWidth + 16)
                     onClicked: if (root.timelineFacade) root.timelineFacade.addBlankFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#384DA3FF" : "#24FFFFFF" }
+                    background: Rectangle { radius: 10; color: parent.pressed ? "#380A84FF" : "#24FFFFFF" }
                     contentItem: Label { id: blankLbl; text: qsTr("+ Frame"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
@@ -138,7 +138,7 @@ Rectangle {
                     implicitHeight: root.minTouch
                     implicitWidth: Math.max(root.minTouch, dupLbl.implicitWidth + 16)
                     onClicked: if (root.timelineFacade) root.timelineFacade.duplicateCurrentFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#384DA3FF" : "#24FFFFFF" }
+                    background: Rectangle { radius: 10; color: parent.pressed ? "#380A84FF" : "#24FFFFFF" }
                     contentItem: Label { id: dupLbl; text: qsTr("Dup"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
@@ -148,7 +148,7 @@ Rectangle {
                     onClicked: if (root.timelineFacade) root.timelineFacade.toggleOnionSkinPopover()
                     background: Rectangle {
                         radius: 10
-                        color: (root.timelineFacade && root.timelineFacade.onionSkinEnabled) ? "#384DA3FF" : "#24FFFFFF"
+                        color: (root.timelineFacade && root.timelineFacade.onionSkinEnabled) ? "#380A84FF" : "#24FFFFFF"
                         border.width: 1
                         border.color: (root.timelineFacade && root.timelineFacade.onionSkinEnabled) ? root.colorAccent : root.colorHairline
                     }
@@ -190,7 +190,7 @@ Rectangle {
                 width: modelData.isKey ? 68 : 48
                 height: ListView.view.height
                 radius: 10
-                color: isCurrent ? "#384DA3FF" : root.colorSurfaceCard
+                color: isCurrent ? "#380A84FF" : root.colorSurfaceCard
                 border.width: isCurrent ? 2 : 1
                 border.color: isCurrent ? root.colorAccent : root.colorHairline
 
@@ -214,7 +214,7 @@ Rectangle {
                     anchors.margins: 6
                     height: 4
                     radius: 2
-                    color: "#664DA3FF"
+                    color: "#660A84FF"
                 }
 
                 Label {
@@ -263,18 +263,13 @@ Rectangle {
             }
         }
 
-        background: Rectangle {
-            radius: 16
-            color: root.colorSurfacePopover
-            border.width: 1
-            border.color: root.colorHairline
-        }
+        background: AnimaSurface { radius: 16 }
 
         ColumnLayout {
             anchors.fill: parent
             spacing: 6
 
-            Switch {
+            AnimaSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Onion Skin")
@@ -282,7 +277,7 @@ Rectangle {
                 onToggled: if (root.timelineFacade) root.timelineFacade.onionSkinEnabled = checked
             }
 
-            Switch {
+            AnimaSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Color Tint (Past / Future)")
@@ -304,7 +299,7 @@ Rectangle {
                 Button { implicitWidth: root.minTouch; implicitHeight: root.minTouch; text: "+"; onClicked: if (root.timelineFacade) root.timelineFacade.onionFutureFrames = Math.max(0, Math.min(6, root.timelineFacade.onionFutureFrames + 1)) }
             }
 
-            Slider {
+            AnimaSlider {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 from: 0.0

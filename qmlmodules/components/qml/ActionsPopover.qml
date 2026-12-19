@@ -23,11 +23,11 @@ Popup {
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property var tabs: ["Canvas", "Export", "Prefs"]
 
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorSurfaceCard: "#F22A2A32"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorTextSecondary: "#A9ABB8"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorSurfaceCard: "#FF323234"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorTextSecondary: "#98989D"
 
     visible: actionsFacade ? actionsFacade.popoverOpen : false
     modal: false
@@ -60,12 +60,7 @@ Popup {
         }
     }
 
-    background: Rectangle {
-        radius: 18
-        color: root.colorSurfacePopover
-        border.width: 1
-        border.color: root.colorHairline
-    }
+    background: AnimaSurface { radius: 18 }
 
     ColumnLayout {
         anchors.fill: parent
@@ -110,7 +105,7 @@ Popup {
                     }
                     background: Rectangle {
                         radius: 10
-                        color: parent.active ? "#384DA3FF" : "transparent"
+                        color: parent.active ? "#380A84FF" : "transparent"
                     }
                     contentItem: Label {
                         text: modelData
@@ -168,21 +163,21 @@ Popup {
                     root.close()
                 }
             }
-            Switch {
+            AnimaSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Reference Window")
                 checked: root.actionsFacade ? root.actionsFacade.referenceVisible : false
                 onToggled: if (root.actionsFacade) root.actionsFacade.referenceVisible = checked
             }
-            Switch {
+            AnimaSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Guides & Assistants")
                 checked: root.actionsFacade ? root.actionsFacade.guidesVisible : false
                 onToggled: if (root.actionsFacade) root.actionsFacade.guidesVisible = checked
             }
-            Switch {
+            AnimaSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Soft Proof / Gamut Warning")
@@ -197,7 +192,7 @@ Popup {
             Layout.fillWidth: true
             spacing: 8
 
-            Switch {
+            AnimaSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Transparent Background")
@@ -227,21 +222,21 @@ Popup {
             Layout.fillWidth: true
             spacing: 8
 
-            Switch {
+            AnimaSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Right-Hand Thumb Sidebar")
                 checked: root.actionsFacade ? root.actionsFacade.sidebarOnRight : false
                 onToggled: if (root.actionsFacade) root.actionsFacade.sidebarOnRight = checked
             }
-            Switch {
+            AnimaSwitch {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 text: qsTr("Touch Gestures (2/3/4-Finger)")
                 checked: root.actionsFacade ? root.actionsFacade.touchGesturesEnabled : true
                 onToggled: if (root.actionsFacade) root.actionsFacade.touchGesturesEnabled = checked
             }
-            Switch {
+            AnimaSwitch {
                 visible: root.isDesktopWide
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
@@ -281,7 +276,7 @@ Popup {
                 font.weight: Font.Medium
             }
 
-            Slider {
+            AnimaSlider {
                 Layout.fillWidth: true
                 implicitHeight: root.minTouch
                 from: 0.75
@@ -310,13 +305,13 @@ Popup {
                         onClicked: if (root.actionsFacade) root.actionsFacade.setUiScale(modelData.val)
                         background: Rectangle {
                             radius: 10
-                            color: parent.active ? "#384DA3FF" : root.colorSurfaceCard
+                            color: parent.active ? "#380A84FF" : root.colorSurfaceCard
                             border.width: 1
-                            border.color: parent.active ? "#4DA3FF" : root.colorHairline
+                            border.color: parent.active ? "#0A84FF" : root.colorHairline
                         }
                         contentItem: Label {
                             text: modelData.label
-                            color: parent.active ? "#4DA3FF" : root.colorTextPrimary
+                            color: parent.active ? "#0A84FF" : root.colorTextPrimary
                             font.pixelSize: 12
                             font.weight: parent.active ? Font.DemiBold : Font.Normal
                             horizontalAlignment: Text.AlignHCenter
@@ -381,7 +376,7 @@ Popup {
                             }
                             background: Rectangle {
                                 radius: 10
-                                color: parent.pressed ? "#384DA3FF" : root.colorSurfaceCard
+                                color: parent.pressed ? "#380A84FF" : root.colorSurfaceCard
                                 border.width: 1
                                 border.color: root.colorHairline
                             }

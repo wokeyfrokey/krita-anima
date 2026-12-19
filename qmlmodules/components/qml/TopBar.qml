@@ -26,11 +26,11 @@ Item {
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property bool modesEnabled: studioModeFacade ? studioModeFacade.v2ModesEnabled : false
     readonly property string modeLabel: activeMode === 1 ? qsTr("Anim") : (activeMode === 2 ? qsTr("Comic") : qsTr("Draw"))
-    readonly property color colorSurfaceChrome: "#C716161A"
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfaceChrome: "#D81C1C1E"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorAccent: "#0A84FF"
 
     readonly property bool isHidden: facade && facade.canvasOnly
     visible: opacity > 0.01
@@ -40,7 +40,37 @@ Item {
     implicitHeight: root.minTouch + 12
     height: implicitHeight
 
-    // Left cluster
+    // Single edge-to-edge frosted bar (Apple-style: icons breathe directly on
+    // one glass surface instead of two boxed pill clusters).
+    Rectangle {
+        id: glassBar
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
+        height: root.minTouch + 10
+        radius: 20
+        color: root.colorSurfaceChrome
+        border.width: 1
+        border.color: root.colorHairline
+
+        // Whisper-thin top specular rim: what reads as frosted acrylic.
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: 1
+            anchors.topMargin: 1.5
+            height: parent.height / 2
+            radius: parent.radius - 1
+            color: "transparent"
+            border.width: 1
+            border.color: "#24FFFFFF"
+        }
+    }
+
+    // Left cluster (transparent layout host on the glass bar)
     Rectangle {
         id: leftCluster
         anchors.left: parent.left
@@ -48,9 +78,7 @@ Item {
         anchors.leftMargin: 12
         height: root.minTouch + 8
         radius: 16
-        color: root.colorSurfaceChrome
-        border.width: 1
-        border.color: root.colorHairline
+        color: "transparent"
         implicitWidth: Math.min(leftRow.implicitWidth + 12, Math.max(140, root.width - rightCluster.width - 36))
         width: implicitWidth
         clip: true
@@ -73,9 +101,11 @@ Item {
             Button {
                 implicitHeight: root.minTouch
                 implicitWidth: Math.max(root.minTouch, galIcon.implicitWidth + (root.isNarrowTablet ? 10 : 16))
+                scale: pressed ? 0.93 : 1.0
+                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
                 Accessible.name: qsTr("Gallery")
                 onClicked: if (root.facade) root.facade.requestGallery()
-                background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : "transparent" }
+                background: Rectangle { radius: 12; color: parent.pressed ? "#330A84FF" : "transparent" }
                 contentItem: AnimaIcon {
                     id: galIcon
                     iconName: "gallery"
@@ -93,11 +123,13 @@ Item {
                 visible: root.modesEnabled
                 implicitHeight: 44
                 implicitWidth: Math.max(root.isNarrowTablet ? 64 : 76, modeLbl.implicitWidth + 18)
+                scale: pressed ? 0.93 : 1.0
+                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
                 Accessible.name: qsTr("Switch Studio Mode")
                 onClicked: modeMenu.open()
                 background: Rectangle {
                     radius: 22
-                    color: parent.pressed ? "#444DA3FF" : "#2E4DA3FF"
+                    color: parent.pressed ? "#440A84FF" : "#2E0A84FF"
                     border.width: 1
                     border.color: root.colorAccent
                 }
@@ -131,12 +163,7 @@ Item {
                         }
                     }
 
-                    background: Rectangle {
-                        radius: 14
-                        color: root.colorSurfacePopover
-                        border.width: 1
-                        border.color: root.colorHairline
-                    }
+                    background: AnimaSurface { radius: 14 }
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -160,7 +187,7 @@ Item {
                                 }
                                 background: Rectangle {
                                     radius: 10
-                                    color: parent.isCurr ? "#384DA3FF" : "transparent"
+                                    color: parent.isCurr ? "#380A84FF" : "transparent"
                                 }
                                 contentItem: Label {
                                     text: modelData.label
@@ -208,6 +235,8 @@ Item {
                         || (modelData.id === "tool_opts" && Boolean(root.toolOptionsFacade && root.toolOptionsFacade.popoverOpen))
                     implicitHeight: root.minTouch
                     implicitWidth: Math.max(root.minTouch, actIcon.implicitWidth + (root.isNarrowTablet ? 8 : 14))
+                    scale: pressed ? 0.93 : 1.0
+                    Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
                     Accessible.name: modelData.label
                     onClicked: {
                         if (modelData.id === "actions" && root.facade) root.facade.toggleActions()
@@ -220,7 +249,7 @@ Item {
                     }
                     background: Rectangle {
                         radius: 12
-                        color: parent.isActive ? "#384DA3FF" : (parent.pressed ? "#334DA3FF" : "transparent")
+                        color: parent.isActive ? "#380A84FF" : (parent.pressed ? "#330A84FF" : "transparent")
                     }
                     contentItem: AnimaIcon {
                         id: actIcon
@@ -245,9 +274,7 @@ Item {
         anchors.rightMargin: 12
         height: root.minTouch + 8
         radius: 16
-        color: root.colorSurfaceChrome
-        border.width: 1
-        border.color: root.colorHairline
+        color: "transparent"
         implicitWidth: rightRow.implicitWidth + 16
         width: implicitWidth
 
@@ -283,6 +310,8 @@ Item {
                     implicitWidth: root.minTouch
                     implicitHeight: root.minTouch
                     hoverEnabled: true
+                    scale: pressed ? 0.93 : 1.0
+                    Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
                     ToolTip.visible: hovered
                     ToolTip.delay: 400
                     ToolTip.text: modelData.id === "brush" ? qsTr("%1 (B)").arg(modelData.name)
@@ -304,8 +333,8 @@ Item {
                     background: Rectangle {
                         radius: 12
                         color: parent.active
-                               ? "#384DA3FF"
-                               : (parent.pressed ? "#22FFFFFF" : (parent.hovered ? "#1AFFFFFF" : (modelData.isAction ? "#22FFFFFF" : "transparent")))
+                               ? "#380A84FF"
+                               : (parent.pressed ? "#22FFFFFF" : (parent.hovered ? "#22FFFFFF" : (modelData.isAction ? "#22FFFFFF" : "transparent")))
                         border.width: modelData.isAction ? 1 : 0
                         border.color: root.colorHairline
                     }
@@ -323,12 +352,14 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
+                scale: pressed ? 0.93 : 1.0
+                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: qsTr("Layers")
                 Accessible.name: qsTr("Layers")
                 onClicked: if (root.facade) root.facade.toggleLayers()
-                background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent") }
+                background: Rectangle { radius: 12; color: parent.pressed ? "#330A84FF" : (parent.hovered ? "#22FFFFFF" : "transparent") }
                 contentItem: AnimaIcon { iconName: "layers"; size: Math.max(20, Math.round(24 * root.uiScale)); fallbackText: qsTr("L"); fallbackPixelSize: 15; color: root.colorTextPrimary }
             }
 
@@ -336,12 +367,14 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 hoverEnabled: true
+                scale: pressed ? 0.93 : 1.0
+                Behavior on scale { SpringAnimation { spring: 3.4; damping: 0.75; mass: 0.6 } }
                 ToolTip.visible: hovered
                 ToolTip.delay: 400
                 ToolTip.text: qsTr("Active Color")
                 Accessible.name: qsTr("Active Color")
                 onClicked: if (root.facade) root.facade.toggleColor()
-                background: Rectangle { radius: 12; color: parent.hovered ? "#1AFFFFFF" : "transparent" }
+                background: Rectangle { radius: 12; color: parent.hovered ? "#22FFFFFF" : "transparent" }
                 contentItem: Item {
                     Rectangle {
                         anchors.centerIn: parent
@@ -350,7 +383,7 @@ Item {
                         radius: 14
                         color: root.facade ? root.facade.activeColor : root.colorAccent
                         border.width: 2
-                        border.color: "#F4F4F8"
+                        border.color: "#F2F2F7"
                     }
                 }
             }

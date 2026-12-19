@@ -163,9 +163,9 @@ Item {
         anchors.margins: 8
         height: btnHeight + 8
         radius: 16
-        color: "#D916161A"
+        color: "#D81C1C1E"
         border.width: 1
-        border.color: "#1AFFFFFF"
+        border.color: "#22FFFFFF"
         opacity: visible ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
@@ -178,12 +178,12 @@ Item {
                 width: Math.max(phoneTopMicroBar.btnHeight, phoneGalTxt.implicitWidth + 16)
                 height: phoneTopMicroBar.btnHeight
                 radius: 12
-                color: phoneGalMouse.pressed ? "#334DA3FF" : "transparent"
+                color: phoneGalMouse.pressed ? "#330A84FF" : "transparent"
                 Text {
                     id: phoneGalTxt
                     anchors.centerIn: parent
                     text: qsTr("Gallery")
-                    color: "#F4F4F8"
+                    color: "#F2F2F7"
                     font.pixelSize: 12
                 }
                 MouseArea {
@@ -200,14 +200,14 @@ Item {
                 width: Math.max(68, phoneModeTxt.implicitWidth + 20)
                 height: phoneTopMicroBar.btnHeight
                 radius: 22
-                color: phoneModeMouse.pressed ? "#444DA3FF" : "#2E4DA3FF"
+                color: phoneModeMouse.pressed ? "#440A84FF" : "#2E0A84FF"
                 border.width: 1
-                border.color: "#4DA3FF"
+                border.color: "#0A84FF"
                 Text {
                     id: phoneModeTxt
                     anchors.centerIn: parent
                     text: (parent.mode === 1 ? qsTr("Anim") : (parent.mode === 2 ? qsTr("Comic") : qsTr("Draw"))) + " ↻"
-                    color: "#F4F4F8"
+                    color: "#F2F2F7"
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                 }
@@ -227,12 +227,12 @@ Item {
                 width: Math.max(phoneTopMicroBar.btnHeight, phoneOptTxt.implicitWidth + 16)
                 height: phoneTopMicroBar.btnHeight
                 radius: 12
-                color: phoneOptMouse.pressed ? "#334DA3FF" : "transparent"
+                color: phoneOptMouse.pressed ? "#330A84FF" : "transparent"
                 Text {
                     id: phoneOptTxt
                     anchors.centerIn: parent
                     text: qsTr("Opts")
-                    color: "#F4F4F8"
+                    color: "#F2F2F7"
                     font.pixelSize: 12
                 }
                 MouseArea {
@@ -247,12 +247,12 @@ Item {
                 width: Math.max(phoneTopMicroBar.btnHeight, phoneActTxt.implicitWidth + 16)
                 height: phoneTopMicroBar.btnHeight
                 radius: 12
-                color: phoneActMouse.pressed ? "#334DA3FF" : "transparent"
+                color: phoneActMouse.pressed ? "#330A84FF" : "transparent"
                 Text {
                     id: phoneActTxt
                     anchors.centerIn: parent
                     text: qsTr("Actions")
-                    color: "#F4F4F8"
+                    color: "#F2F2F7"
                     font.pixelSize: 12
                 }
                 MouseArea {

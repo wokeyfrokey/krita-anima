@@ -16,9 +16,9 @@ Rectangle {
     property int durationMs: 1800
     property real uiScale: 1.0
 
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
 
     visible: opacity > 0.01
     opacity: 0

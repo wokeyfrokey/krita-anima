@@ -20,10 +20,10 @@ Rectangle {
     property real uiScale: 1.0
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
-    readonly property color colorSurfaceChrome: "#D916161A"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfaceChrome: "#D81C1C1E"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorAccent: "#0A84FF"
 
     Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     height: Math.max(56, Math.round(64 * uiScale))
@@ -79,7 +79,7 @@ Rectangle {
                 background: Rectangle {
                     radius: 14
                     color: parent.active
-                           ? "#384DA3FF"
+                           ? "#380A84FF"
                            : (modelData.isAction ? "#22FFFFFF" : (parent.pressed ? "#22FFFFFF" : "transparent"))
                     border.width: modelData.isAction ? 1 : 0
                     border.color: root.colorHairline
@@ -102,7 +102,7 @@ Rectangle {
             onClicked: if (root.topBarFacade) root.topBarFacade.toggleLayers()
             background: Rectangle {
                 radius: 14
-                color: parent.pressed ? "#334DA3FF" : "transparent"
+                color: parent.pressed ? "#330A84FF" : "transparent"
             }
             contentItem: Label {
                 text: qsTr("L")
@@ -128,7 +128,7 @@ Rectangle {
                     radius: 15
                     color: root.topBarFacade ? root.topBarFacade.activeColor : root.colorAccent
                     border.width: 2
-                    border.color: "#F4F4F8"
+                    border.color: "#F2F2F7"
                 }
             }
         }

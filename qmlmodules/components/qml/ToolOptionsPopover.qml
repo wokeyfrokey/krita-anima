@@ -18,12 +18,12 @@ Popup {
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
 
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorSurfaceCard: "#F22A2A32"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorTextSecondary: "#A9ABB8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorSurfaceCard: "#FF323234"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorTextSecondary: "#98989D"
+    readonly property color colorAccent: "#0A84FF"
 
     visible: toolOptionsFacade ? toolOptionsFacade.popoverOpen : false
     modal: false
@@ -54,12 +54,7 @@ Popup {
         }
     }
 
-    background: Rectangle {
-        radius: 18
-        color: root.colorSurfacePopover
-        border.width: 1
-        border.color: root.colorHairline
-    }
+    background: AnimaSurface { radius: 18 }
 
     ColumnLayout {
         anchors.fill: parent
@@ -145,7 +140,7 @@ Popup {
                         onClicked: if (root.toolOptionsFacade) root.toolOptionsFacade.activeToolId = modelData.id
                         background: Rectangle {
                             radius: 10
-                            color: parent.active ? "#384DA3FF" : root.colorSurfaceCard
+                            color: parent.active ? "#380A84FF" : root.colorSurfaceCard
                             border.width: 1
                             border.color: parent.active ? root.colorAccent : root.colorHairline
                         }
@@ -173,7 +168,7 @@ Popup {
                 width: ListView.view.width
                 height: modelData.type === "slider" ? 68 : root.minTouch
 
-                Switch {
+                AnimaSwitch {
                     visible: modelData.type === "toggle"
                     anchors.fill: parent
                     text: modelData.label
@@ -188,7 +183,7 @@ Popup {
                     onClicked: if (root.toolOptionsFacade) root.toolOptionsFacade.updateOption(modelData.key, true)
                     background: Rectangle {
                         radius: 10
-                        color: parent.pressed ? "#384DA3FF" : root.colorSurfaceCard
+                        color: parent.pressed ? "#380A84FF" : root.colorSurfaceCard
                         border.width: 1
                         border.color: root.colorHairline
                     }
@@ -212,7 +207,7 @@ Popup {
                         font.pixelSize: 12
                     }
 
-                    Slider {
+                    AnimaSlider {
                         Layout.fillWidth: true
                         implicitHeight: root.minTouch
                         from: 0.0

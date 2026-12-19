@@ -17,11 +17,11 @@ Rectangle {
     property var comicFacade: null
     property real uiScale: 1.0
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorSurfaceCard: "#F22A2A32"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorSurfaceCard: "#FF323234"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorAccent: "#0A84FF"
 
     height: Math.max(52, Math.round(60 * uiScale))
     radius: 18
@@ -65,7 +65,7 @@ Rectangle {
                     onClicked: if (root.comicFacade) root.comicFacade.selectTool(modelData.id)
                     background: Rectangle {
                         radius: 12
-                        color: parent.isActive ? "#384DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent")
+                        color: parent.isActive ? "#380A84FF" : (parent.hovered ? "#22FFFFFF" : "transparent")
                     }
                     contentItem: Label {
                         id: lbl
@@ -80,7 +80,7 @@ Rectangle {
 
             Rectangle { width: 1; height: 28; color: root.colorHairline }
 
-            Switch {
+            AnimaSwitch {
                 text: qsTr("Assistants")
                 implicitHeight: root.minTouch
                 checked: root.comicFacade ? root.comicFacade.assistantsEnabled : false

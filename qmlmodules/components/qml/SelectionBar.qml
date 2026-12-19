@@ -16,10 +16,10 @@ Rectangle {
     property var selectionFacade: null
     property real uiScale: 1.0
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorAccent: "#0A84FF"
 
     readonly property bool isActive: selectionFacade ? selectionFacade.active : false
     visible: opacity > 0.01
@@ -62,7 +62,7 @@ Rectangle {
                     onClicked: if (root.selectionFacade) root.selectionFacade.selectMode(modelData.id)
                     background: Rectangle {
                         radius: 12
-                        color: parent.isActive ? "#384DA3FF" : "transparent"
+                        color: parent.isActive ? "#380A84FF" : "transparent"
                     }
                     contentItem: Label {
                         id: lbl

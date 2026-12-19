@@ -163,12 +163,12 @@ QtObject {
     // 5. Color Studio Mock (KisColorStudioFacade)
     // -----------------------------------------------------------------------
     property QtObject colorFacade: QtObject {
-        property color foregroundColor: "#4DA3FF"
-        property color backgroundColor: "#F4F4F8"
+        property color foregroundColor: "#0A84FF"
+        property color backgroundColor: "#F2F2F7"
         property string activeTab: "Disc"
         property string harmonyRule: "Complementary"
         property var harmonyRules: ["Complementary", "Analogous", "Triadic", "Split Complementary"]
-        property var paletteSwatches: ["#F4F4F8", "#A9ABB8", "#4DA3FF", "#3CCB7F", "#F5B841", "#F06464", "#9B72FF", "#2A2A32"]
+        property var paletteSwatches: ["#F2F2F7", "#98989D", "#0A84FF", "#3CCB7F", "#F5B841", "#F06464", "#9B72FF", "#2A2A32"]
         property bool popoverOpen: false
         property bool miniPaletteDetached: false
 
@@ -177,7 +177,7 @@ QtObject {
             foregroundColor = backgroundColor
             backgroundColor = tmp
         }
-        function harmonyColors() { return ["#4DA3FF", "#FFA84D", "#3CCB7F"] }
+        function harmonyColors() { return ["#0A84FF", "#FFA84D", "#3CCB7F"] }
         function setPaletteSwatches(swatches) { paletteSwatches = swatches }
         function dismissOnCanvasTouch() { popoverOpen = false }
     }
@@ -219,7 +219,7 @@ QtObject {
         property bool active: false
         property point touchPoint: Qt.point(520, 380)
         property color sampledColor: "#3CCB7F"
-        property color previousColor: "#4DA3FF"
+        property color previousColor: "#0A84FF"
         property real verticalOffsetDp: 76
 
         function beginSampling(pt, prev) { touchPoint = pt; previousColor = prev; active = true }

@@ -17,11 +17,11 @@ Item {
     readonly property real outerRadius: 112
     readonly property real innerRadius: 56
 
-    readonly property color colorSurfacePopover: "#E61C1C22"
-    readonly property color colorSurfaceCard: "#F22A2A32"
-    readonly property color colorHairline: "#1AFFFFFF"
-    readonly property color colorTextPrimary: "#F4F4F8"
-    readonly property color colorAccent: "#4DA3FF"
+    readonly property color colorSurfacePopover: "#F0242426"
+    readonly property color colorSurfaceCard: "#FF323234"
+    readonly property color colorHairline: "#22FFFFFF"
+    readonly property color colorTextPrimary: "#F2F2F7"
+    readonly property color colorAccent: "#0A84FF"
 
     readonly property bool isOpen: menuFacade ? menuFacade.menuOpen : false
     visible: opacity > 0.01
@@ -77,7 +77,7 @@ Item {
             }
             background: Rectangle {
                 radius: 24
-                color: parent.pressed ? "#444DA3FF" : root.colorSurfaceCard
+                color: parent.pressed ? "#440A84FF" : root.colorSurfaceCard
                 border.width: 1
                 border.color: root.colorHairline
             }
@@ -108,7 +108,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 14
-                    color: parent.pressed ? "#444DA3FF" : root.colorSurfaceCard
+                    color: parent.pressed ? "#440A84FF" : root.colorSurfaceCard
                     border.width: 1
                     border.color: root.colorHairline
                 }
@@ -141,7 +141,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 22
-                    color: parent.pressed ? root.colorAccent : "#334DA3FF"
+                    color: parent.pressed ? root.colorAccent : "#330A84FF"
                     border.width: 1
                     border.color: root.colorHairline
                 }
