@@ -318,6 +318,15 @@ Resolved all 13 findings from the read-only Track A audit plus 3 `MockData.qml` 
 - **Timeline duplicate & Onion Skin clamping:** Extracted `insertFrameAt(...)` in `KisAnimationTimelineFacade.{h,cpp}` and `MockData.qml` (preserves `isKey`/`holdSpan`, emits only `sigDuplicateFrameRequested`), clamped `onionPastFrames`/`onionFutureFrames` to `0..6` in `AnimationTimelineDock.qml` and `MockData.qml`, and persisted `toolOptionsFacade.updateOption` mutations in `MockData.qml`.
 - **Hygiene:** Updated `KisStudioModeFacade.h` doc comment and bumped `MockLauncher.qml` title to `v2.0.0-alpha.2`.
 
+---
+
+## UI Scale Setting Verification (`75%` – `150%`, default `100%`)
+
+- **Persistence:** `KisActionsFacade::uiScale` (`Q_PROPERTY(double uiScale ...)`) clamps to `0.75..1.50` and persists under `QSettings` key `"anima/uiScale"`; mirrored in `MockData.qml` (`actionsFacade.uiScale` + `setUiScale(val)`).
+- **Presets & Slider:** `ActionsPopover.qml` (`Prefs` tab) exposes live readout label, `Slider` (`0.75`–`1.50`, `stepSize: 0.05`, `implicitHeight: 44`), and 4 quick-tap preset pills (`75%`, `100%`, `125%`, `150%`, all `>= 44dp`).
+- **Shell-Wide Scaling & Touch Safety:** `AnimaCanvasShell.qml` binds `uiScale`, factors it into `activeModeDockHeight` and `contextualBottomMargin`, and passes `uiScale` to `TopBar`, `PhoneBottomBar`, `ThumbSidebar`, `AnimationTimelineDock`, `ComicModePill`, `SelectionBar`, `TransformBar`, and `ActionsPopover` — clamping all interactive touch targets via `Math.max(44, Math.round(base * uiScale))`.
+- [ ] **Visual QA (`MockLauncher.qml`):** Verify no overlap or clipping across `75%`, `100%`, `125%`, and `150%` on Phone (`390×844`), Tablet (`1180×820`), and Desktop (`1536×864`).
+
 
 
 

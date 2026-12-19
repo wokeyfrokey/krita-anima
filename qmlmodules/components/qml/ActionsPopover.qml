@@ -16,8 +16,9 @@ Popup {
     property var actionsFacade: null
     property var legacyDialogBridge: null
     property var toolOptionsFacade: null
+    property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
     readonly property bool isCompact: parent ? parent.width < 600 : false
-    readonly property int minTouch: 44
+    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property var tabs: ["Canvas", "Export", "Prefs"]
 
     readonly property color colorSurfacePopover: "#E61C1C22"
@@ -30,10 +31,12 @@ Popup {
     modal: false
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    width: isCompact ? (parent ? parent.width : 360) : 340
-    height: isCompact ? Math.min(460, parent ? parent.height * 0.65 : 420) : 440
+    width: isCompact ? (parent ? parent.width : 360) : Math.min(parent ? parent.width - 32 : 420, Math.round(340 * uiScale))
+    height: isCompact
+            ? Math.min(parent ? parent.height - 72 : 520, Math.round(520 * uiScale))
+            : Math.min(parent ? parent.height - 80 : 620, Math.round(540 * uiScale))
     x: isCompact ? 0 : 16
-    y: isCompact ? (parent ? parent.height - height : 0) : 64
+    y: isCompact ? (parent ? parent.height - height : 0) : Math.max(48, Math.round(64 * uiScale))
     padding: 12
 
     onClosed: {
@@ -241,6 +244,65 @@ Popup {
                 implicitHeight: root.minTouch
                 text: qsTr("Stylus Pressure Curve…")
                 onClicked: if (root.actionsFacade) root.actionsFacade.openPressureCurve()
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: root.colorHairline
+            }
+
+            // UI Scale (75% - 150%, default 100%)
+            Label {
+                text: qsTr("UI Scale: ") + Math.round((root.actionsFacade ? root.actionsFacade.uiScale : 1.0) * 100) + "%"
+                color: root.colorTextPrimary
+                font.pixelSize: 12
+                font.weight: Font.Medium
+            }
+
+            Slider {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                from: 0.75
+                to: 1.50
+                stepSize: 0.05
+                value: root.actionsFacade ? root.actionsFacade.uiScale : 1.0
+                Accessible.name: qsTr("UI Scale")
+                onMoved: if (root.actionsFacade) root.actionsFacade.setUiScale(value)
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+
+                Repeater {
+                    model: [
+                        { val: 0.75, label: "75%" },
+                        { val: 1.00, label: "100%" },
+                        { val: 1.25, label: "125%" },
+                        { val: 1.50, label: "150%" }
+                    ]
+                    delegate: Button {
+                        readonly property bool active: root.actionsFacade && Math.abs(root.actionsFacade.uiScale - modelData.val) < 0.025
+                        Layout.fillWidth: true
+                        implicitHeight: root.minTouch
+                        onClicked: if (root.actionsFacade) root.actionsFacade.setUiScale(modelData.val)
+                        background: Rectangle {
+                            radius: 10
+                            color: parent.active ? "#384DA3FF" : root.colorSurfaceCard
+                            border.width: 1
+                            border.color: parent.active ? "#4DA3FF" : root.colorHairline
+                        }
+                        contentItem: Label {
+                            text: modelData.label
+                            color: parent.active ? "#4DA3FF" : root.colorTextPrimary
+                            font.pixelSize: 12
+                            font.weight: parent.active ? Font.DemiBold : Font.Normal
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                }
             }
 
             Rectangle {

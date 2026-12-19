@@ -255,9 +255,17 @@ QtObject {
         property bool transparentBackground: false
         property bool sidebarOnRight: false
         property bool touchGesturesEnabled: true
+        property real uiScale: 1.0
 
         onSidebarOnRightChanged: mock.thumbSidebarFacade.alignRight = sidebarOnRight
 
+        function setUiScale(val) {
+            const clamped = Math.max(0.75, Math.min(1.50, Math.round(val * 20) / 20))
+            if (Math.abs(uiScale - clamped) > 0.001) {
+                uiScale = clamped
+                mock.notify("UI Scale: " + Math.round(clamped * 100) + "%")
+            }
+        }
         function requestCropResize() { mock.notify("Crop / Resize"); dismiss() }
         function flipHorizontal() { mock.notify("Flipped Horizontal") }
         function flipVertical() { mock.notify("Flipped Vertical") }

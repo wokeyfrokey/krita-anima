@@ -16,8 +16,9 @@ Item {
     property var facade: null
     property var timelineFacade: null
     property bool animationMode: false
+    property real uiScale: 1.0
     readonly property bool alignRight: facade ? facade.alignRight : false
-    readonly property int minTouch: 48
+    readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
     readonly property color colorSurfaceChrome: "#C716161A"
     readonly property color colorHairline: "#1AFFFFFF"
     readonly property color colorTextPrimary: "#F4F4F8"
@@ -27,7 +28,7 @@ Item {
 
     Rectangle {
         id: chromePanel
-        width: 56
+        width: Math.max(52, Math.round(56 * root.uiScale))
         radius: 16
         color: root.colorSurfaceChrome
         border.width: 1

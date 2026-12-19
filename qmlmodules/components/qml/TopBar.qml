@@ -19,9 +19,10 @@ Item {
     property var timelineFacade: null
     property var comicFacade: null
     property var toolOptionsFacade: null
+    property real uiScale: 1.0
 
     readonly property bool isNarrowTablet: width < 840
-    readonly property int minTouch: 48
+    readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
     readonly property bool modesEnabled: studioModeFacade ? studioModeFacade.v2ModesEnabled : false
     readonly property string modeLabel: activeMode === 1 ? qsTr("Anim") : (activeMode === 2 ? qsTr("Comic") : qsTr("Draw"))

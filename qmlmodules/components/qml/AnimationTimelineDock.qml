@@ -15,9 +15,10 @@ Rectangle {
 
     property var timelineFacade: null
     property var legacyDialogBridge: null
+    property real uiScale: 1.0
     readonly property bool isCompact: width < 600
     readonly property bool isCollapsed: timelineFacade ? timelineFacade.collapsed : false
-    readonly property int minTouch: 44
+    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
 
     readonly property color colorSurfacePopover: "#E61C1C22"
     readonly property color colorSurfaceCard: "#F22A2A32"
@@ -26,7 +27,7 @@ Rectangle {
     readonly property color colorTextSecondary: "#A9ABB8"
     readonly property color colorAccent: "#4DA3FF"
 
-    height: isCollapsed ? 58 : (isCompact ? 136 : 148)
+    height: Math.max(isCollapsed ? 52 : 120, Math.round((isCollapsed ? 58 : (isCompact ? 136 : 148)) * uiScale))
     radius: 18
     color: colorSurfacePopover
     border.width: 1

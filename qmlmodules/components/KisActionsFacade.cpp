@@ -4,9 +4,22 @@
 
 #include "KisActionsFacade.h"
 
+#include <QSettings>
+#include <QtGlobal>
+
+namespace {
+constexpr double kMinUiScale = 0.75;
+constexpr double kMaxUiScale = 1.50;
+constexpr double kDefaultUiScale = 1.0;
+const QString kUiScaleKey = QStringLiteral("anima/uiScale");
+}
+
 KisActionsFacade::KisActionsFacade(QObject *parent)
     : QObject(parent)
 {
+    QSettings settings;
+    const double saved = settings.value(kUiScaleKey, kDefaultUiScale).toDouble();
+    m_uiScale = qBound(kMinUiScale, saved, kMaxUiScale);
 }
 
 bool KisActionsFacade::popoverOpen() const { return m_popoverOpen; }
@@ -78,6 +91,18 @@ void KisActionsFacade::setTouchGesturesEnabled(bool enabled)
     if (m_touchGesturesEnabled != enabled) {
         m_touchGesturesEnabled = enabled;
         Q_EMIT touchGesturesEnabledChanged();
+    }
+}
+
+double KisActionsFacade::uiScale() const { return m_uiScale; }
+void KisActionsFacade::setUiScale(double scale)
+{
+    const double clamped = qBound(kMinUiScale, scale, kMaxUiScale);
+    if (!qFuzzyCompare(m_uiScale, clamped)) {
+        m_uiScale = clamped;
+        QSettings settings;
+        settings.setValue(kUiScaleKey, m_uiScale);
+        Q_EMIT uiScaleChanged();
     }
 }
 

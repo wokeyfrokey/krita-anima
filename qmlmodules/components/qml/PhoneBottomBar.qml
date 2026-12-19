@@ -17,15 +17,16 @@ Rectangle {
     property var studioModeFacade: null
     property var timelineFacade: null
     property var comicFacade: null
+    property real uiScale: 1.0
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
-    readonly property int minTouch: 48
+    readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
     readonly property color colorSurfaceChrome: "#D916161A"
     readonly property color colorHairline: "#1AFFFFFF"
     readonly property color colorTextPrimary: "#F4F4F8"
     readonly property color colorAccent: "#4DA3FF"
 
     Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-    height: 64
+    height: Math.max(56, Math.round(64 * uiScale))
     radius: 20
     color: colorSurfaceChrome
     border.width: 1

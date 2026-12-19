@@ -36,23 +36,29 @@ Item {
     property var timelineFacade: null
     property var comicFacade: null
 
+    // Persistent UI Scale (0.75..1.50, default 1.0)
+    readonly property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
+
     // Active bottom mode dock height calculation for collision-free contextual bar positioning
     readonly property int activeModeDockHeight: {
         if (root.topBarFacade && root.topBarFacade.canvasOnly) return 0
         if (!root.studioModeFacade || !root.studioModeFacade.v2ModesEnabled) return 0
         if (root.studioModeFacade.activeMode === 1) {
             const collapsed = root.timelineFacade ? root.timelineFacade.collapsed : false
-            return collapsed ? 58 : (root.isCompact ? 136 : 148)
+            const base = collapsed ? 58 : (root.isCompact ? 136 : 148)
+            return Math.max(collapsed ? 52 : 120, Math.round(base * root.uiScale))
         }
         if (root.studioModeFacade.activeMode === 2) {
-            return 60
+            return Math.max(52, Math.round(60 * root.uiScale))
         }
         return 0
     }
 
     readonly property int contextualBottomMargin: {
         if (root.isCompact) {
-            const phoneBarHeight = (root.topBarFacade && root.topBarFacade.canvasOnly) ? 0 : (64 + 8)
+            const phoneBarHeight = (root.topBarFacade && root.topBarFacade.canvasOnly)
+                ? 0
+                : (Math.max(56, Math.round(64 * root.uiScale)) + 8)
             const dockHeight = root.activeModeDockHeight > 0 ? (root.activeModeDockHeight + 12) : 0
             return phoneBarHeight + dockHeight + 12
         }
@@ -122,6 +128,7 @@ Item {
         timelineFacade: root.timelineFacade
         comicFacade: root.comicFacade
         toolOptionsFacade: root.toolOptionsFacade
+        uiScale: root.uiScale
     }
 
     // Compact Phone Top Micro-Bar (< 600dp) so Gallery, Mode Switch, Tool Options, and Actions stay reachable
@@ -243,6 +250,7 @@ Item {
         facade: root.thumbSidebarFacade
         timelineFacade: root.timelineFacade
         animationMode: root.studioModeFacade ? (root.studioModeFacade.activeMode === 1) : false
+        uiScale: root.uiScale
     }
 
     // Compact Phone Bottom Toolbar (< 600dp)
@@ -257,6 +265,7 @@ Item {
         studioModeFacade: root.studioModeFacade
         timelineFacade: root.timelineFacade
         comicFacade: root.comicFacade
+        uiScale: root.uiScale
     }
 
     // Contextual Selection Bar
@@ -267,6 +276,7 @@ Item {
         anchors.bottomMargin: root.contextualBottomMargin
         Behavior on anchors.bottomMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
         selectionFacade: root.selectionFacade
+        uiScale: root.uiScale
     }
 
     // Contextual Transform Bar
@@ -277,6 +287,7 @@ Item {
         anchors.bottomMargin: root.contextualBottomMargin
         Behavior on anchors.bottomMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
         transformFacade: root.transformFacade
+        uiScale: root.uiScale
     }
 
     // Color-Drop Live Threshold Overlay
@@ -306,6 +317,7 @@ Item {
         actionsFacade: root.actionsFacade
         legacyDialogBridge: root.legacyDialogBridge
         toolOptionsFacade: root.toolOptionsFacade
+        uiScale: root.uiScale
     }
 
     AdjustmentsPopover {
@@ -328,8 +340,8 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 8
-        anchors.bottomMargin: root.isCompact ? 80 : 12
-        height: animLoader.item ? animLoader.item.height : (root.isCompact ? 136 : 148)
+        anchors.bottomMargin: root.isCompact ? (Math.max(56, Math.round(64 * root.uiScale)) + 16) : 12
+        height: animLoader.item ? animLoader.item.height : Math.max(120, Math.round((root.isCompact ? 136 : 148) * root.uiScale))
         opacity: shown ? 1.0 : 0.0
         visible: opacity > 0.01
         enabled: shown
@@ -347,6 +359,7 @@ Item {
                 AnimationTimelineDock {
                     timelineFacade: root.timelineFacade
                     legacyDialogBridge: root.legacyDialogBridge
+                    uiScale: root.uiScale
                 }
             }
         }
@@ -360,9 +373,9 @@ Item {
                                       && !(root.topBarFacade && root.topBarFacade.canvasOnly)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.isCompact ? 80 : 12
+        anchors.bottomMargin: root.isCompact ? (Math.max(56, Math.round(64 * root.uiScale)) + 16) : 12
         width: comicLoader.item ? comicLoader.item.width : 0
-        height: 60
+        height: Math.max(52, Math.round(60 * root.uiScale))
         opacity: shown ? 1.0 : 0.0
         visible: opacity > 0.01
         enabled: shown
@@ -379,6 +392,7 @@ Item {
             sourceComponent: Component {
                 ComicModePill {
                     comicFacade: root.comicFacade
+                    uiScale: root.uiScale
                 }
             }
         }

@@ -25,6 +25,7 @@ class KisActionsFacade : public QObject
     Q_PROPERTY(bool transparentBackground READ transparentBackground WRITE setTransparentBackground NOTIFY transparentBackgroundChanged)
     Q_PROPERTY(bool sidebarOnRight READ sidebarOnRight WRITE setSidebarOnRight NOTIFY sidebarOnRightChanged)
     Q_PROPERTY(bool touchGesturesEnabled READ touchGesturesEnabled WRITE setTouchGesturesEnabled NOTIFY touchGesturesEnabledChanged)
+    Q_PROPERTY(double uiScale READ uiScale WRITE setUiScale NOTIFY uiScaleChanged)
 
 public:
     explicit KisActionsFacade(QObject *parent = nullptr);
@@ -53,6 +54,9 @@ public:
 
     bool touchGesturesEnabled() const;
     void setTouchGesturesEnabled(bool enabled);
+
+    double uiScale() const;
+    Q_INVOKABLE void setUiScale(double scale);
 
     /** @brief Requests opening the Crop/Resize canvas dialog. */
     Q_INVOKABLE void requestCropResize();
@@ -87,6 +91,7 @@ Q_SIGNALS:
     void transparentBackgroundChanged();
     void sidebarOnRightChanged();
     void touchGesturesEnabledChanged();
+    void uiScaleChanged();
 
     void sigCropResizeRequested();
     void sigFlipHorizontalRequested();
@@ -104,6 +109,7 @@ private:
     bool m_transparentBackground = false;
     bool m_sidebarOnRight = false;
     bool m_touchGesturesEnabled = true;
+    double m_uiScale = 1.0;
 };
 
 #endif // KIS_ACTIONS_FACADE_H

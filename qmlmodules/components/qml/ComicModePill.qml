@@ -15,14 +15,15 @@ Rectangle {
     id: root
 
     property var comicFacade: null
-    readonly property int minTouch: 44
+    property real uiScale: 1.0
+    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property color colorSurfacePopover: "#E61C1C22"
     readonly property color colorSurfaceCard: "#F22A2A32"
     readonly property color colorHairline: "#1AFFFFFF"
     readonly property color colorTextPrimary: "#F4F4F8"
     readonly property color colorAccent: "#4DA3FF"
 
-    height: 60
+    height: Math.max(52, Math.round(60 * uiScale))
     radius: 18
     color: colorSurfacePopover
     border.width: 1
