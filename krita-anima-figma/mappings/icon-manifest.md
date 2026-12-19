@@ -46,7 +46,7 @@ then. QML tints every icon dynamically:
 | `select-free` | Free selection |
 | `select-rect` | Rectangular selection |
 | `select-ellipse` | Elliptical selection |
-| `select-auto` | Contiguous / auto select |
+| `select-auto` | Automatic (color-based) selection |
 | `select-invert` | Invert selection |
 | `select-feather` | Feather / grow-shrink |
 | `copy` | Copy |
@@ -97,3 +97,17 @@ then. QML tints every icon dynamically:
 | `panel-cut` | Comic panel tool | `Panels` / `Pnl` |
 | `balloon` | Comic text balloon tool | `T` |
 | `colorize-mask` | Comic fill / colorize | `F` |
+
+## Missing-core-fixes icons (Batch 14 spec — `missing-features-figma-spec.md`)
+| Icon name | Slot | Planned fallback |
+|---|---|---|
+| `save` | Save row in Actions popover | `⇩` |
+| `rotate-cw` | Rotate canvas 90° CW | `⟳` |
+| `rotate-ccw` | Rotate canvas 90° CCW | `⟲` |
+| `reset-rotation` | Reset canvas rotation | `0°` |
+| `mask-add` | Add paint/filter/transform mask | `+M` |
+| `inherit-alpha` | Inherit Alpha toggle (LayersDrawer) | `α↧` |
+| `select-contiguous` | Contiguous selection mode chip | `⬛` |
+| `frame-delete` | Delete current frame (timeline) | `⌫` |
+| `exit-fullscreen` | Canvas-only recovery pill | `Exit` |
+| `brush-library` | Brush preset chip (TopBar + phone) | `🖌` |
