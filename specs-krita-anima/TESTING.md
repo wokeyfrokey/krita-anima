@@ -45,6 +45,45 @@ rg -n "Qt::Widgets|Qt\$\{QT_MAJOR_VERSION\}::Widgets|kritawidgets|kritawidgetuti
 - Confirm all new files include a valid SPDX license header (`SPDX-License-Identifier: GPL-3.0-or-later` or matching file convention).
 - Confirm no unintended modifications outside the active milestone scope (`git status`, `git diff --stat`).
 
+### 1.6 UI Gates & 3-File Control Contract (run after every UI/token change)
+
+```powershell
+python krita-anima-figma/scripts/sync-figma-tokens.py --check   # G1 token single-source
+python krita-anima-figma/scripts/check-ui-parity.py             # G2 hex/icons/styling/hit targets
+"C:\Program Files\Git\bin\bash.exe" krita-anima-figma/scripts/upstream-check.sh  # G3 Qt6 gating/leakage
+python krita-anima-figma/scripts/check-facade-contract.py       # G4 QML <-> MockData <-> C++ facades
+```
+
+All four must exit `0` (G2 warnings — unlisted hex, sub-44 targets — are triage
+items, not blockers; drive them to zero before closing a UI batch). When adding
+a new interactive control, follow the contract in [`AGENTS.md`](../AGENTS.md):
+QML null-safe `facade` property → identically named `MockData.qml` mirror
+(test in `auto-preview.bat` first) → matching `Kis*Facade.{h,cpp}` inside the
+Qt 6 CMake block + `FACADE_TO_CLASS` entry in `check-facade-contract.py`.
+
+### 1.7 Unwired MockData Controls — Qt 6 Integration Watchlist
+
+MockData mirrors that currently have **no C++ counterpart** (fine in preview,
+must be wired or removed during real integration):
+
+| MockData member | Role today | C++ follow-up |
+| :--- | :--- | :--- |
+| `toastHandler` | JS function stub logging `[Toast] …` for `StatusToast` | Replace with a real notification bridge (e.g. invokable on `KisActionsFacade`) that forwards to the platform toast/snackbar path |
+| `canvasPresets` | Static preset list feeding `GalleryScreen` mock data | Fold into `KisGalleryModel` (recent-projects / preset provider) — no separate facade |
+
+Also tracked for the same integration pass:
+
+- **Property-level parity:** G4 verifies facade *names*; during C++ wiring,
+  diff each consumer's used properties/signals/invokables against the matching
+  `Kis*Facade.h` member by member (aliases like `menuFacade` →
+  `radialMenuFacade` are resolved by G4, keep them updated).
+- **Export visibility (Batch 13 audit):** `kritaqmlcomponents` has no export
+  header; keep libs/ui wiring QML-engine-side (`QQmlComponent` / context
+  properties). Direct C++ instantiation requires
+  `generate_export_header` + `QT_EXPORT_CLASS` **and** breaking the
+  `kritaqmlcomponents → kritaui` dependency to avoid a DLL cycle — see
+  `FIGMA_MCP_SETUP.md` / Batch 13 notes.
+
 ---
 
 ## 2. MVP Go/No-Go Performance Gate (End of Phase 2)

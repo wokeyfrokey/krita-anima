@@ -4,7 +4,10 @@
 
 Checks:
   1. Raw unstyled Button / Slider / Switch controls without background/indicator/handle.
-  2. Canonical token hex colors hardcoded outside AnimaTokens.qml.
+  2. Hardcoded hex colors outside AnimaTokens.qml (Rule: all colors flow through
+     kis-theme-tokens.json -> sync-figma-tokens.py -> AnimaTokens.*). Canonical
+     token matches are errors; any other quoted literal is a warning (it means a
+     Figma value was never promoted to the JSON token source).
   3. AnimaIcon iconName entries missing from krita-anima-figma/mappings/icon-manifest.md.
   4. Interactive PillButton / Button controls with explicit hit targets < 44px.
 """
@@ -90,6 +93,7 @@ def main() -> int:
 
     raw_controls: list[str] = []
     canonical_hex_hits: list[str] = []
+    foreign_hex_hits: list[str] = []
     missing_icons: list[str] = []
     small_targets: list[str] = []
 
@@ -107,12 +111,14 @@ def main() -> int:
                 if not has_style:
                     raw_controls.append(f"{rel}:{line_no} unstyled {ctrl}")
 
-        # 2. Canonical token hex colors hardcoded outside AnimaTokens.qml
+        # 2. Hardcoded hex colors (canonical == error, unlisted == warning).
         for m in hex_re.finditer(code):
             hx = m.group(1).upper()
+            line_no = code[: m.start()].count("\n") + 1
             if hx in canonical_hexes:
-                line_no = code[: m.start()].count("\n") + 1
                 canonical_hex_hits.append(f"{rel}:{line_no} {hx} -> AnimaTokens.{canonical_hexes[hx]}")
+            else:
+                foreign_hex_hits.append(f"{rel}:{line_no} {hx} (not in kis-theme-tokens.json)")
 
         # 3. AnimaIcon iconName missing from icon-manifest.md
         for m in icon_re.finditer(code):
@@ -137,6 +143,9 @@ def main() -> int:
     print(f"2. Hardcoded canonical token hex : {len(canonical_hex_hits)}")
     for item in canonical_hex_hits:
         print(f"   - {item}")
+    print(f"2b. Hardcoded unlisted hex       : {len(foreign_hex_hits)}")
+    for item in foreign_hex_hits:
+        print(f"   - {item}")
     print(f"3. Missing icon-manifest entries : {len(missing_icons)}")
     for item in missing_icons:
         print(f"   - {item}")
@@ -145,7 +154,8 @@ def main() -> int:
         print(f"   - {item}")
 
     errors = len(raw_controls) + len(canonical_hex_hits) + len(missing_icons)
-    print(f"=== Summary: {errors} error(s), {len(small_targets)} warning(s) ===")
+    warnings = len(small_targets) + len(foreign_hex_hits)
+    print(f"=== Summary: {errors} error(s), {warnings} warning(s) ===")
     return 1 if errors else 0
 
 
