@@ -29,7 +29,7 @@ class AnimaFeatureFlags : public QObject
 
 public:
     static constexpr bool kDefaultEnableAnimaShell = true;
-    static constexpr bool kDefaultEnableV2Modes = false;
+    static constexpr bool kDefaultEnableV2Modes = true;
     static constexpr bool kDefaultEnableCloudSync = false;
     static constexpr bool kDefaultEnableLegacyDialogBridge = true;
 

@@ -14,6 +14,8 @@ Item {
     id: root
 
     property var facade: null
+    property var timelineFacade: null
+    property bool animationMode: false
     readonly property bool alignRight: facade ? facade.alignRight : false
     readonly property int minTouch: 48
     readonly property color colorSurfaceChrome: "#C716161A"
@@ -42,7 +44,7 @@ Item {
             anchors.centerIn: parent
             spacing: 8
 
-            // Top vertical slider: Brush Size
+            // Top vertical slider: Brush Size (always pinned)
             Slider {
                 id: sizeSlider
                 orientation: Qt.Vertical
@@ -59,26 +61,30 @@ Item {
                 }
             }
 
-            // Middle square button (48dp): Quick Eyedropper
+            // Middle square button (48dp): Play/Pause in Animation Mode, Eyedropper otherwise
             Button {
-                id: eyedropperButton
-                text: qsTr("◉")
+                id: middleButton
+                text: root.animationMode
+                      ? ((root.timelineFacade && root.timelineFacade.playing) ? qsTr("⏸") : qsTr("▶"))
+                      : qsTr("◉")
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
-                Accessible.name: qsTr("Eyedropper")
+                Accessible.name: root.animationMode ? qsTr("Play or Pause") : qsTr("Eyedropper")
                 onClicked: {
-                    if (root.facade) {
+                    if (root.animationMode && root.timelineFacade) {
+                        root.timelineFacade.togglePlay()
+                    } else if (root.facade) {
                         root.facade.triggerEyedropper()
                     }
                 }
                 background: Rectangle {
                     radius: 12
-                    color: eyedropperButton.pressed ? "#444DA3FF" : "#26FFFFFF"
+                    color: middleButton.pressed ? "#444DA3FF" : (root.animationMode ? "#384DA3FF" : "#26FFFFFF")
                     border.width: 1
                     border.color: root.colorHairline
                 }
                 contentItem: Label {
-                    text: eyedropperButton.text
+                    text: middleButton.text
                     color: root.colorTextPrimary
                     font.pixelSize: 18
                     horizontalAlignment: Text.AlignHCenter
@@ -86,7 +92,7 @@ Item {
                 }
             }
 
-            // Bottom vertical slider: Brush Opacity
+            // Bottom vertical slider: Brush Opacity (always pinned)
             Slider {
                 id: opacitySlider
                 orientation: Qt.Vertical
@@ -104,16 +110,18 @@ Item {
                 }
             }
 
-            // Undo / Redo backup buttons
+            // Undo / Prev Frame
             Button {
                 id: undoButton
-                text: qsTr("↶")
-                enabled: root.facade ? root.facade.canUndo : false
+                text: root.animationMode ? qsTr("⏮") : qsTr("↶")
+                enabled: root.animationMode ? (root.timelineFacade !== null) : (root.facade ? root.facade.canUndo : false)
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
-                Accessible.name: qsTr("Undo")
+                Accessible.name: root.animationMode ? qsTr("Previous Frame") : qsTr("Undo")
                 onClicked: {
-                    if (root.facade) {
+                    if (root.animationMode && root.timelineFacade) {
+                        root.timelineFacade.prevFrame()
+                    } else if (root.facade) {
                         root.facade.undo()
                     }
                 }
@@ -124,21 +132,24 @@ Item {
                 contentItem: Label {
                     text: undoButton.text
                     color: undoButton.enabled ? root.colorTextPrimary : "#626470"
-                    font.pixelSize: 20
+                    font.pixelSize: root.animationMode ? 16 : 20
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
             }
 
+            // Redo / Next Frame
             Button {
                 id: redoButton
-                text: qsTr("↷")
-                enabled: root.facade ? root.facade.canRedo : false
+                text: root.animationMode ? qsTr("⏭") : qsTr("↷")
+                enabled: root.animationMode ? (root.timelineFacade !== null) : (root.facade ? root.facade.canRedo : false)
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
-                Accessible.name: qsTr("Redo")
+                Accessible.name: root.animationMode ? qsTr("Next Frame") : qsTr("Redo")
                 onClicked: {
-                    if (root.facade) {
+                    if (root.animationMode && root.timelineFacade) {
+                        root.timelineFacade.nextFrame()
+                    } else if (root.facade) {
                         root.facade.redo()
                     }
                 }
@@ -149,7 +160,7 @@ Item {
                 contentItem: Label {
                     text: redoButton.text
                     color: redoButton.enabled ? root.colorTextPrimary : "#626470"
-                    font.pixelSize: 20
+                    font.pixelSize: root.animationMode ? 16 : 20
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }

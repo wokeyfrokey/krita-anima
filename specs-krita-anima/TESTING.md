@@ -292,6 +292,19 @@ PASS: krita-anima-figma/figma-mcp-config.json contains no real figd_ tokens
 === Summary: 5 passed, 0 failed ===
 ```
 
+---
+
+## v2.0.0 Track A — 3-Mode Studio (`2026-12-19`, branch `feat/v2.0-three-mode-studio`, tag `v2.0.0-alpha.1`)
+
+- **Modes:** `Illustration` (default) · `Animation` (Filmstrip Timeline + Onion Skin popover + `ThumbSidebar` transport swap) · `Comic` (Contextual pill: Panel Cut, Node Edit, Balloon, Halftone, Assistants toggle, Colorize Mask Update/Convert).
+- **Flags:** `AnimaFeatureFlags::kDefaultEnableV2Modes = true` and `KisStudioModeFacade::m_v2ModesEnabled = true`.
+- **Static Checks:** `upstream-check.sh` **5/5 PASS**, all new interactive controls `>= 44dp`, all new QML files have `Behavior`/`Transition` animations.
+- **Desktop Preview:**
+  ```bash
+  qml6 -I krita-anima-figma/preview krita-anima-figma/preview/MockLauncher.qml
+  ```
+
+
 
 
 

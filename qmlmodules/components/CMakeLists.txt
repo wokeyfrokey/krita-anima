@@ -60,6 +60,10 @@ if (QT_MAJOR_VERSION STREQUAL "6")
             AnimaBrushKeys.h
             AnimaFeatureFlags.h
             CloudSyncProvider.h
+            KisAnimationTimelineFacade.cpp
+            KisAnimationTimelineFacade.h
+            KisComicModeFacade.cpp
+            KisComicModeFacade.h
 
     )
 
@@ -183,6 +187,8 @@ if (QT_MAJOR_VERSION STREQUAL "6")
         qml/PhoneBottomBar.qml
         qml/AnimaCanvasShell.qml
         qml/ToolOptionsPopover.qml
+        qml/AnimationTimelineDock.qml
+        qml/ComicModePill.qml
     )
     target_link_libraries(kritaqmlcomponents
         PRIVATE

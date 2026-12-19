@@ -6,17 +6,25 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 /**
- * Floating translucent TopBar for v1.0.0 Core UI (Tablet / Expanded mode).
- * Left cluster: Gallery, Actions, Adjustments, Selection, Transform.
- * Right cluster: Brush, Smudge, Eraser, Layers, Active Color dot.
+ * Floating translucent TopBar for v2.0.0 3-Mode Studio (Tablet / Expanded mode).
+ * Includes a frosted-glass Mode Switcher Pill (Illustration | Animation | Comic)
+ * next to Gallery and morphs left/right clusters cleanly with zero document reload.
  * Empty gap between clusters passes all events straight through to the canvas.
  */
 Item {
     id: root
 
     property var facade: null
+    property var studioModeFacade: null
+    property var timelineFacade: null
+    property var comicFacade: null
+
     readonly property int minTouch: 48
+    readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
+    readonly property bool modesEnabled: studioModeFacade ? studioModeFacade.v2ModesEnabled : false
+    readonly property string modeLabel: activeMode === 1 ? qsTr("Anim") : (activeMode === 2 ? qsTr("Comic") : qsTr("Draw"))
     readonly property color colorSurfaceChrome: "#C716161A"
+    readonly property color colorSurfacePopover: "#E61C1C22"
     readonly property color colorHairline: "#1AFFFFFF"
     readonly property color colorTextPrimary: "#F4F4F8"
     readonly property color colorAccent: "#4DA3FF"
@@ -47,30 +55,141 @@ Item {
             anchors.centerIn: parent
             spacing: 2
 
+            // Gallery
+            Button {
+                implicitHeight: root.minTouch
+                implicitWidth: Math.max(root.minTouch, galLbl.implicitWidth + 16)
+                Accessible.name: qsTr("Gallery")
+                onClicked: if (root.facade) root.facade.requestGallery()
+                background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : "transparent" }
+                contentItem: Label { id: galLbl; text: qsTr("Gallery"); color: root.colorTextPrimary; font.pixelSize: 13; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+            }
+
+            // Frosted-glass Mode Switcher Pill (Illustration | Animation | Comic)
+            Button {
+                id: modePill
+                visible: root.modesEnabled
+                implicitHeight: 44
+                implicitWidth: Math.max(76, modeLbl.implicitWidth + 24)
+                Accessible.name: qsTr("Switch Studio Mode")
+                onClicked: modeMenu.open()
+                background: Rectangle {
+                    radius: 22
+                    color: parent.pressed ? "#444DA3FF" : "#2E4DA3FF"
+                    border.width: 1
+                    border.color: root.colorAccent
+                }
+                contentItem: Label {
+                    id: modeLbl
+                    text: root.modeLabel + " ▾"
+                    color: root.colorTextPrimary
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                Popup {
+                    id: modeMenu
+                    y: parent.height + 6
+                    width: 176
+                    padding: 6
+                    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+                    enter: Transition {
+                        ParallelAnimation {
+                            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 140; easing.type: Easing.OutCubic }
+                            NumberAnimation { property: "scale"; from: 0.95; to: 1.0; duration: 140; easing.type: Easing.OutCubic }
+                        }
+                    }
+                    exit: Transition {
+                        ParallelAnimation {
+                            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 120; easing.type: Easing.OutCubic }
+                            NumberAnimation { property: "scale"; from: 1.0; to: 0.95; duration: 120; easing.type: Easing.OutCubic }
+                        }
+                    }
+
+                    background: Rectangle {
+                        radius: 14
+                        color: root.colorSurfacePopover
+                        border.width: 1
+                        border.color: root.colorHairline
+                    }
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        spacing: 4
+
+                        Repeater {
+                            model: [
+                                { id: 0, label: qsTr("Illustration") },
+                                { id: 1, label: qsTr("Animation") },
+                                { id: 2, label: qsTr("Comic") }
+                            ]
+                            delegate: Button {
+                                Layout.fillWidth: true
+                                implicitHeight: 44
+                                readonly property bool isCurr: root.activeMode === modelData.id
+                                onClicked: {
+                                    if (root.studioModeFacade) {
+                                        root.studioModeFacade.activeMode = modelData.id
+                                    }
+                                    modeMenu.close()
+                                }
+                                background: Rectangle {
+                                    radius: 10
+                                    color: parent.isCurr ? "#384DA3FF" : "transparent"
+                                }
+                                contentItem: Label {
+                                    text: modelData.label
+                                    color: parent.isCurr ? root.colorAccent : root.colorTextPrimary
+                                    font.pixelSize: 13
+                                    font.weight: parent.isCurr ? Font.DemiBold : Font.Normal
+                                    verticalAlignment: Text.AlignVCenter
+                                    leftPadding: 10
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Mode-aware middle-left actions
             Repeater {
-                model: [
-                    { id: "gallery",     label: qsTr("Gallery") },
-                    { id: "actions",     label: qsTr("Actions") },
-                    { id: "adjustments", label: qsTr("Adjust") },
-                    { id: "selection",   label: qsTr("Select") },
-                    { id: "transform",   label: qsTr("Xform") }
-                ]
+                model: root.activeMode === 1
+                       ? [
+                           { id: "actions",   label: qsTr("Actions") },
+                           { id: "onion",     label: qsTr("Onion") },
+                           { id: "selection", label: qsTr("Select") },
+                           { id: "transform", label: qsTr("Xform") }
+                         ]
+                       : (root.activeMode === 2
+                          ? [
+                              { id: "actions",   label: qsTr("Actions") },
+                              { id: "panels",    label: qsTr("Panels") },
+                              { id: "selection", label: qsTr("Select") },
+                              { id: "transform", label: qsTr("Xform") }
+                            ]
+                          : [
+                              { id: "actions",     label: qsTr("Actions") },
+                              { id: "adjustments", label: qsTr("Adjust") },
+                              { id: "selection",   label: qsTr("Select") },
+                              { id: "transform",   label: qsTr("Xform") }
+                            ])
                 delegate: Button {
                     implicitHeight: root.minTouch
-                    implicitWidth: Math.max(root.minTouch, labelItem.implicitWidth + 18)
+                    implicitWidth: Math.max(root.minTouch, labelItem.implicitWidth + 16)
                     Accessible.name: modelData.label
                     onClicked: {
                         if (!root.facade) return
-                        if (modelData.id === "gallery") root.facade.requestGallery()
-                        else if (modelData.id === "actions") root.facade.toggleActions()
+                        if (modelData.id === "actions") root.facade.toggleActions()
                         else if (modelData.id === "adjustments") root.facade.toggleAdjustments()
+                        else if (modelData.id === "onion" && root.timelineFacade) root.timelineFacade.toggleOnionSkinPopover()
+                        else if (modelData.id === "panels" && root.comicFacade) root.comicFacade.selectTool("panel_cut")
                         else if (modelData.id === "selection") root.facade.toggleSelection()
                         else if (modelData.id === "transform") root.facade.toggleTransform()
                     }
-                    background: Rectangle {
-                        radius: 12
-                        color: parent.pressed ? "#334DA3FF" : "transparent"
-                    }
+                    background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : "transparent" }
                     contentItem: Label {
                         id: labelItem
                         text: modelData.label
@@ -84,7 +203,7 @@ Item {
         }
     }
 
-    // Right cluster
+    // Right cluster (mode-aware)
     Rectangle {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
@@ -103,18 +222,36 @@ Item {
             spacing: 4
 
             Repeater {
-                model: [
-                    { id: "brush",  text: qsTr("B"), name: qsTr("Brush") },
-                    { id: "smudge", text: qsTr("S"), name: qsTr("Smudge") },
-                    { id: "eraser", text: qsTr("E"), name: qsTr("Eraser") }
-                ]
+                model: root.activeMode === 1
+                       ? [
+                           { id: "brush",   text: qsTr("B"),  name: qsTr("Brush") },
+                           { id: "eraser",  text: qsTr("E"),  name: qsTr("Eraser") },
+                           { id: "add_key", text: qsTr("+K"), name: qsTr("Add Keyframe") }
+                         ]
+                       : (root.activeMode === 2
+                          ? [
+                              { id: "brush",   text: qsTr("I"), name: qsTr("Ink Brush") },
+                              { id: "fill",    text: qsTr("F"), name: qsTr("Fill / Colorize") },
+                              { id: "balloon", text: qsTr("T"), name: qsTr("Text / Balloon") }
+                            ]
+                          : [
+                              { id: "brush",  text: qsTr("B"), name: qsTr("Brush") },
+                              { id: "smudge", text: qsTr("S"), name: qsTr("Smudge") },
+                              { id: "eraser", text: qsTr("E"), name: qsTr("Eraser") }
+                            ])
                 delegate: Button {
                     readonly property bool active: root.facade && root.facade.activeTool === modelData.id
                     implicitWidth: root.minTouch
                     implicitHeight: root.minTouch
                     Accessible.name: modelData.name
                     onClicked: {
-                        if (root.facade) {
+                        if (modelData.id === "add_key" && root.timelineFacade) {
+                            root.timelineFacade.addBlankFrame()
+                        } else if (modelData.id === "fill" && root.comicFacade) {
+                            root.comicFacade.updateColorizeMask()
+                        } else if (modelData.id === "balloon" && root.comicFacade) {
+                            root.comicFacade.selectTool("text_balloon")
+                        } else if (root.facade) {
                             root.facade.activateTool(modelData.id)
                         }
                     }
@@ -125,7 +262,7 @@ Item {
                     contentItem: Label {
                         text: modelData.text
                         color: parent.active ? root.colorAccent : root.colorTextPrimary
-                        font.pixelSize: 15
+                        font.pixelSize: 14
                         font.weight: Font.DemiBold
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -137,35 +274,16 @@ Item {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 Accessible.name: qsTr("Layers")
-                onClicked: {
-                    if (root.facade) {
-                        root.facade.toggleLayers()
-                    }
-                }
-                background: Rectangle {
-                    radius: 12
-                    color: parent.pressed ? "#334DA3FF" : "transparent"
-                }
-                contentItem: Label {
-                    text: qsTr("L")
-                    color: root.colorTextPrimary
-                    font.pixelSize: 15
-                    font.weight: Font.DemiBold
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
+                onClicked: if (root.facade) root.facade.toggleLayers()
+                background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : "transparent" }
+                contentItem: Label { text: qsTr("L"); color: root.colorTextPrimary; font.pixelSize: 15; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
             }
 
-            // Active color dot (>= 48dp hit target)
             Button {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
                 Accessible.name: qsTr("Active Color")
-                onClicked: {
-                    if (root.facade) {
-                        root.facade.toggleColor()
-                    }
-                }
+                onClicked: if (root.facade) root.facade.toggleColor()
                 background: Rectangle { color: "transparent" }
                 contentItem: Item {
                     Rectangle {

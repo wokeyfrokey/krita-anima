@@ -140,6 +140,24 @@ ApplicationWindow {
                         text: qsTr("Tool Options")
                         onClicked: MockData.toolOptionsFacade.popoverOpen = !MockData.toolOptionsFacade.popoverOpen
                     }
+
+                    Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
+
+                    Button {
+                        text: qsTr("Illustration")
+                        highlighted: MockData.studioModeFacade.activeMode === 0
+                        onClicked: MockData.studioModeFacade.activeMode = 0
+                    }
+                    Button {
+                        text: qsTr("Animation")
+                        highlighted: MockData.studioModeFacade.activeMode === 1
+                        onClicked: MockData.studioModeFacade.activeMode = 1
+                    }
+                    Button {
+                        text: qsTr("Comic")
+                        highlighted: MockData.studioModeFacade.activeMode === 2
+                        onClicked: MockData.studioModeFacade.activeMode = 2
+                    }
                 }
             }
         }
@@ -224,6 +242,8 @@ ApplicationWindow {
                             legacyDialogBridge: MockData.legacyDialogBridge
                             toolOptionsFacade: MockData.toolOptionsFacade
                             studioModeFacade: MockData.studioModeFacade
+                            timelineFacade: MockData.timelineFacade
+                            comicFacade: MockData.comicFacade
                         }
                     }
                 }

@@ -46,7 +46,7 @@ Q_SIGNALS:
 
 private:
     StudioMode m_activeMode = StudioMode::Illustration;
-    bool m_v2ModesEnabled = false;
+    bool m_v2ModesEnabled = true;
 };
 
 #endif // KIS_STUDIO_MODE_FACADE_H

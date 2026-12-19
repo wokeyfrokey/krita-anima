@@ -28,7 +28,7 @@ lines = cmake_path.read_text().splitlines()
 qt6_depth = 0
 stack = []
 bad = []
-anima_pat = re.compile(r"(AnimaFeatureFlags|AnimaBrushKeys|CloudSyncProvider|KisLegacyDialogBridge|KisToolOptionsFacade|KisStudioModeFacade|KisTopBarFacade|KisActionsFacade|KisAdjustmentsFacade|KisSelectionBarFacade|KisTransformBarFacade|KisBrushLibraryModel|KisColorStudioFacade|KisRadialMenuFacade|KisEyedropperLoupeFacade|BrushLibraryPopover|ColorStudioPopover|RadialQuickMenu|EyedropperLoupe|TopBar|ActionsPopover|AdjustmentsPopover|SelectionBar|TransformBar|ColorDropOverlay|StatusToast|PhoneBottomBar|AnimaCanvasShell|ToolOptionsPopover)")
+anima_pat = re.compile(r"(AnimaFeatureFlags|AnimaBrushKeys|CloudSyncProvider|KisLegacyDialogBridge|KisToolOptionsFacade|KisStudioModeFacade|KisAnimationTimelineFacade|KisComicModeFacade|KisTopBarFacade|KisActionsFacade|KisAdjustmentsFacade|KisSelectionBarFacade|KisTransformBarFacade|KisBrushLibraryModel|KisColorStudioFacade|KisRadialMenuFacade|KisEyedropperLoupeFacade|BrushLibraryPopover|ColorStudioPopover|RadialQuickMenu|EyedropperLoupe|TopBar|ActionsPopover|AdjustmentsPopover|SelectionBar|TransformBar|ColorDropOverlay|StatusToast|PhoneBottomBar|AnimaCanvasShell|ToolOptionsPopover|AnimationTimelineDock|ComicModePill)")
 
 for idx, line in enumerate(lines, 1):
     stripped = line.strip()

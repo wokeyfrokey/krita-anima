@@ -33,6 +33,8 @@ Item {
     property var legacyDialogBridge: null
     property var toolOptionsFacade: null
     property var studioModeFacade: null
+    property var timelineFacade: null
+    property var comicFacade: null
 
     // Color-Drop state forwarded from top bar drag gesture
     property alias colorDropActive: colorDropOverlay.active
@@ -52,6 +54,7 @@ Item {
         if (brushModel) brushModel.dismissOnCanvasTouch()
         if (colorFacade) colorFacade.dismissOnCanvasTouch()
         if (radialMenuFacade) radialMenuFacade.dismiss()
+        if (timelineFacade) timelineFacade.onionSkinOpen = false
     }
 
     // Floating TopBar (expanded tablet/desktop mode)
@@ -63,6 +66,9 @@ Item {
         anchors.right: parent.right
         anchors.topMargin: 8
         facade: root.topBarFacade
+        studioModeFacade: root.studioModeFacade
+        timelineFacade: root.timelineFacade
+        comicFacade: root.comicFacade
     }
 
     // Flippable Edge Thumb Sidebar (expanded tablet/desktop mode)
@@ -71,6 +77,8 @@ Item {
         visible: !root.isCompact && !(root.topBarFacade && root.topBarFacade.canvasOnly)
         anchors.fill: parent
         facade: root.thumbSidebarFacade
+        timelineFacade: root.timelineFacade
+        animationMode: root.studioModeFacade ? (root.studioModeFacade.activeMode === 1) : false
     }
 
     // Compact Phone Bottom Toolbar (< 600dp)
@@ -89,7 +97,7 @@ Item {
         id: selectionBar
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.isCompact ? 80 : 18
+        anchors.bottomMargin: root.isCompact ? 80 : ((animationModeSlot.active && root.timelineFacade && !root.timelineFacade.collapsed) ? 166 : 18)
         selectionFacade: root.selectionFacade
     }
 
@@ -98,7 +106,7 @@ Item {
         id: transformBar
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.isCompact ? 80 : 18
+        anchors.bottomMargin: root.isCompact ? 80 : ((animationModeSlot.active && root.timelineFacade && !root.timelineFacade.collapsed) ? 166 : 18)
         transformFacade: root.transformFacade
     }
 
@@ -140,24 +148,37 @@ Item {
         toolOptionsFacade: root.toolOptionsFacade
     }
 
-    // Reserved v2.0.0 bottom contextual slot for Animation mode (hidden while v2ModesEnabled === false)
+    // v2.0.0 bottom contextual slot for Animation Mode (Filmstrip Timeline)
     Loader {
         id: animationModeSlot
         active: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled && root.studioModeFacade.activeMode === 1
-        visible: active
+        visible: active && !(root.topBarFacade && root.topBarFacade.canvasOnly)
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+        anchors.margins: 8
+        anchors.bottomMargin: root.isCompact ? 80 : 12
+        sourceComponent: Component {
+            AnimationTimelineDock {
+                timelineFacade: root.timelineFacade
+                legacyDialogBridge: root.legacyDialogBridge
+            }
+        }
     }
 
-    // Reserved v2.0.0 bottom contextual slot for Comic mode (hidden while v2ModesEnabled === false)
+    // v2.0.0 bottom contextual slot for Comic Mode (Contextual Pill)
     Loader {
         id: comicModeSlot
         active: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled && root.studioModeFacade.activeMode === 2
-        visible: active
-        anchors.left: parent.left
-        anchors.right: parent.right
+        visible: active && !(root.topBarFacade && root.topBarFacade.canvasOnly)
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: root.isCompact ? 80 : 12
+        sourceComponent: Component {
+            ComicModePill {
+                comicFacade: root.comicFacade
+            }
+        }
     }
 
     BrushLibraryPopover {

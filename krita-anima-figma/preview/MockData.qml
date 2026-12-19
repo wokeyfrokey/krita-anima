@@ -351,6 +351,54 @@ QtObject {
 
     property QtObject studioModeFacade: QtObject {
         property int activeMode: 0 // 0 = Illustration, 1 = Animation, 2 = Comic
-        property bool v2ModesEnabled: false
+        property bool v2ModesEnabled: true
+    }
+
+    property QtObject timelineFacade: QtObject {
+        property int currentFrame: 0
+        property int totalFrames: frames.length
+        property int fps: 12
+        property bool playing: false
+        property bool looping: true
+        property bool collapsed: false
+        property bool onionSkinOpen: false
+        property bool onionSkinEnabled: true
+        property int onionPastFrames: 2
+        property int onionFutureFrames: 1
+        property real onionOpacity: 0.4
+        property bool onionTintEnabled: true
+        property var frames: [
+            { index: 0, isKey: true,  holdSpan: 2, label: "1" },
+            { index: 1, isKey: false, holdSpan: 1, label: "2" },
+            { index: 2, isKey: true,  holdSpan: 1, label: "3" },
+            { index: 3, isKey: true,  holdSpan: 3, label: "4" },
+            { index: 4, isKey: false, holdSpan: 1, label: "5" },
+            { index: 5, isKey: false, holdSpan: 1, label: "6" }
+        ]
+
+        function togglePlay() { playing = !playing; mock.notify(playing ? "Playing" : "Paused") }
+        function prevFrame() { currentFrame = currentFrame > 0 ? currentFrame - 1 : (looping ? frames.length - 1 : 0) }
+        function nextFrame() { currentFrame = (currentFrame + 1 < frames.length) ? currentFrame + 1 : (looping ? 0 : currentFrame) }
+        function addBlankFrame() {
+            const next = frames.slice()
+            next.splice(currentFrame + 1, 0, { index: currentFrame + 1, isKey: true, holdSpan: 1, label: String(currentFrame + 2) })
+            for (let i = 0; i < next.length; i++) next[i] = { index: i, isKey: next[i].isKey, holdSpan: next[i].holdSpan, label: String(i + 1) }
+            frames = next
+            currentFrame++
+            mock.notify("Added Blank Frame")
+        }
+        function duplicateCurrentFrame() { addBlankFrame(); mock.notify("Duplicated Frame") }
+        function cycleFps() { fps = fps === 12 ? 24 : (fps === 24 ? 30 : 12); mock.notify("FPS: " + fps) }
+        function toggleOnionSkinPopover() { onionSkinOpen = !onionSkinOpen }
+    }
+
+    property QtObject comicFacade: QtObject {
+        property string activeComicTool: "panel_cut"
+        property bool assistantsEnabled: false
+        property bool colorizeMaskActive: false
+
+        function selectTool(toolId) { activeComicTool = toolId; mock.notify("Comic Tool: " + toolId) }
+        function updateColorizeMask() { mock.notify("Colorize Mask Updated") }
+        function convertColorizeMaskToPaint() { mock.notify("Converted Colorize Mask to Paint Layer") }
     }
 }
