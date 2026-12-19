@@ -8,7 +8,6 @@
 
 #include <QGlobalStatic>
 #include <QDebug>
-#include <QApplication>
 
 #include <ksharedconfig.h>
 #include <kconfiggroup.h>

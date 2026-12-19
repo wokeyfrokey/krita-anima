@@ -9,7 +9,8 @@
 
 #include <QMimeData>
 #include <QUrl>
-#include <QApplication>
+#include <QGuiApplication>
+#include <QStyleHints>
 #include <QTouchEvent>
 #include <QClipboard>
 #include <QEvent>
@@ -164,7 +165,7 @@ void KoToolProxy::countMultiClick(KoPointerEvent *ev, int eventType)
         d->multiClickGlobalPoint = globalPoint;
     }
 
-    if (d->multiClickCount && d->multiClickTimeStamp.elapsed() < QApplication::doubleClickInterval()) {
+    if (d->multiClickCount && d->multiClickTimeStamp.elapsed() < QGuiApplication::styleHints()->mouseDoubleClickInterval()) {
         // One more multiclick;
         d->multiClickCount++;
     } else {

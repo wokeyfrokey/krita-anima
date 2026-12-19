@@ -33,7 +33,7 @@
 #include <QFile>
 #include <QDomDocument>
 #include <QDomElement>
-#include <QApplication>
+#include <QGuiApplication>
 
 #include <QKeyEvent>
 #include <QInputMethodEvent>

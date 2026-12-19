@@ -199,6 +199,18 @@ Exact read-only counts recorded before Phase 1 modifications:
 | **`KisConfigWidget` / `KisPaintOpConfigWidget` ripple** | `rg -l "KisConfigWidget\|kis_config_widget\.h" libs/ plugins/` | **217 files** (`KisPaintOpConfigWidget`: **16 files**) — intentionally kept in place for compiler-verified follow-up PR |
 | **`kritawidgetutils` in `libs/image/CMakeLists.txt`** | `libs/image/CMakeLists.txt:391` | Retained strictly for remaining `KisIconUtils` + `KisConfigWidget` follow-up |
 
+---
+
+## Phase 3 — PR #4 Verification (`kritaflake`, `2026-12-19`, branch `phase-3/decouple-kritaflake`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **`OpenGLWidgets` in `libs/flake/CMakeLists.txt`** | `rg -n "OpenGLWidgets" libs/flake/CMakeLists.txt` | **PASS — 0 matches** (unused `PRIVATE` link removed) |
+| **Non-test `#include <QApplication>`** | `rg -n "#include\s*<QApplication>" libs/flake/ --glob '!tests/**'` | **PASS — 0 matches** (2 deleted, 2 → `<QCoreApplication>`, 4 → `<QGuiApplication>` + `QStyleHints`) |
+| **Active `QOpenGLWidget` in `libs/flake/` (non-test)** | `rg -n "QOpenGLWidget" libs/flake/ --glob '!tests/**'` | **PASS — 0 code matches** (1 docstring comment at `KoCanvasController.h:51`) |
+| **Compiler-verified follow-ups** | `libs/flake/` (`kritawidgetutils` / `KF::WidgetsAddons`) | `KisKActionCollection` (8 files), `KPageDialog` (`KoShapeController.cpp`), `KisIconUtils` (3 files), `KoShapeConfigWidgetBase` (22 files) |
+
+
 
 
 

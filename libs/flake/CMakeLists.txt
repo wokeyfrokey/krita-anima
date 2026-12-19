@@ -278,6 +278,10 @@ set_target_properties(libraqm PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(kritaflake
     PUBLIC
         kritapigment
+        # Follow-up: remove kritawidgetutils and KF::WidgetsAddons after
+        # compiler-verified decoupling of KisKActionCollection (8 flake refs),
+        # KPageDialog (KoShapeController.cpp), KisIconUtils (3 files), and
+        # KoShapeConfigWidgetBase (22 files).
         kritawidgetutils
         kritacommand
         KF${KF_MAJOR}::WidgetsAddons
@@ -296,13 +300,6 @@ target_link_libraries(kritaflake
         Fontconfig::Fontconfig
         libunibreak::libunibreak
 )
-
-if (QT_MAJOR_VERSION STREQUAL "6")
-target_link_libraries(kritaflake
-    PRIVATE
-        Qt${QT_MAJOR_VERSION}::OpenGLWidgets
-)
-endif()
 
 set_target_properties(kritaflake PROPERTIES
     VERSION ${GENERIC_KRITA_LIB_VERSION} SOVERSION ${GENERIC_KRITA_LIB_SOVERSION}

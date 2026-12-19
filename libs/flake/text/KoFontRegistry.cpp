@@ -7,7 +7,7 @@
 #include "FlakeDebug.h"
 #include "KoCssTextUtils.h"
 
-#include <QApplication>
+#include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
