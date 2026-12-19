@@ -10,7 +10,9 @@
 
 #include <QGuiApplication>
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0) && defined(KRITA_QT_HAS_ANDROID_QPLATFORMSCREEN_DENSITY_ADJUSTMENT)
 #include <qpa/qplatformscreen.h>
+#endif
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #include <QJniObject>
@@ -118,7 +120,7 @@ bool KisAndroidScaling::isHighDpiScalingEnabled()
     // *not* check the config value here, it only applies after a restart.
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     return !qEnvironmentVariableIsSet("QT_ENABLE_HIGHDPI_SCALING")
-        && qgetenv("QT_ENABLE_HIGHDPI_SCALING") != QByteArrayLiteral("0");
+        || qgetenv("QT_ENABLE_HIGHDPI_SCALING") != QByteArrayLiteral("0");
 #else
     return QCoreApplication::testAttribute(Qt::AA_EnableHighDpiScaling)
         && !QCoreApplication::testAttribute(Qt::AA_DisableHighDpiScaling);
@@ -143,6 +145,7 @@ qreal KisAndroidScaling::getValidInitialScale(KisConfig &cfg) const
 
 void KisAndroidScaling::setPrimaryScreenScale(qreal scale)
 {
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0) && defined(KRITA_QT_HAS_ANDROID_QPLATFORMSCREEN_DENSITY_ADJUSTMENT)
     if (m_initialPrimaryScreenDevicePixelRatio > 0.0) {
         QScreen *screen = m_initialPrimaryScreen.data();
         if (screen) {
@@ -157,6 +160,11 @@ void KisAndroidScaling::setPrimaryScreenScale(qreal scale)
             }
         }
     }
+#else
+    // On stock Qt 6 Android builds, rely on standard Qt DPR / QML design tokens
+    // rather than patched QPlatformScreen::densityAdjustment private APIs.
+    Q_UNUSED(scale);
+#endif
 }
 
 void KisAndroidScaling::maybeShowDialog(bool startup)
@@ -182,9 +190,15 @@ void KisAndroidScaling::maybeShowDialog(bool startup)
     bool haveTargetScale = cfg.androidScalingTargetScale() >= 1.0;
     bool askOnStartup = cfg.androidScalingAskOnStartup();
     if (!startup || askOnStartup) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative",
+                                                                 "activity",
+                                                                 "()Landroid/app/Activity;");
+#else
         QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt5/android/QtNative",
                                                                  "activity",
                                                                  "()Landroid/app/Activity;");
+#endif
         KisAndroidUtils::clearJniException(QStringLiteral("getting activity in KisAndroidScalingDialog"));
 
         if (activity.isValid()) {

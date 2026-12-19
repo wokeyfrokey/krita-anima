@@ -35,8 +35,8 @@ import java.util.List;
 
 import org.krita.R;
 import org.libsdl.app.SDLAudioManager;
-import org.qtproject.qt5.android.QtNative;
-import org.qtproject.qt5.android.bindings.QtActivity;
+import org.qtproject.qt.android.QtNative;
+import org.qtproject.qt.android.bindings.QtActivity;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -249,22 +249,28 @@ public class MainActivity extends QtActivity {
 
     public static boolean canHideTouchAndStylusCursors() {
         try {
-            Class<?> clazz = Class.forName("org.qtproject.qt5.android.QtSurface");
+            Class<?> clazz = Class.forName("org.qtproject.qt.android.QtSurface");
             Method method = clazz.getDeclaredMethod("setHideTouchAndStylusCursors", boolean.class);
             return Modifier.isStatic(method.getModifiers());
+        } catch (ClassNotFoundException | NoSuchMethodException e) {
+            Log.d(TAG, "QtSurface.setHideTouchAndStylusCursors not available in this Qt runtime");
+            return false;
         } catch (Exception e) {
-            Log.e(TAG, "Exception looking for setHideTouchAndStylusCursors", e);
+            Log.w(TAG, "Exception checking setHideTouchAndStylusCursors", e);
             return false;
         }
     }
 
     public static void setHideTouchAndStylusCursors(boolean hide) {
+        if (!canHideTouchAndStylusCursors()) {
+            return;
+        }
         try {
-            Class<?> clazz = Class.forName("org.qtproject.qt5.android.QtSurface");
+            Class<?> clazz = Class.forName("org.qtproject.qt.android.QtSurface");
             Method method = clazz.getDeclaredMethod("setHideTouchAndStylusCursors", boolean.class);
             method.invoke(null, hide);
         } catch (Exception e) {
-            Log.e(TAG, "Exception calling setHideTouchAndStylusCursors", e);
+            Log.w(TAG, "Exception calling setHideTouchAndStylusCursors", e);
         }
     }
 

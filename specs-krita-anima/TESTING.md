@@ -124,3 +124,18 @@ Exact read-only counts recorded before Phase 1 modifications:
 | **`WRITE_EXTERNAL_STORAGE`** | Present | `packaging/android/apk/AndroidManifest.xml:161` |
 | **`renderScript`** | Enabled (`renderScript true`) | `packaging/android/apk/build.gradle:230` |
 
+---
+
+## Phase 1 Static Check Results (`2026-12-19`, branch `phase-1/android-qt6-migration`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **`org.qtproject.qt5.android` in `packaging/android/`** | `rg -n "org\.qtproject\.qt5\.android" packaging/android/` | **PASS — 0 matches** (down from 10 across 5 files) |
+| **`renderScript` in `build.gradle`** | `rg -n "renderScript\|renderscript" packaging/android/apk/build.gradle` | **PASS — 0 matches** |
+| **`QPlatformScreen::densityAdjustment` on Qt 6** | `libs/ui/KisAndroidScaling.cpp:13,148` | **PASS** — gated behind `QT_VERSION < QT_VERSION_CHECK(6, 0, 0) && defined(KRITA_QT_HAS_ANDROID_QPLATFORMSCREEN_DENSITY_ADJUSTMENT)` |
+| **`WRITE_EXTERNAL_STORAGE`** | `packaging/android/apk/AndroidManifest.xml:161` | **PASS** — scoped with `android:maxSdkVersion="28"` |
+| **Android `QT_MAJOR_VERSION` default** | `CMakeLists.txt:472-477` | **PASS** — defaults to `6` when `ANDROID` is set and `QT_MAJOR_VERSION` is not overridden to `5` |
+| **Follow-up C++ JNI refs (`libs/`)** | `rg -n "qtproject/qt5/android" libs/` | **7 remaining** (guarded Qt 5 fallback in `KisAndroidScaling.cpp:198`; unmigrated calls in `KisAndroidUtils.cpp` [3], `KisAndroidExitInfo.cpp` [1], `KisMainWindow.cpp` [1], `KisAndroidMediaEncoderRunnable.cpp` [1]) |
+| **Full Qt 6 Android SDK/NDK build** | Not run in this container | **Pending** — requires Qt 6 for Android + NDK `27.3.13750724` + SDK `36` environment |
+
+
