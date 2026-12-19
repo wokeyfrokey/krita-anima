@@ -546,7 +546,7 @@ Hygiene audit of every launcher, shell script and CI draft on disk. **Zero QML, 
 6. `MockLauncher.qml` binds pre-Batch-16 facade set (comic/perspective verified via probe only) — cosmetic for preview, not a build blocker.
 
 
-## v3.0.5 Batch 18 — Full Krita UI/UX Parity (`2026-12-20`, tag `v3.0.5`)
+## v3.0.2 Batch 18 — Full Krita UI/UX Parity (`2026-12-20`, tag `v3.0.2`)
 
 ### Scope Verified
 - **Interactive Color Studio (`ColorStudioPopover.qml` + `KisColorStudioFacade`):** Disc tab
