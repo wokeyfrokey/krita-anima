@@ -24,8 +24,10 @@ Item {
 
     //! Manifest name, e.g. "brush", "eraser", "layers" (see krita-anima-figma/mappings/icon-manifest.md).
     property string iconName: ""
-    //! Optical glyph box in px (24 is the Figma export grid; rendered crisp at 75%-150% UI scale).
-    property int size: 24
+    //! Optical glyph box in px (iconGrid token = 24 is the Figma export grid;
+    //! rendered crisp at 75%-150% UI scale). Callers pass iconSize (20) for
+    //! TopBarIconButton glyphs.
+    property int size: AnimaTokens.iconGrid
     //! Dynamic tint applied to the SVG alpha (resting/active/disabled decided by the caller).
     property color color: AnimaTokens.textPrimary
     //! Text shown until icons/<iconName>.svg is dropped in.
