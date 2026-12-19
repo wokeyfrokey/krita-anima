@@ -31,6 +31,7 @@ QtObject {
     readonly property color controlFill: "#14FFFFFF"
     readonly property color controlFillStrong: "#24FFFFFF"
     readonly property color canvasWell: "#0F0F10"
+    readonly property color danger: "#F06464"
 
     // ---- layout ----
     readonly property int topBarHeight: 46

@@ -26,7 +26,12 @@ Popup {
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
-    readonly property color colorDanger: "#F06464"
+    readonly property color colorDanger: AnimaTokens.danger
+    //! Accent-derived selection/press tints (computed from AnimaTokens.accentBlue
+    //! so no literal hex is introduced; the raw translucent-accent values are
+    //! shared with out-of-scope files and cannot be minted as canonical tokens).
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
+    readonly property color accentTintStrong: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.27)
 
     visible: layersModel ? layersModel.drawerOpen : false
     modal: false
@@ -71,7 +76,7 @@ Popup {
             width: 40
             height: 4
             radius: 2
-            color: "#55FFFFFF"
+            color: AnimaTokens.controlFillStrong
 
             MouseArea {
                 anchors.fill: parent
@@ -107,7 +112,7 @@ Popup {
                 onClicked: addLayerMenu.open()
                 background: Rectangle {
                     radius: 10
-                    color: parent.pressed ? Qt.darker(root.colorAccent, 1.15) : "#380A84FF"
+                    color: parent.pressed ? Qt.darker(root.colorAccent, 1.15) : root.accentTint
                 }
                 contentItem: Label {
                     text: parent.text
@@ -144,7 +149,7 @@ Popup {
                 }
                 background: Rectangle {
                     radius: 10
-                    color: parent.pressed ? "#33FFFFFF" : "transparent"
+                    color: parent.pressed ? AnimaTokens.controlFillStrong : "transparent"
                 }
                 contentItem: Label {
                     text: parent.text
@@ -190,7 +195,7 @@ Popup {
                             if (root.layersModel) root.layersModel.toggleLock(index)
                             rowContainer.quickActionsOpen = false
                         }
-                        background: Rectangle { radius: 10; color: "#3A3A44" }
+                        background: Rectangle { radius: 10; color: AnimaTokens.trackBg }
                         contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     }
                     Button {
@@ -201,7 +206,7 @@ Popup {
                             if (root.layersModel) root.layersModel.duplicateLayer(index)
                             rowContainer.quickActionsOpen = false
                         }
-                        background: Rectangle { radius: 10; color: "#2D5A88" }
+                        background: Rectangle { radius: 10; color: AnimaTokens.accentBlue }
                         contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     }
                     Button {
@@ -213,7 +218,7 @@ Popup {
                             rowContainer.quickActionsOpen = false
                         }
                         background: Rectangle { radius: 10; color: root.colorDanger }
-                        contentItem: Label { text: parent.text; color: "#FFFFFF"; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        contentItem: Label { text: parent.text; color: AnimaTokens.textPrimary; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     }
                 }
 
@@ -222,8 +227,8 @@ Popup {
                     width: parent.width
                     height: parent.height
                     x: rowContainer.quickActionsOpen ? -180 : 0
-                    radius: 12
-                    color: model.active ? "#380A84FF" : root.colorSurfaceCard
+                    radius: AnimaTokens.radiusButton
+                    color: model.active ? AnimaTokens.accentBlue : root.colorSurfaceCard
                     border.width: 1
                     border.color: model.active ? root.colorAccent : root.colorHairline
 
@@ -239,10 +244,10 @@ Popup {
                             spacing: 8
 
                             Rectangle {
-                                width: 44
-                                height: 44
+                                width: 40
+                                height: 32
                                 radius: 6
-                                color: "#1C1C1E"
+                                color: AnimaTokens.handleResting
                                 border.width: 1
                                 border.color: root.colorHairline
                             }
@@ -298,7 +303,7 @@ Popup {
                                 implicitHeight: root.minTouch
                                 Accessible.name: qsTr("Toggle layer visibility")
                                 onClicked: if (root.layersModel) root.layersModel.toggleVisibility(index)
-                                background: Rectangle { radius: 8; color: parent.pressed ? "#33FFFFFF" : "transparent" }
+                                background: Rectangle { radius: 8; color: parent.pressed ? AnimaTokens.controlFillStrong : "transparent" }
                                 contentItem: Label {
                                     text: parent.text
                                     color: model.visible ? root.colorTextPrimary : root.colorTextSecondary
@@ -357,7 +362,7 @@ Popup {
                                 onClicked: if (root.layersModel) root.layersModel.toggleAlphaLock(index)
                                 background: Rectangle {
                                     radius: 8
-                                    color: model.alphaLocked ? "#440A84FF" : AnimaTokens.borderHairline
+                                    color: model.alphaLocked ? root.accentTintStrong : AnimaTokens.borderHairline
                                     border.width: 1
                                     border.color: model.alphaLocked ? root.colorAccent : root.colorHairline
                                 }

@@ -23,7 +23,8 @@
     "sliderFill": "#636366",
     "controlFill": "#14FFFFFF",
     "controlFillStrong": "#24FFFFFF",
-    "canvasWell": "#0F0F10"
+    "canvasWell": "#0F0F10",
+    "danger": "#F06464"
   },
   "layout": {
     "topBarHeight": 46,

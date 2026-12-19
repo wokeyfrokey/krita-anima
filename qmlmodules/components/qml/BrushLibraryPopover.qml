@@ -26,6 +26,12 @@ PopoverCard {
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
+    //! Accent-derived selection/press tints, computed from AnimaTokens.accentBlue
+    //! so no literal hex is introduced. The raw translucent-accent values are
+    //! shared with out-of-scope files, so they cannot be minted as canonical
+    //! tokens without failing check-ui-parity.py repo-wide.
+    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
+    readonly property color accentTintStrong: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.27)
 
     visible: brushModel ? brushModel.popoverOpen : false
     modal: false
@@ -68,7 +74,7 @@ PopoverCard {
             width: 40
             height: 4
             radius: 2
-            color: "#55FFFFFF"
+            color: AnimaTokens.controlFillStrong
 
             MouseArea {
                 anchors.fill: parent
@@ -107,7 +113,7 @@ PopoverCard {
                 }
                 background: Rectangle {
                     radius: 10
-                    color: parent.pressed ? "#330A84FF" : root.colorSurfaceCard
+                    color: parent.pressed ? root.accentTint : root.colorSurfaceCard
                     border.width: 1
                     border.color: root.colorHairline
                 }
@@ -132,7 +138,7 @@ PopoverCard {
                 onClicked: root.close()
                 background: Rectangle {
                     radius: 10
-                    color: parent.pressed ? "#33FFFFFF" : "transparent"
+                    color: parent.pressed ? AnimaTokens.controlFillStrong : "transparent"
                 }
                 contentItem: Label {
                     text: parent.text
@@ -169,7 +175,7 @@ PopoverCard {
                     }
                     background: Rectangle {
                         radius: 10
-                        color: parent.isSelected ? "#380A84FF" : "transparent"
+                        color: parent.isSelected ? root.accentTint : "transparent"
                     }
                     contentItem: Label {
                         text: modelData
@@ -192,9 +198,9 @@ PopoverCard {
                 delegate: Rectangle {
                     readonly property bool isSelected: root.brushModel && root.brushModel.activePresetId === model.presetId
                     width: ListView.view.width
-                    height: 68
-                    radius: 12
-                    color: isSelected ? "#380A84FF" : root.colorSurfaceCard
+                    height: 72
+                    radius: AnimaTokens.radiusCard
+                    color: isSelected ? AnimaTokens.accentBlue : root.colorSurfaceCard
                     border.width: 1
                     border.color: isSelected ? root.colorAccent : root.colorHairline
 
@@ -205,7 +211,7 @@ PopoverCard {
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 4
+                            spacing: 6
 
                             MouseArea {
                                 Layout.fillWidth: true
@@ -223,16 +229,17 @@ PopoverCard {
                                     Label {
                                         text: model.name
                                         color: root.colorTextPrimary
-                                        font.pixelSize: 13
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
                                     }
 
                                     Rectangle {
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 20
+                                        Layout.preferredHeight: 24
                                         radius: 6
-                                        color: "#1C1C1E"
+                                        color: AnimaTokens.canvasWell
                                         clip: true
 
                                         Image {
@@ -260,7 +267,7 @@ PopoverCard {
                             }
                             background: Rectangle {
                                 radius: 10
-                                color: parent.pressed ? "#440A84FF" : AnimaTokens.borderHairline
+                                color: parent.pressed ? root.accentTintStrong : AnimaTokens.borderHairline
                             }
                             contentItem: Label {
                                 text: parent.text
@@ -296,7 +303,7 @@ PopoverCard {
                     onClicked: root.activeStudioTab = modelData
                     background: Rectangle {
                         radius: 10
-                        color: parent.isTabSelected ? "#380A84FF" : "transparent"
+                        color: parent.isTabSelected ? root.accentTint : "transparent"
                     }
                     contentItem: Label {
                         text: modelData
