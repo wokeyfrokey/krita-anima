@@ -384,8 +384,10 @@ target_link_libraries(kritaimage
 
         kritapigment
         kritacommand
-        # Follow-up (PR #3b): remove kritawidgetutils after decoupling 11 KoIcon.h
-        # includes and moving kis_config_widget / kis_paintop_config_widget.
+        # Follow-up: remove kritawidgetutils after inverting KisIconUtils::loadIcon
+        # (10 layer/mask overrides + kis_layer_properties_icons.cpp + kis_colorize_mask.cpp
+        # + kis_external_layer_iface.h) and moving KisConfigWidget (217 plugin refs) /
+        # KisPaintOpConfigWidget (16 refs).
         kritawidgetutils
         kritametadata
         kritaresources

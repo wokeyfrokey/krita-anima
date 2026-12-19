@@ -188,6 +188,18 @@ Exact read-only counts recorded before Phase 1 modifications:
 | **Dead include removed** | `libs/image/filter/kis_filter_configuration.cc` | **PASS** — unused `#include "kis_config_widget.h"` deleted |
 | **Follow-up (PR #3b)** | `libs/image/` (`kritawidgetutils` / `QWidget`) | **12 files remaining**: `kis_config_widget.h:10` (inherited by `brushengine/kis_paintop_config_widget.h`) + 11 layer/mask `<KoIcon.h>` includes |
 
+---
+
+## Phase 3 — PR #3b Verification (`kritaimage`, `2026-12-19`, branch `phase-3/decouple-kritaimage-b`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **`<KoIcon.h>` in `libs/image/` (non-test)** | `rg -n "<KoIcon\.h>" libs/image/ --glob '!tests/**'` | **PASS — 0 matches** (11 redundant includes removed) |
+| **Remaining `KisIconUtils` / `<kis_icon.h>`** | `libs/image/` (non-test) | 10 layer/mask `icon()` overrides + `kis_layer_properties_icons.cpp` (15 calls) + `kis_colorize_mask.cpp:483` + `kis_external_layer_iface.h:33` + `kis_base_node.cpp:11` (tracked to preserve theme icon loading) |
+| **`KisConfigWidget` / `KisPaintOpConfigWidget` ripple** | `rg -l "KisConfigWidget\|kis_config_widget\.h" libs/ plugins/` | **217 files** (`KisPaintOpConfigWidget`: **16 files**) — intentionally kept in place for compiler-verified follow-up PR |
+| **`kritawidgetutils` in `libs/image/CMakeLists.txt`** | `libs/image/CMakeLists.txt:391` | Retained strictly for remaining `KisIconUtils` + `KisConfigWidget` follow-up |
+
+
 
 
 

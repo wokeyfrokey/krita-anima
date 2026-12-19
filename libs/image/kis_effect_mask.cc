@@ -7,7 +7,6 @@
 
 #include "kis_effect_mask.h"
 
-#include <KoIcon.h>
 #include <kis_icon.h>
 #include "kis_image.h"
 

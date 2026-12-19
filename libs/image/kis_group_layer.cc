@@ -8,7 +8,6 @@
 
 #include "kis_group_layer.h"
 
-#include <KoIcon.h>
 #include <kis_icon.h>
 #include <KoCompositeOpRegistry.h>
 #include <KoColorSpace.h>

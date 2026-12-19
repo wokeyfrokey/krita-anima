@@ -8,7 +8,6 @@
 
 #include "kis_debug.h"
 
-#include <KoIcon.h>
 #include <kis_icon.h>
 #include <KoColor.h>
 #include <KoColorSpace.h>
