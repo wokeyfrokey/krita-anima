@@ -35,6 +35,7 @@ Item {
     property var studioModeFacade: null
     property var timelineFacade: null
     property var comicFacade: null
+    property var setupWizardFacade: null
 
     // Persistent UI Scale (0.75..1.50, default 1.0)
     readonly property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
@@ -330,6 +331,7 @@ Item {
         actionsFacade: root.actionsFacade
         legacyDialogBridge: root.legacyDialogBridge
         toolOptionsFacade: root.toolOptionsFacade
+        setupWizardFacade: root.setupWizardFacade
         uiScale: root.uiScale
     }
 
@@ -438,6 +440,15 @@ Item {
     EyedropperLoupe {
         id: eyedropperLoupe
         loupeFacade: root.loupeFacade
+        uiScale: root.uiScale
+    }
+
+    // First-Run Setup Wizard (v2.0.0-beta.1-setup)
+    SetupWizard {
+        id: setupWizard
+        wizardFacade: root.setupWizardFacade
+        studioModeFacade: root.studioModeFacade
+        actionsFacade: root.actionsFacade
         uiScale: root.uiScale
     }
 }

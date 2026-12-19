@@ -17,7 +17,7 @@ ApplicationWindow {
     visible: true
     width: 1280
     height: 920
-    title: qsTr("Krita Anima — v2.0.0-alpha.4-preview")
+    title: qsTr("Krita Anima — v2.0.0-beta.1-setup")
     color: "#0C0C10"
 
     property int simWidth: 1180
@@ -143,7 +143,11 @@ ApplicationWindow {
                     }
                     Button {
                         text: qsTr("Setup Wizard")
-                        onClicked: MockData.notify("Setup Wizard (available in v2.0.0-beta.1-setup)")
+                        highlighted: !MockData.setupWizardFacade.completed
+                        onClicked: {
+                            win.screenMode = "canvas"
+                            MockData.setupWizardFacade.resetWizard()
+                        }
                     }
 
                     Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
@@ -307,6 +311,7 @@ ApplicationWindow {
                             studioModeFacade: MockData.studioModeFacade
                             timelineFacade: MockData.timelineFacade
                             comicFacade: MockData.comicFacade
+                            setupWizardFacade: MockData.setupWizardFacade
                         }
                     }
                 }

@@ -340,6 +340,15 @@ Resolved all 6 prioritized findings from the read-only Supreme End-to-End UI/UX 
 - **`GalleryScreen.qml` transition & `MockData.qml` parity:** Added `150ms` fade+scale `enter:`/`exit:` transitions on `presetPopup` and stubbed `layersModel.thumbnailForRow`, `colorFacade.setPaletteSwatches`, `radialMenuFacade.setActionSlots` / `setFavoriteBrushes`, and `toolOptionsFacade.setOptions`.
 - **Hygiene:** Bumped `MockLauncher.qml` window title to `v2.0.0-alpha.3`.
 
+---
+
+## v2.0.0-beta.1-setup First-Run Setup Wizard (`2026-12-19`, branch `feat/v2.0-setup-wizard`, tag `v2.0.0-beta.1-setup`)
+
+- **Persistence:** `KisSetupWizardFacade.{h,cpp}` persists completion under `QSettings("anima/setupCompleted")` (`nextStep()`, `prevStep()`, `skipWizard()`, `completeWizard()`, `resetWizard()`).
+- **4-Step Flow (`SetupWizard.qml`):** Welcome → Default Studio Mode → Handedness & live UI Scale (`75%–150%`) → Input/Gestures & optional `/krita-anima` Cloud Sync notice (`150ms` `Easing.OutCubic` step transitions, `>= 44dp` targets even at `0.75x`, `< 600dp` phone responsive).
+- **Re-entry:** `Re-run Setup Wizard` button in `ActionsPopover.qml` (`Prefs` tab) and live `Setup Wizard` toggle in `MockLauncher.qml`.
+- [ ] **Runtime QA:** Verify first-run display when `anima/setupCompleted` is unset and smooth step transitions across Phone (`390×844`) and Tablet (`1180×820`).
+
 
 
 

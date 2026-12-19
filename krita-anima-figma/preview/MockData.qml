@@ -444,4 +444,21 @@ QtObject {
         function updateColorizeMask() { mock.notify("Colorize Mask Updated") }
         function convertColorizeMaskToPaint() { mock.notify("Converted Colorize Mask to Paint Layer") }
     }
+
+    property QtObject setupWizardFacade: QtObject {
+        property bool completed: true // Defaults true in preview so Canvas Shell opens immediately
+        property int currentStep: 0
+        readonly property int totalSteps: 4
+
+        function nextStep() {
+            if (currentStep < totalSteps - 1) currentStep++
+            else completeWizard()
+        }
+        function prevStep() {
+            if (currentStep > 0) currentStep--
+        }
+        function skipWizard() { completed = true; mock.notify("Setup Skipped") }
+        function completeWizard() { completed = true; mock.notify("Setup Complete — Ready to Draw") }
+        function resetWizard() { currentStep = 0; completed = false }
+    }
 }

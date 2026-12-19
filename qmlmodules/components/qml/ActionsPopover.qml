@@ -16,6 +16,7 @@ Popup {
     property var actionsFacade: null
     property var legacyDialogBridge: null
     property var toolOptionsFacade: null
+    property var setupWizardFacade: null
     property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
@@ -244,6 +245,17 @@ Popup {
                 implicitHeight: root.minTouch
                 text: qsTr("Stylus Pressure Curve…")
                 onClicked: if (root.actionsFacade) root.actionsFacade.openPressureCurve()
+            }
+            Button {
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Re-run Setup Wizard")
+                onClicked: {
+                    if (root.setupWizardFacade) {
+                        root.setupWizardFacade.resetWizard()
+                    }
+                    root.close()
+                }
             }
 
             Rectangle {
