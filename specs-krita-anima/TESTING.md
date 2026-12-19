@@ -254,6 +254,19 @@ Exact read-only counts recorded before Phase 1 modifications:
 
 **Updated 38-Item Audit Scorecard:** **27 `PASS`** / **8 `PARTIAL`** / **3 `NOT IMPLEMENTED`** (remaining: live `KisOpenGLCanvas2` host wiring, live C++ `lager::` / ICC / thumbnail / eyedropper / color-drop hooks, draw-and-hold shape snapping, gallery drag-to-stack folders, and real Qt 6 / Android GLES3 build QA).
 
+---
+
+## v1.5.0 Parity Bridge & v2.0.0 Foundation (`2026-12-19`, branch `feat/v1.5-parity-and-v2-prep`, tag `v1.5.0-prep`)
+
+| Component | Static Check | Status |
+| :--- | :--- | :--- |
+| **`KisLegacyDialogBridge.{h,cpp}`** | All 9 desktop dialog invokables/signals registered strictly inside Qt 6 CMake block; exposed in `ActionsPopover.qml` (`Prefs` tab, `44dp` rows) | **PASS** |
+| **`KisToolOptionsFacade.{h,cpp}` + `ToolOptionsPopover.qml`** | Non-brush tool options (Shape, Gradient, Smart Patch, Assistant, Vector Path, Text), `enter:`/`exit:` transitions, phone swipe-down handle, `44dp` targets | **PASS** |
+| **`KisStudioModeFacade.{h,cpp}`** | `StudioMode { Illustration = 0, Animation = 1, Comic = 2 }`, default `Illustration`, `v2ModesEnabled = false`, reserved `Loader` slots in `AnimaCanvasShell.qml` | **PASS** |
+| **`AnimaBrushKeys.h`** | Reserved `anima/*` constants (`taperStartLength`, `taperEndLength`, `antiAliasingStep`, `postCorrection`) with desktop Krita fallback docstring | **PASS** |
+| **`CloudSyncProvider.h`** | Pure abstract `QObject` interface (`SyncState { Offline, Synced, Syncing, Error }`), zero cloud/OAuth SDK links; hidden-by-default badge slot in `GalleryScreen.qml` | **PASS** |
+
+
 
 
 

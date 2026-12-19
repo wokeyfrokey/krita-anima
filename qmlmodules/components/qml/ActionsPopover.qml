@@ -14,6 +14,7 @@ Popup {
     id: root
 
     property var actionsFacade: null
+    property var legacyDialogBridge: null
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property int minTouch: 44
     readonly property var tabs: ["Canvas", "Export", "Prefs"]
@@ -228,6 +229,77 @@ Popup {
                 implicitHeight: root.minTouch
                 text: qsTr("Stylus Pressure Curve…")
                 onClicked: if (root.actionsFacade) root.actionsFacade.openPressureCurve()
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: root.colorHairline
+            }
+
+            Label {
+                text: qsTr("More Krita Tools & Settings…")
+                color: root.colorTextSecondary
+                font.pixelSize: 12
+                font.weight: Font.Medium
+            }
+
+            Flickable {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 132
+                contentHeight: legacyCol.implicitHeight
+                clip: true
+
+                ColumnLayout {
+                    id: legacyCol
+                    width: parent.width
+                    spacing: 4
+
+                    Repeater {
+                        model: [
+                            { id: "configure",    label: qsTr("Configure Krita…") },
+                            { id: "layer_props",  label: qsTr("Layer Properties…") },
+                            { id: "layer_styles", label: qsTr("Layer Styles…") },
+                            { id: "resources",    label: qsTr("Resource Manager…") },
+                            { id: "gradient",     label: qsTr("Gradient Editor…") },
+                            { id: "pattern",      label: qsTr("Pattern Selector…") },
+                            { id: "anim_render",  label: qsTr("Animation Renderer…") },
+                            { id: "color_mgmt",   label: qsTr("Color Management…") },
+                            { id: "tablet_test",  label: qsTr("Tablet Tester…") }
+                        ]
+                        delegate: Button {
+                            Layout.fillWidth: true
+                            implicitHeight: root.minTouch
+                            text: modelData.label
+                            onClicked: {
+                                if (!root.legacyDialogBridge) return
+                                if (modelData.id === "configure") root.legacyDialogBridge.openConfigureKrita()
+                                else if (modelData.id === "layer_props") root.legacyDialogBridge.openLayerProperties()
+                                else if (modelData.id === "layer_styles") root.legacyDialogBridge.openLayerStyles()
+                                else if (modelData.id === "resources") root.legacyDialogBridge.openResourceManager()
+                                else if (modelData.id === "gradient") root.legacyDialogBridge.openGradientEditor()
+                                else if (modelData.id === "pattern") root.legacyDialogBridge.openPatternSelector()
+                                else if (modelData.id === "anim_render") root.legacyDialogBridge.openAnimationRenderer()
+                                else if (modelData.id === "color_mgmt") root.legacyDialogBridge.openColorManagement()
+                                else if (modelData.id === "tablet_test") root.legacyDialogBridge.openTabletTester()
+                                root.close()
+                            }
+                            background: Rectangle {
+                                radius: 10
+                                color: parent.pressed ? "#384DA3FF" : root.colorSurfaceCard
+                                border.width: 1
+                                border.color: root.colorHairline
+                            }
+                            contentItem: Label {
+                                text: parent.text
+                                color: root.colorTextPrimary
+                                font.pixelSize: 12
+                                verticalAlignment: Text.AlignVCenter
+                                leftPadding: 10
+                            }
+                        }
+                    }
+                }
             }
         }
 

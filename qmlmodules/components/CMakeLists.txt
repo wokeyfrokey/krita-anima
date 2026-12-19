@@ -51,6 +51,14 @@ if (QT_MAJOR_VERSION STREQUAL "6")
             KisSelectionBarFacade.h
             KisTransformBarFacade.cpp
             KisTransformBarFacade.h
+            KisLegacyDialogBridge.cpp
+            KisLegacyDialogBridge.h
+            KisToolOptionsFacade.cpp
+            KisToolOptionsFacade.h
+            KisStudioModeFacade.cpp
+            KisStudioModeFacade.h
+            AnimaBrushKeys.h
+            CloudSyncProvider.h
 
     )
 
@@ -173,6 +181,7 @@ if (QT_MAJOR_VERSION STREQUAL "6")
         qml/StatusToast.qml
         qml/PhoneBottomBar.qml
         qml/AnimaCanvasShell.qml
+        qml/ToolOptionsPopover.qml
     )
     target_link_libraries(kritaqmlcomponents
         PRIVATE

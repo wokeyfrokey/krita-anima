@@ -14,6 +14,7 @@ Item {
     id: root
 
     property var galleryModel: null
+    property var cloudSyncProvider: null
     readonly property bool isCompact: width < 600
     readonly property int minTouch: 48
     readonly property int gridColumns: isCompact ? 2 : Math.max(3, Math.floor(width / 260))
@@ -120,6 +121,20 @@ Item {
                                 fillMode: Image.PreserveAspectFit
                                 asynchronous: true
                                 cache: true
+                            }
+
+                            // Optional v2.0.0 cloud sync status badge (hidden by default)
+                            Rectangle {
+                                visible: root.cloudSyncProvider !== null && root.cloudSyncProvider !== undefined
+                                anchors.top: parent.top
+                                anchors.right: parent.right
+                                anchors.margins: 6
+                                width: 12
+                                height: 12
+                                radius: 6
+                                color: "#3CCB7F"
+                                border.width: 1
+                                border.color: "#88000000"
                             }
                         }
 

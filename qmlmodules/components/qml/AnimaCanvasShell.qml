@@ -30,6 +30,9 @@ Item {
     property var colorFacade: null
     property var radialMenuFacade: null
     property var loupeFacade: null
+    property var legacyDialogBridge: null
+    property var toolOptionsFacade: null
+    property var studioModeFacade: null
 
     // Color-Drop state forwarded from top bar drag gesture
     property alias colorDropActive: colorDropOverlay.active
@@ -45,6 +48,7 @@ Item {
         if (layersModel) layersModel.dismissOnCanvasTouch()
         if (actionsFacade) actionsFacade.dismiss()
         if (adjustmentsFacade) adjustmentsFacade.dismiss()
+        if (toolOptionsFacade) toolOptionsFacade.dismiss()
         if (brushModel) brushModel.dismissOnCanvasTouch()
         if (colorFacade) colorFacade.dismissOnCanvasTouch()
         if (radialMenuFacade) radialMenuFacade.dismiss()
@@ -123,11 +127,37 @@ Item {
     ActionsPopover {
         id: actionsPopover
         actionsFacade: root.actionsFacade
+        legacyDialogBridge: root.legacyDialogBridge
     }
 
     AdjustmentsPopover {
         id: adjustmentsPopover
         adjustmentsFacade: root.adjustmentsFacade
+    }
+
+    ToolOptionsPopover {
+        id: toolOptionsPopover
+        toolOptionsFacade: root.toolOptionsFacade
+    }
+
+    // Reserved v2.0.0 bottom contextual slot for Animation mode (hidden while v2ModesEnabled === false)
+    Loader {
+        id: animationModeSlot
+        active: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled && root.studioModeFacade.activeMode === 1
+        visible: active
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+    }
+
+    // Reserved v2.0.0 bottom contextual slot for Comic mode (hidden while v2ModesEnabled === false)
+    Loader {
+        id: comicModeSlot
+        active: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled && root.studioModeFacade.activeMode === 2
+        visible: active
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
     }
 
     BrushLibraryPopover {
