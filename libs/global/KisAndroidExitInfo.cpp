@@ -3,16 +3,32 @@
  */
 #include "KisAndroidUtils.h"
 #include "KisAndroidExitInfo.h"
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QJniEnvironment>
+#include <QJniObject>
+#else
 #include <QAndroidJniEnvironment>
 #include <QAndroidJniObject>
 #include <QtAndroid>
+using QJniEnvironment = QAndroidJniEnvironment;
+using QJniObject = QAndroidJniObject;
+#endif
+
+namespace
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+constexpr const char *kQtNativeClassName = "org/qtproject/qt/android/QtNative";
+#else
+constexpr const char *kQtNativeClassName = "org/qtproject/qt5/android/QtNative";
+#endif
+}
 
 KisAndroidExitInfo KisAndroidExitInfo::getLast()
 {
-    QAndroidJniEnvironment env;
-    QAndroidJniObject activity = QAndroidJniObject::callStaticObjectMethod("org/qtproject/qt5/android/QtNative",
-                                                                           "activity",
-                                                                           "()Landroid/app/Activity;");
+    QJniEnvironment env;
+    QJniObject activity = QJniObject::callStaticObjectMethod(kQtNativeClassName,
+                                                             "activity",
+                                                             "()Landroid/app/Activity;");
     if (env->ExceptionCheck()) {
         qWarning("KisAndroidExitInfo::getLast: JNI exception in activity");
         env->ExceptionDescribe();
@@ -23,7 +39,7 @@ KisAndroidExitInfo KisAndroidExitInfo::getLast()
         return KisAndroidExitInfo();
     }
 
-    QAndroidJniObject exitInfo =
+    QJniObject exitInfo =
         activity.callObjectMethod("getLastApplicationExitInfo", "()Landroid/app/ApplicationExitInfo;");
     if (env->ExceptionCheck()) {
         qWarning("KisAndroidExitInfo::getLast: JNI exception in getLastApplicationExitInfo");
@@ -61,7 +77,7 @@ KisAndroidExitInfo KisAndroidExitInfo::getLast()
 
     QString description;
     {
-        QAndroidJniObject descriptionObject = exitInfo.callObjectMethod("getDescription", "()Ljava/lang/String;");
+        QJniObject descriptionObject = exitInfo.callObjectMethod("getDescription", "()Ljava/lang/String;");
         if (env->ExceptionCheck()) {
             qWarning("KisAndroidExitInfo::getLast: JNI exception in getDescription");
             env->ExceptionDescribe();

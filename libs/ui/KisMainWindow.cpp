@@ -101,7 +101,11 @@
 #ifdef Q_OS_ANDROID
 #include "KisAndroidDonations.h"
 #include "dialogs/KisDonationManagementDialog.h"
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QJniObject>
+#else
 #include <QtAndroid>
+#endif
 #include <KisAndroidUtils.h>
 #endif
 
@@ -720,7 +724,11 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     // When Krita starts, Java side sends an event to set applicationState() to active. But, before
     // the event could reach KisApplication's platform integration, it is cleared by KisOpenGLModeProber::probeFormat.
     // So, we send it manually when MainWindow shows up.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QJniObject::callStaticMethod<void>("org/qtproject/qt/android/QtNative", "setApplicationState", "(I)V", Qt::ApplicationActive);
+#else
     QAndroidJniObject::callStaticMethod<void>("org/qtproject/qt5/android/QtNative", "setApplicationState", "(I)V", Qt::ApplicationActive);
+#endif
 #endif
 
     setAcceptDrops(true);

@@ -11,8 +11,9 @@
 /**
  * @brief Feature-flagged studio-mode hook preparing @c AnimaCanvasShell for v2.0.0.
  *
- * Defaults to @c StudioMode::Illustration with @c v2ModesEnabled set to @c true
- * so the 3-mode studio switcher is active while remaining toggleable at runtime.
+ * Defaults to @c StudioMode::Illustration with @c v2ModesEnabled set to @c false
+ * so the first real Qt 6 build focuses on Illustration Mode while remaining
+ * toggleable at runtime.
  */
 class KisStudioModeFacade : public QObject
 {
@@ -45,7 +46,7 @@ Q_SIGNALS:
 
 private:
     StudioMode m_activeMode = StudioMode::Illustration;
-    bool m_v2ModesEnabled = true;
+    bool m_v2ModesEnabled = false;
 };
 
 #endif // KIS_STUDIO_MODE_FACADE_H

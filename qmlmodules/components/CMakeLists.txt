@@ -168,13 +168,12 @@ ecm_target_qml_sources(kritaqmlcomponents SOURCES
     qml/PopupBase.qml
     qml/resourceDelegates/CssStylePresetDelegate.qml
 
-    qml/GalleryScreen.qml
-    qml/ThumbSidebar.qml
-    qml/LayersDrawer.qml
-
 )
 if (QT_MAJOR_VERSION STREQUAL "6")
     ecm_target_qml_sources(kritaqmlcomponents SOURCES
+        qml/GalleryScreen.qml
+        qml/ThumbSidebar.qml
+        qml/LayersDrawer.qml
         qml/BrushLibraryPopover.qml
         qml/ColorStudioPopover.qml
         qml/RadialQuickMenu.qml

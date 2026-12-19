@@ -747,9 +747,15 @@ KisMediaEncoderRunnable::EncodeResult KisAndroidMediaEncoderRunnable::encode(QSt
 
     // Start the encoding.
     {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative",
+                                                                 "activity",
+                                                                 "()Landroid/app/Activity;");
+#else
         QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt5/android/QtNative",
                                                                  "activity",
                                                                  "()Landroid/app/Activity;");
+#endif
         if (ctx.checkObject(QStringLiteral("activity"), activity)) {
             return EncodeResult::Failed;
         }

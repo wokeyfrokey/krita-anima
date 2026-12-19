@@ -18,6 +18,15 @@ using QJniEnvironment = QAndroidJniEnvironment;
 using QJniObject = QAndroidJniObject;
 #endif
 
+namespace
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+constexpr const char *kQtNativeClassName = "org/qtproject/qt/android/QtNative";
+#else
+constexpr const char *kQtNativeClassName = "org/qtproject/qt5/android/QtNative";
+#endif
+}
+
 namespace KisAndroidUtils
 {
 
@@ -25,7 +34,7 @@ void performInitialSetup()
 {
     KisAndroidLogHandler::handler_init();
 
-    QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt5/android/QtNative",
+    QJniObject activity = QJniObject::callStaticObjectMethod(kQtNativeClassName,
                                                              "activity",
                                                              "()Landroid/app/Activity;");
     if (activity.isValid()) {
@@ -108,7 +117,7 @@ void clearJniException(const QString &location)
 
 bool isInFullScreen()
 {
-    QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt5/android/QtNative",
+    QJniObject activity = QJniObject::callStaticObjectMethod(kQtNativeClassName,
                                                              "activity",
                                                              "()Landroid/app/Activity;");
     KisAndroidUtils::clearJniException(QStringLiteral("getting activity in isInFullScreen"));
@@ -124,7 +133,7 @@ bool isInFullScreen()
 
 void setFullScreen(bool fullScreen)
 {
-    QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt5/android/QtNative",
+    QJniObject activity = QJniObject::callStaticObjectMethod(kQtNativeClassName,
                                                              "activity",
                                                              "()Landroid/app/Activity;");
     KisAndroidUtils::clearJniException(QStringLiteral("getting activity in setFullScreen"));
