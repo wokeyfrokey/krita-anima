@@ -26,6 +26,9 @@ MANIFEST_MD = ROOT / "krita-anima-figma" / "mappings" / "icon-manifest.md"
 PREVIEW_QML = ROOT / "krita-anima-figma" / "preview" / "MockLauncher.qml"
 
 ANIMA_QML_NAMES = {
+    # MUST stay byte-identical to ANIMA_QML_NAMES in check-facade-contract.py
+    # (G4). Generated AnimaTokens.qml and upstream-generic Krita components
+    # (AngleSelector.qml, ThemedControl.qml, ...) are intentionally excluded.
     "GlassSurface.qml",
     "PillButton.qml",
     "CapsuleSlider.qml",

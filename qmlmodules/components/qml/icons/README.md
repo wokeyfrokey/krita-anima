@@ -10,8 +10,9 @@ Every file placed here named exactly like a manifest entry is picked up by
    `layers.svg`).
 3. The matching button switches from its fallback letter/word to the vector
    glyph instantly. Colors are owned by QML (`MultiEffect` tinting), so ship
-   pure `#FFFFFF` flat artwork; it will render `#F2F2F7` resting,
-   `#0A84FF` active and `#98989D` disabled automatically.
+   pure `#FFFFFF` flat artwork; it will render `AnimaTokens.textPrimary`
+   resting, `AnimaTokens.accentBlue` active and `AnimaTokens.textSecondary`
+   disabled automatically (token values, never hardcoded in QML).
 
 Full required filename checklist:
 `krita-anima-figma/mappings/icon-manifest.md`

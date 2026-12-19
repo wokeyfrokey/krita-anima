@@ -44,12 +44,25 @@ Figma variable edits do **not** auto-propagate. After any design session:
 
 ## Verification gates (all must exit 0)
 
+**One command (run from the repo root after any Figma tweak or QML change):**
+
+```powershell
+krita-anima-figma\scripts\check-all.cmd   # G1 + G2 + G3 + G4 + git status, fail-fast
+```
+
+Equivalent individual gates:
+
 | Gate | Command | Catches |
 |---|---|---|
 | G1 token-sync | `sync-figma-tokens.py --check` | hand-edited / stale `AnimaTokens.qml`, `qmldir` drift |
 | G2 UI parity | `check-ui-parity.py` | unstyled controls, hardcoded canonical hex (**error**) & unlisted hex (**warn**), missing icon-manifest rows, sub-44px hit targets |
 | G3 boundary | `"C:\Program Files\Git\bin\bash.exe" krita-anima-figma/scripts/upstream-check.sh` | Qt 6 gating violations, Widgets leakage, real `figd_` tokens |
 | G4 contract | `check-facade-contract.py` | QML facades missing MockData mirrors (error), C++ facades outside the Qt 6 block (error), unwired facades (warning → `specs-krita-anima/TESTING.md`) |
+
+G2 and G4 share the `ANIMA_QML_NAMES` scan set (27 Anima components);
+**both lists must stay identical** — adding a 29th Anima component means
+updating both scripts in the same commit (`AnimaTokens.qml` itself is
+excluded by design: it is the generated hex source).
 
 Never trust bare `bash` on Windows PATH (possible broken WSL stub); invoke
 Git Bash explicitly. Zero multimodal Figma calls (`get_design_context` /

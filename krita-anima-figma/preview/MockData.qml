@@ -12,6 +12,16 @@ QtObject {
     id: mock
 
     // Callback wired by MockLauncher to surface transient toast feedback
+    // Simulated artwork canvas behind the launcher viewport (NOT UI chrome).
+    // These literals live here under the same doctrine as paletteSwatches:
+    // they fake document content, so they stay out of kis-theme-tokens.json
+    // and out of the check-ui-parity.py scan set (MockData.qml is not scanned).
+    readonly property color canvasPaper: "#F7F7FA"
+    readonly property color canvasGridDark: "#1E222B"
+    readonly property color canvasGridA: "#2B2B34"
+    readonly property color canvasGridB: "#22222A"
+    readonly property color canvasGridLine: "#330A84FF"
+
     property var toastHandler: function(msg) { console.log("[Toast]", msg) }
 
     function notify(msg) {

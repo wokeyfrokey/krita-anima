@@ -18,7 +18,7 @@ ApplicationWindow {
     width: 1280
     height: 920
     title: qsTr("Krita Anima — v2.1.0-desktop-parity")
-    color: "#0C0C10"
+    color: AnimaUI.AnimaTokens.surfaceCanvas
 
     property int simWidth: 1180
     property int simHeight: 820
@@ -45,9 +45,9 @@ ApplicationWindow {
         Rectangle {
             Layout.fillWidth: true
             height: 48
-            color: "#141416"
+            color: AnimaUI.AnimaTokens.glassBg
             border.width: 1
-            border.color: "#22FFFFFF"
+            border.color: AnimaUI.AnimaTokens.borderHairline
 
             Flickable {
                 anchors.fill: parent
@@ -89,7 +89,7 @@ ApplicationWindow {
                         onClicked: { win.simWidth = 1536; win.simHeight = 864; win.simPresetName = "Desktop (1536×864)" }
                     }
 
-                    Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
+                    Rectangle { width: 1; height: 24; color: AnimaUI.AnimaTokens.controlFillStrong }
 
                     Label {
                         text: qsTr("Scale:")
@@ -111,7 +111,7 @@ ApplicationWindow {
                         }
                     }
 
-                    Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
+                    Rectangle { width: 1; height: 24; color: AnimaUI.AnimaTokens.controlFillStrong }
 
                     Label {
                         text: qsTr("BG:")
@@ -137,7 +137,7 @@ ApplicationWindow {
                         onClicked: win.canvasBgMode = "grid"
                     }
 
-                    Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
+                    Rectangle { width: 1; height: 24; color: AnimaUI.AnimaTokens.controlFillStrong }
 
                     AnimaUI.PillButton {
                         compact: true
@@ -161,7 +161,7 @@ ApplicationWindow {
                         }
                     }
 
-                    Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
+                    Rectangle { width: 1; height: 24; color: AnimaUI.AnimaTokens.controlFillStrong }
 
                     AnimaUI.PillButton {
                         compact: true
@@ -229,7 +229,7 @@ ApplicationWindow {
                         onClicked: MockData.toolOptionsFacade.popoverOpen = !MockData.toolOptionsFacade.popoverOpen
                     }
 
-                    Rectangle { width: 1; height: 24; color: "#33FFFFFF" }
+                    Rectangle { width: 1; height: 24; color: AnimaUI.AnimaTokens.controlFillStrong }
 
                     AnimaUI.PillButton {
                         compact: true
@@ -266,9 +266,9 @@ ApplicationWindow {
                 width: win.simWidth
                 height: win.simHeight
                 scale: fitScale
-                color: "#1C1C1E"
+                color: AnimaUI.AnimaTokens.glassBg
                 border.width: 2
-                border.color: "#33FFFFFF"
+                border.color: AnimaUI.AnimaTokens.borderHairline
                 clip: true
 
                 // Simulated interactive canvas background: checkerboard / paper / grid
@@ -288,12 +288,12 @@ ApplicationWindow {
                             readonly property int row: Math.floor(index / 16)
                             readonly property int col: index % 16
                             color: win.canvasBgMode === "paper"
-                                   ? "#F7F7FA"
+                                   ? MockData.canvasPaper
                                    : (win.canvasBgMode === "grid"
-                                      ? "#1E222B"
-                                      : (((row + col) % 2 === 0) ? "#2B2B34" : "#22222A"))
+                                      ? MockData.canvasGridDark
+                                      : (((row + col) % 2 === 0) ? MockData.canvasGridA : MockData.canvasGridB))
                             border.width: win.canvasBgMode === "grid" ? 1 : 0
-                            border.color: win.canvasBgMode === "grid" ? "#330A84FF" : "transparent"
+                            border.color: win.canvasBgMode === "grid" ? MockData.canvasGridLine : "transparent"
                         }
                     }
                 }
@@ -352,9 +352,9 @@ ApplicationWindow {
         Rectangle {
             Layout.fillWidth: true
             height: 28
-            color: "#101012"
+            color: AnimaUI.AnimaTokens.surfaceCanvas
             border.width: 1
-            border.color: "#22FFFFFF"
+            border.color: AnimaUI.AnimaTokens.borderHairline
 
             RowLayout {
                 anchors.fill: parent
