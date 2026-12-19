@@ -26,6 +26,7 @@ class KisActionsFacade : public QObject
     Q_PROPERTY(bool sidebarOnRight READ sidebarOnRight WRITE setSidebarOnRight NOTIFY sidebarOnRightChanged)
     Q_PROPERTY(bool touchGesturesEnabled READ touchGesturesEnabled WRITE setTouchGesturesEnabled NOTIFY touchGesturesEnabledChanged)
     Q_PROPERTY(double uiScale READ uiScale WRITE setUiScale NOTIFY uiScaleChanged)
+    Q_PROPERTY(bool pinDesktopPanels READ pinDesktopPanels WRITE setPinDesktopPanels NOTIFY pinDesktopPanelsChanged)
 
 public:
     explicit KisActionsFacade(QObject *parent = nullptr);
@@ -57,6 +58,9 @@ public:
 
     double uiScale() const;
     Q_INVOKABLE void setUiScale(double scale);
+
+    bool pinDesktopPanels() const;
+    void setPinDesktopPanels(bool pinned);
 
     /** @brief Requests opening the Crop/Resize canvas dialog. */
     Q_INVOKABLE void requestCropResize();
@@ -92,6 +96,7 @@ Q_SIGNALS:
     void sidebarOnRightChanged();
     void touchGesturesEnabledChanged();
     void uiScaleChanged();
+    void pinDesktopPanelsChanged();
 
     void sigCropResizeRequested();
     void sigFlipHorizontalRequested();
@@ -110,6 +115,7 @@ private:
     bool m_sidebarOnRight = false;
     bool m_touchGesturesEnabled = true;
     double m_uiScale = 1.0;
+    bool m_pinDesktopPanels = false;
 };
 
 #endif // KIS_ACTIONS_FACADE_H

@@ -70,6 +70,10 @@ Item {
                       : qsTr("◉")
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
+                hoverEnabled: true
+                ToolTip.visible: hovered
+                ToolTip.delay: 400
+                ToolTip.text: root.animationMode ? qsTr("Play / Pause (Space)") : qsTr("Eyedropper")
                 Accessible.name: root.animationMode ? qsTr("Play or Pause") : qsTr("Eyedropper")
                 onClicked: {
                     if (root.animationMode && root.timelineFacade) {
@@ -80,7 +84,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: middleButton.pressed ? "#444DA3FF" : (root.animationMode ? "#384DA3FF" : "#26FFFFFF")
+                    color: middleButton.pressed ? "#444DA3FF" : (middleButton.hovered ? "#33FFFFFF" : (root.animationMode ? "#384DA3FF" : "#26FFFFFF"))
                     border.width: 1
                     border.color: root.colorHairline
                 }
@@ -118,6 +122,10 @@ Item {
                 enabled: root.animationMode ? (root.timelineFacade !== null) : (root.facade ? root.facade.canUndo : false)
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
+                hoverEnabled: true
+                ToolTip.visible: hovered
+                ToolTip.delay: 400
+                ToolTip.text: root.animationMode ? qsTr("Previous Frame") : qsTr("Undo (Ctrl+Z)")
                 Accessible.name: root.animationMode ? qsTr("Previous Frame") : qsTr("Undo")
                 onClicked: {
                     if (root.animationMode && root.timelineFacade) {
@@ -128,7 +136,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: undoButton.pressed ? "#444DA3FF" : "transparent"
+                    color: undoButton.pressed ? "#444DA3FF" : (undoButton.hovered ? "#1AFFFFFF" : "transparent")
                 }
                 contentItem: Label {
                     text: undoButton.text
@@ -146,6 +154,10 @@ Item {
                 enabled: root.animationMode ? (root.timelineFacade !== null) : (root.facade ? root.facade.canRedo : false)
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
+                hoverEnabled: true
+                ToolTip.visible: hovered
+                ToolTip.delay: 400
+                ToolTip.text: root.animationMode ? qsTr("Next Frame") : qsTr("Redo (Ctrl+Shift+Z)")
                 Accessible.name: root.animationMode ? qsTr("Next Frame") : qsTr("Redo")
                 onClicked: {
                     if (root.animationMode && root.timelineFacade) {
@@ -156,7 +168,7 @@ Item {
                 }
                 background: Rectangle {
                     radius: 12
-                    color: redoButton.pressed ? "#444DA3FF" : "transparent"
+                    color: redoButton.pressed ? "#444DA3FF" : (redoButton.hovered ? "#1AFFFFFF" : "transparent")
                 }
                 contentItem: Label {
                     text: redoButton.text

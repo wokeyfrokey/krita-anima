@@ -17,6 +17,7 @@ Popup {
 
     property var layersModel: null
     property real uiScale: 1.0
+    property bool pinned: false
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property color colorSurfacePopover: "#E61C1C22"
@@ -29,8 +30,8 @@ Popup {
 
     visible: layersModel ? layersModel.drawerOpen : false
     modal: false
-    focus: true
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    focus: !pinned
+    closePolicy: pinned ? Popup.CloseOnEscape : (Popup.CloseOnEscape | Popup.CloseOnPressOutside)
     width: isCompact ? (parent ? parent.width : 360) : 340
     height: isCompact ? Math.min(480, parent ? parent.height * 0.7 : 440)
                       : Math.min(600, parent ? parent.height - 96 : 560)

@@ -260,6 +260,7 @@ QtObject {
         property bool sidebarOnRight: false
         property bool touchGesturesEnabled: true
         property real uiScale: 1.0
+        property bool pinDesktopPanels: false
 
         onSidebarOnRightChanged: mock.thumbSidebarFacade.alignRight = sidebarOnRight
 

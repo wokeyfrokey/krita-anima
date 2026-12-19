@@ -358,6 +358,18 @@ Resolved all 6 prioritized findings from the read-only Supreme End-to-End UI/UX 
 - **Docs & CI:** `specs-krita-anima/ANDROID_APK_BUILD.md` and manual `workflow_dispatch` template `.github/workflows/android-apk-draft.yml`.
 - [ ] **Device Build QA:** Execute on a host with Qt 6 Android SDK/NDK `27.3.13750724`, install via `adb install -r`, and run GLES3 + stylus QA.
 
+---
+
+## v2.1.0-desktop-parity Desktop Capabilities QA (`2026-12-19`, branch `feat/v2.1-desktop-capabilities`, tag `v2.1.0-desktop-parity`)
+
+- **Pinned Wide Panels:** `isDesktopWide` (`width >= 1280`) + `KisActionsFacade::pinDesktopPanels` (`QSettings` `"anima/pinDesktopPanels"`) keeps `LayersDrawer` and `BrushLibraryPopover` open on outside canvas clicks when enabled.
+- **Keyboard Shortcuts (`DesktopShortcuts.qml`):**
+  - [ ] `Ctrl+Z` (Undo) · `Ctrl+Shift+Z` / `Ctrl+Y` (Redo)
+  - [ ] `B` (Brush) · `S` (Smudge) · `E` (Eraser) · `V` (Selection Bar) · `Ctrl+T` (Transform Bar)
+  - [ ] `[` / `]` (Decrease / Increase brush size by 4) · `Tab` (Canvas-Only toggle)
+  - [ ] `1` / `2` / `3` (Switch `Illustration` / `Animation` / `Comic`) · `Space` (Play/Pause in Animation mode)
+- **Hover & Tooltips:** Verify `hoverEnabled` highlights and `ToolTip` hints (`400ms` delay) across `TopBar`, `ThumbSidebar`, `AnimationTimelineDock`, and `ComicModePill`.
+
 
 
 

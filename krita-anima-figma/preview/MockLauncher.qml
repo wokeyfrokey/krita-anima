@@ -17,7 +17,7 @@ ApplicationWindow {
     visible: true
     width: 1280
     height: 920
-    title: qsTr("Krita Anima — v2.0.0-beta.1-setup")
+    title: qsTr("Krita Anima — v2.1.0-desktop-parity")
     color: "#0C0C10"
 
     property int simWidth: 1180
@@ -182,6 +182,12 @@ ApplicationWindow {
                             MockData.thumbSidebarFacade.alignRight = !MockData.thumbSidebarFacade.alignRight
                             MockData.actionsFacade.sidebarOnRight = MockData.thumbSidebarFacade.alignRight
                         }
+                    }
+                    Button {
+                        visible: win.simWidth >= 1280
+                        text: qsTr("Pin Panels")
+                        highlighted: MockData.actionsFacade.pinDesktopPanels
+                        onClicked: MockData.actionsFacade.pinDesktopPanels = !MockData.actionsFacade.pinDesktopPanels
                     }
                     Button {
                         text: qsTr("Loupe")

@@ -12,6 +12,7 @@ constexpr double kMinUiScale = 0.75;
 constexpr double kMaxUiScale = 1.50;
 constexpr double kDefaultUiScale = 1.0;
 const QString kUiScaleKey = QStringLiteral("anima/uiScale");
+const QString kPinDesktopPanelsKey = QStringLiteral("anima/pinDesktopPanels");
 }
 
 KisActionsFacade::KisActionsFacade(QObject *parent)
@@ -20,6 +21,7 @@ KisActionsFacade::KisActionsFacade(QObject *parent)
     QSettings settings;
     const double saved = settings.value(kUiScaleKey, kDefaultUiScale).toDouble();
     m_uiScale = qBound(kMinUiScale, saved, kMaxUiScale);
+    m_pinDesktopPanels = settings.value(kPinDesktopPanelsKey, false).toBool();
 }
 
 bool KisActionsFacade::popoverOpen() const { return m_popoverOpen; }
@@ -103,6 +105,17 @@ void KisActionsFacade::setUiScale(double scale)
         QSettings settings;
         settings.setValue(kUiScaleKey, m_uiScale);
         Q_EMIT uiScaleChanged();
+    }
+}
+
+bool KisActionsFacade::pinDesktopPanels() const { return m_pinDesktopPanels; }
+void KisActionsFacade::setPinDesktopPanels(bool pinned)
+{
+    if (m_pinDesktopPanels != pinned) {
+        m_pinDesktopPanels = pinned;
+        QSettings settings;
+        settings.setValue(kPinDesktopPanelsKey, m_pinDesktopPanels);
+        Q_EMIT pinDesktopPanelsChanged();
     }
 }
 

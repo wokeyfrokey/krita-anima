@@ -116,3 +116,7 @@ Remove `PUBLIC` widget dependencies from core engine libraries so headless or pu
 ### v2.0.0 RC 1 — Android APK Build Setup (`v2.0.0-rc.1-apk-ready`)
 - **Status:** Build pipeline ready (pending Qt 6 Android SDK/NDK runner) — branch `chore/v2.0-apk-build-setup`, tag `v2.0.0-rc.1-apk-ready`.
 - **Includes:** `packaging/android/anima-build-apk.sh` (`--debug`/`--release`, env-var signing only), `specs-krita-anima/ANDROID_APK_BUILD.md`, and manual-only `.github/workflows/android-apk-draft.yml`.
+
+## v2.1.0 — Desktop Capabilities Parity (`v2.1.0-desktop-parity`)
+- **Status:** Complete (static QA) — branch `feat/v2.1-desktop-capabilities`, tag `v2.1.0-desktop-parity`.
+- **Includes:** `isDesktopWide` (`width >= 1280`) + persistent `pinDesktopPanels` (`QSettings` `"anima/pinDesktopPanels"`), `DesktopShortcuts.qml` (`Ctrl+Z`/`Ctrl+Shift+Z`/`Ctrl+Y`, `B`/`S`/`E`/`V`/`Ctrl+T`, `[`/`]`, `Tab`, `1`/`2`/`3`, `Space`), hover highlights & `ToolTip` hints across `TopBar`, `ThumbSidebar`, `AnimationTimelineDock`, and `ComicModePill`, and `Pin Panels` toggle in `ActionsPopover` & `MockLauncher`.

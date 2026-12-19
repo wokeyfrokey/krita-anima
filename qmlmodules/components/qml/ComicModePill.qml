@@ -58,10 +58,14 @@ Rectangle {
                     readonly property bool isActive: root.comicFacade && root.comicFacade.activeComicTool === modelData.id
                     implicitHeight: root.minTouch
                     implicitWidth: Math.max(root.minTouch, lbl.implicitWidth + 16)
+                    hoverEnabled: true
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 400
+                    ToolTip.text: modelData.label
                     onClicked: if (root.comicFacade) root.comicFacade.selectTool(modelData.id)
                     background: Rectangle {
                         radius: 12
-                        color: parent.isActive ? "#384DA3FF" : "transparent"
+                        color: parent.isActive ? "#384DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent")
                     }
                     contentItem: Label {
                         id: lbl

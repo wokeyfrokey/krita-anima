@@ -192,6 +192,7 @@ if (QT_MAJOR_VERSION STREQUAL "6")
         qml/AnimationTimelineDock.qml
         qml/ComicModePill.qml
         qml/SetupWizard.qml
+        qml/DesktopShortcuts.qml
     )
     target_link_libraries(kritaqmlcomponents
         PRIVATE

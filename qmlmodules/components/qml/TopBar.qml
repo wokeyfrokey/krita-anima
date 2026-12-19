@@ -273,6 +273,13 @@ Item {
                            : Boolean(root.facade && root.facade.activeTool === modelData.id))
                     implicitWidth: root.minTouch
                     implicitHeight: root.minTouch
+                    hoverEnabled: true
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 400
+                    ToolTip.text: modelData.id === "brush" ? qsTr("%1 (B)").arg(modelData.name)
+                                : (modelData.id === "smudge" ? qsTr("%1 (S)").arg(modelData.name)
+                                : (modelData.id === "eraser" ? qsTr("%1 (E)").arg(modelData.name)
+                                : modelData.name))
                     Accessible.name: modelData.name
                     onClicked: {
                         if (modelData.id === "add_key" && root.timelineFacade) {
@@ -289,7 +296,7 @@ Item {
                         radius: 12
                         color: parent.active
                                ? "#384DA3FF"
-                               : (modelData.isAction ? "#22FFFFFF" : (parent.pressed ? "#22FFFFFF" : "transparent"))
+                               : (parent.pressed ? "#22FFFFFF" : (parent.hovered ? "#1AFFFFFF" : (modelData.isAction ? "#22FFFFFF" : "transparent")))
                         border.width: modelData.isAction ? 1 : 0
                         border.color: root.colorHairline
                     }
@@ -307,18 +314,26 @@ Item {
             Button {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
+                hoverEnabled: true
+                ToolTip.visible: hovered
+                ToolTip.delay: 400
+                ToolTip.text: qsTr("Layers")
                 Accessible.name: qsTr("Layers")
                 onClicked: if (root.facade) root.facade.toggleLayers()
-                background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : "transparent" }
+                background: Rectangle { radius: 12; color: parent.pressed ? "#334DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent") }
                 contentItem: Label { text: qsTr("L"); color: root.colorTextPrimary; font.pixelSize: 15; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
             }
 
             Button {
                 implicitWidth: root.minTouch
                 implicitHeight: root.minTouch
+                hoverEnabled: true
+                ToolTip.visible: hovered
+                ToolTip.delay: 400
+                ToolTip.text: qsTr("Active Color")
                 Accessible.name: qsTr("Active Color")
                 onClicked: if (root.facade) root.facade.toggleColor()
-                background: Rectangle { color: "transparent" }
+                background: Rectangle { radius: 12; color: parent.hovered ? "#1AFFFFFF" : "transparent" }
                 contentItem: Item {
                     Rectangle {
                         anchors.centerIn: parent

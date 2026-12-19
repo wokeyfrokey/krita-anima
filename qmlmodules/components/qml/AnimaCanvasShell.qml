@@ -15,8 +15,10 @@ import QtQuick
 Item {
     id: root
 
-    // Responsive breakpoint (< 600dp = Phone / Compact, >= 600dp = Tablet / Expanded)
+    // Responsive breakpoints (< 600dp = Phone, >= 1280dp = Desktop Wide)
     readonly property bool isCompact: width < 600
+    readonly property bool isDesktopWide: width >= 1280
+    readonly property bool panelsPinned: isDesktopWide && Boolean(actionsFacade && actionsFacade.pinDesktopPanels)
 
     // Inject C++ facades from host container
     property var topBarFacade: null
@@ -89,14 +91,23 @@ Item {
 
     // Convenience helper to dismiss all unpinned transient popovers on stylus canvas touch
     function dismissAllPopovers() {
-        if (layersModel) layersModel.dismissOnCanvasTouch()
+        if (layersModel && !root.panelsPinned) layersModel.dismissOnCanvasTouch()
         if (actionsFacade) actionsFacade.dismiss()
         if (adjustmentsFacade) adjustmentsFacade.dismiss()
         if (toolOptionsFacade) toolOptionsFacade.dismiss()
-        if (brushModel) brushModel.dismissOnCanvasTouch()
+        if (brushModel && !root.panelsPinned) brushModel.dismissOnCanvasTouch()
         if (colorFacade) colorFacade.dismissOnCanvasTouch()
         if (radialMenuFacade) radialMenuFacade.dismiss()
         if (timelineFacade) timelineFacade.onionSkinOpen = false
+    }
+
+    // Desktop keyboard shortcuts (works on desktop Qt 6 and qml6 preview)
+    DesktopShortcuts {
+        topBarFacade: root.topBarFacade
+        thumbSidebarFacade: root.thumbSidebarFacade
+        studioModeFacade: root.studioModeFacade
+        timelineFacade: root.timelineFacade
+        shortcutsEnabled: !root.isCompact
     }
 
     // Mutual exclusion between SelectionBar and TransformBar
@@ -324,6 +335,7 @@ Item {
         id: layersDrawer
         layersModel: root.layersModel
         uiScale: root.uiScale
+        pinned: root.panelsPinned
     }
 
     ActionsPopover {
@@ -420,6 +432,7 @@ Item {
         id: brushLibraryPopover
         brushModel: root.brushModel
         uiScale: root.uiScale
+        pinned: root.panelsPinned
     }
 
     ColorStudioPopover {

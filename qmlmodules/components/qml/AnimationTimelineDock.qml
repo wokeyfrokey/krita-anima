@@ -56,42 +56,58 @@ Rectangle {
                 Button {
                     implicitWidth: root.minTouch
                     implicitHeight: root.minTouch
+                    hoverEnabled: true
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 400
+                    ToolTip.text: qsTr("Previous Frame")
                     text: qsTr("⏮")
                     Accessible.name: qsTr("Previous Frame")
                     onClicked: if (root.timelineFacade) root.timelineFacade.prevFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#384DA3FF" : "transparent" }
+                    background: Rectangle { radius: 10; color: parent.pressed ? "#384DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent") }
                     contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
                 Button {
                     implicitWidth: root.minTouch
                     implicitHeight: root.minTouch
+                    hoverEnabled: true
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 400
+                    ToolTip.text: qsTr("Play / Pause (Space)")
                     text: (root.timelineFacade && root.timelineFacade.playing) ? qsTr("⏸") : qsTr("▶")
                     Accessible.name: qsTr("Play or Pause")
                     onClicked: if (root.timelineFacade) root.timelineFacade.togglePlay()
-                    background: Rectangle { radius: 12; color: root.colorAccent }
+                    background: Rectangle { radius: 12; color: parent.hovered ? Qt.lighter(root.colorAccent, 1.1) : root.colorAccent }
                     contentItem: Label { text: parent.text; color: "#FFFFFF"; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
                 Button {
                     implicitWidth: root.minTouch
                     implicitHeight: root.minTouch
+                    hoverEnabled: true
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 400
+                    ToolTip.text: qsTr("Next Frame")
                     text: qsTr("⏭")
                     Accessible.name: qsTr("Next Frame")
                     onClicked: if (root.timelineFacade) root.timelineFacade.nextFrame()
-                    background: Rectangle { radius: 10; color: parent.pressed ? "#384DA3FF" : "transparent" }
+                    background: Rectangle { radius: 10; color: parent.pressed ? "#384DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent") }
                     contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
 
                 Button {
                     implicitWidth: root.minTouch
                     implicitHeight: root.minTouch
+                    hoverEnabled: true
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 400
+                    ToolTip.text: qsTr("Loop Playback")
                     text: qsTr("↻")
                     Accessible.name: qsTr("Loop Playback")
                     onClicked: if (root.timelineFacade) root.timelineFacade.looping = !root.timelineFacade.looping
                     background: Rectangle {
                         radius: 10
-                        color: (root.timelineFacade && root.timelineFacade.looping) ? "#384DA3FF" : "transparent"
+                        color: (root.timelineFacade && root.timelineFacade.looping) ? "#384DA3FF" : (parent.hovered ? "#1AFFFFFF" : "transparent")
                     }
                     contentItem: Label { text: parent.text; color: root.colorTextPrimary; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }

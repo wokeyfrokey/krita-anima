@@ -15,6 +15,7 @@ Popup {
 
     property var brushModel: null
     property real uiScale: 1.0
+    property bool pinned: false
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     property string activeStudioTab: "Stroke Path"
@@ -28,8 +29,8 @@ Popup {
 
     visible: brushModel ? brushModel.popoverOpen : false
     modal: false
-    focus: true
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    focus: !pinned
+    closePolicy: pinned ? Popup.CloseOnEscape : (Popup.CloseOnEscape | Popup.CloseOnPressOutside)
     width: isCompact ? (parent ? parent.width : 360) : 520
     height: isCompact ? Math.min(480, parent ? parent.height * 0.7 : 440) : 520
     x: isCompact ? 0 : (parent ? parent.width - width - 16 : 0)

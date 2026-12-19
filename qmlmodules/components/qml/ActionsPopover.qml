@@ -19,6 +19,7 @@ Popup {
     property var setupWizardFacade: null
     property real uiScale: actionsFacade ? actionsFacade.uiScale : 1.0
     readonly property bool isCompact: parent ? parent.width < 600 : false
+    readonly property bool isDesktopWide: parent ? parent.width >= 1280 : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property var tabs: ["Canvas", "Export", "Prefs"]
 
@@ -239,6 +240,14 @@ Popup {
                 text: qsTr("Touch Gestures (2/3/4-Finger)")
                 checked: root.actionsFacade ? root.actionsFacade.touchGesturesEnabled : true
                 onToggled: if (root.actionsFacade) root.actionsFacade.touchGesturesEnabled = checked
+            }
+            Switch {
+                visible: root.isDesktopWide
+                Layout.fillWidth: true
+                implicitHeight: root.minTouch
+                text: qsTr("Pin Panels on Wide Screens")
+                checked: root.actionsFacade ? root.actionsFacade.pinDesktopPanels : false
+                onToggled: if (root.actionsFacade) root.actionsFacade.pinDesktopPanels = checked
             }
             Button {
                 Layout.fillWidth: true
