@@ -16,13 +16,18 @@ generate_export_header(kritacommand BASE_NAME kritacommand)
 
 target_link_libraries(kritacommand
     PUBLIC
-        kritawidgetutils
-        KF${KF_MAJOR}::I18n 
+        kritaglobal
+        KF${KF_MAJOR}::I18n
         KF${KF_MAJOR}::ConfigGui
-        Qt${QT_MAJOR_VERSION}::Core 
-        Qt${QT_MAJOR_VERSION}::Widgets
+        Qt${QT_MAJOR_VERSION}::Core
         Boost::boost
 )
+
+if (QT_MAJOR_VERSION STREQUAL "5")
+    target_link_libraries(kritacommand PUBLIC Qt5::Widgets)
+else()
+    target_link_libraries(kritacommand PUBLIC Qt6::Gui)
+endif()
 
 set_target_properties(kritacommand PROPERTIES
     VERSION ${GENERIC_KRITA_LIB_VERSION} SOVERSION ${GENERIC_KRITA_LIB_SOVERSION}

@@ -167,6 +167,17 @@ Exact read-only counts recorded before Phase 1 modifications:
 | **Dead includes removed** | `KisResourceLocator.cpp`, `KoResourceBundle.cpp` | **PASS** — 2 unused `#include <QMessageBox>` lines deleted |
 | **QCoreApplication swap** | `KisResourceStorage.cpp`, `KisResourceLoaderRegistry.cpp`, `KoResourceServer.h`, `KisResourceLocator.cpp`, `KisRequiredResourcesOperators.cpp` | **PASS** — 5 `#include <QApplication>` replaced with `#include <QCoreApplication>` |
 
+---
+
+## Phase 3 — PR #2 Verification (`kritacommand`, `2026-12-19`, branch `phase-3/decouple-kritacommand`)
+
+| Check | Command / Scope | Result |
+| :--- | :--- | :--- |
+| **No `kactioncollection` / `kstandardaction` / `KoIcon` / `kritawidgetutils` code** | `rg -n "kactioncollection\|kstandardaction\|KoIcon\|KStandardShortcut\|kritawidgetutils" libs/command/` | **PASS — 0 code/CMake matches** (1 explanatory comment in `kundo2stack.h:249`) |
+| **`KisKActionCollection` overloads removed** | `libs/command/kundo2stack.{h,cpp}` | **PASS** — 0 external callers in `libs/`, `plugins/`, `krita/`; `KisKUndoActions` already exists in `libs/widgetutils/xmlgui/kundoactions.h` |
+| **CMake link update** | `libs/command/CMakeLists.txt` | **PASS** — `kritawidgetutils` replaced with `kritaglobal`; `Qt6::Gui` linked on Qt 6, `Qt5::Widgets` gated strictly behind `if (QT_MAJOR_VERSION STREQUAL "5")` |
+
+
 
 
 
