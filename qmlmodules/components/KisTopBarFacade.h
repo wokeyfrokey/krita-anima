@@ -11,10 +11,13 @@
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
+// Qt >= 6.8 moc data requires complete types for slot parameters
+// (slotToolChanged(KoCanvasController *), slotForegroundColorChanged(const KoColor &)).
+#include <KoCanvasController.h>
+#include <KoColor.h>
+
 class KisCanvasResourceProvider;
 class KisView;
-class KoCanvasController;
-class KoColor;
 
 /**
  * @brief QML-facing facade for the floating @c TopBar.

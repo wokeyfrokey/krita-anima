@@ -12,7 +12,9 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
-class KoColor;
+// Qt >= 6.8 moc data requires *complete* types for slot parameters:
+// the KoColor& slots below must therefore include the header, not fwd-decl.
+#include <KoColor.h>
 
 class KisCanvasResourceProvider;
 class KisView;

@@ -12,11 +12,12 @@
 #include <QMultiHash>
 
 #include <QBuffer>
+#include <QFile>
 #include <KoMD5Generator.h>
 
 #include <KisResourceModel.h>
+#include <KisGlobalResourcesInterface.h>
 
-#include <KoResourceServerProvider.h>
 #include <resources/KoAbstractGradient.h>
 #include <resources/KoSegmentGradient.h>
 #include <resources/KoStopGradient.h>

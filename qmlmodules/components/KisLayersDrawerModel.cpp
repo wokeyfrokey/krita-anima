@@ -121,7 +121,7 @@ QVariant KisLayersDrawerModel::data(const QModelIndex &index, int role) const
     }
 
     const QModelIndex srcIdx = m_nodeModel->index(index.row(), 0);
-    const KisNodeSP node = m_nodeModel->nodeFromIndex(srcIdx);
+    KisNodeSP node = m_nodeModel->nodeFromIndex(srcIdx);
 
     switch (role) {
     case NameRole:
@@ -232,7 +232,7 @@ void KisLayersDrawerModel::toggleVisibility(int row)
         return;
     }
     const QModelIndex srcIdx = m_nodeModel->index(row, 0);
-    const KisNodeSP node = m_nodeModel->nodeFromIndex(srcIdx);
+    KisNodeSP node = m_nodeModel->nodeFromIndex(srcIdx);
     if (node) {
         node->setVisible(!node->visible());
         Q_EMIT dataChanged(index(row, 0), index(row, 0), { VisibleRole });
@@ -245,7 +245,7 @@ void KisLayersDrawerModel::toggleLock(int row)
         return;
     }
     const QModelIndex srcIdx = m_nodeModel->index(row, 0);
-    const KisNodeSP node = m_nodeModel->nodeFromIndex(srcIdx);
+    KisNodeSP node = m_nodeModel->nodeFromIndex(srcIdx);
     if (node) {
         node->setUserLocked(!node->userLocked());
         Q_EMIT dataChanged(index(row, 0), index(row, 0), { LockedRole });
@@ -306,7 +306,7 @@ void KisLayersDrawerModel::setLayerOpacity(int row, qreal opacity)
     }
     const qreal clamped = qBound(0.0, opacity, 1.0);
     const QModelIndex srcIdx = m_nodeModel->index(row, 0);
-    const KisNodeSP node = m_nodeModel->nodeFromIndex(srcIdx);
+    KisNodeSP node = m_nodeModel->nodeFromIndex(srcIdx);
     if (node) {
         node->setOpacity(static_cast<quint8>(qRound(clamped * 255.0)));
         Q_EMIT dataChanged(index(row, 0), index(row, 0), { OpacityRole });
