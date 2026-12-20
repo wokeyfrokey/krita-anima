@@ -4,12 +4,25 @@
 
 #include "KisBrushLibraryModel.h"
 
+#include <KisResourceModel.h>
+#include <KisResourceTypes.h>
+#include <KisView.h>
+#include <AnimaHostController.h>
+#include <KoResource.h>
+#include <brushengine/kis_paintop_preset.h>
+#include <brushengine/kis_paintop_settings.h>
+#include <kis_canvas_resource_provider.h>
+#include <kis_properties_configuration.h>
+#include <kis_types.h>
+#include <QModelIndex>
+
 KisBrushLibraryModel::KisBrushLibraryModel(QObject *parent)
     : QAbstractListModel(parent)
 {
     m_categories = { QStringLiteral("All"), QStringLiteral("Sketch"), QStringLiteral("Ink"),
                      QStringLiteral("Paint"), QStringLiteral("Smudge"), QStringLiteral("Texture") };
     m_activeCategory = m_categories.first();
+    AnimaHostController::registerFacade(this);
 }
 
 int KisBrushLibraryModel::rowCount(const QModelIndex &parent) const
@@ -173,6 +186,92 @@ void KisBrushLibraryModel::openStudioForPreset(const QString &presetId)
 {
     selectPreset(presetId);
     setStudioOpen(true);
+}
+
+void KisBrushLibraryModel::attachView(QObject *view)
+{
+    KisView *kisView = qobject_cast<KisView *>(view);
+    if (!kisView || !kisView->resourceProvider() || m_presetModel) {
+        return;
+    }
+    m_provider = kisView->resourceProvider();
+
+    // KisResourceModel populates lazily from the shared store for the type.
+    m_presetModel = new KisResourceModel(ResourceType::PaintOpPresets, this);
+
+    connect(m_presetModel, &QAbstractItemModel::modelReset,
+            this, &KisBrushLibraryModel::reloadFromResourceModel);
+    connect(m_presetModel, &QAbstractItemModel::rowsInserted,
+            this, &KisBrushLibraryModel::reloadFromResourceModel);
+    connect(m_presetModel, &QAbstractItemModel::rowsRemoved,
+            this, &KisBrushLibraryModel::reloadFromResourceModel);
+
+    connect(this, &KisBrushLibraryModel::sigPresetSelected,
+            this, &KisBrushLibraryModel::slotPresetSelected, Qt::UniqueConnection);
+    connect(m_provider, &KisCanvasResourceProvider::sigPaintOpPresetChanged,
+            this, &KisBrushLibraryModel::slotProviderPresetChanged);
+
+    reloadFromResourceModel();
+    slotProviderPresetChanged(m_provider->currentPreset());
+}
+
+void KisBrushLibraryModel::reloadFromResourceModel()
+{
+    if (!m_presetModel) {
+        return;
+    }
+
+    QList<PresetEntry> entries;
+    const int rows = m_presetModel->rowCount();
+    entries.reserve(rows);
+    for (int row = 0; row < rows; ++row) {
+        const QModelIndex index = m_presetModel->index(row, 0);
+        PresetEntry entry;
+        entry.presetId = QString::number(index.data(Qt::UserRole + KisAbstractResourceModel::Id).toInt());
+        entry.name = index.data(Qt::UserRole + KisAbstractResourceModel::Name).toString();
+        entry.category = index.data(Qt::UserRole + KisAbstractResourceModel::Location).toString();
+
+        const KoResourceSP resource = m_presetModel->resourceForId(entry.presetId.toInt());
+        const KisPaintOpPresetSP preset = resource.dynamicCast<KisPaintOpPreset>();
+        if (preset && preset->settings()) {
+            entry.engineId = preset->settings()->getString("ID");
+        }
+        entries.append(entry);
+    }
+    setPresets(entries);
+}
+
+void KisBrushLibraryModel::slotPresetSelected(const QString &presetId)
+{
+    if (!m_provider || !m_presetModel) {
+        return;
+    }
+    bool ok = false;
+    const int resourceId = presetId.toInt(&ok);
+    if (!ok) {
+        return;
+    }
+    const KoResourceSP resource = m_presetModel->resourceForId(resourceId);
+    const KisPaintOpPresetSP preset = resource.dynamicCast<KisPaintOpPreset>();
+    if (preset) {
+        m_provider->setPaintOpPreset(preset);
+    }
+}
+
+void KisBrushLibraryModel::slotProviderPresetChanged(const KisPaintOpPresetSP &preset)
+{
+    if (preset.isNull()) {
+        return;
+    }
+    const QString id = QString::number(preset->resourceId());
+    if (id == m_activePresetId) {
+        return;
+    }
+    m_activePresetId = id;
+    if (preset->settings()) {
+        m_activeEngineId = preset->settings()->getString("ID");
+    }
+    Q_EMIT activePresetChanged();
 }
 
 void KisBrushLibraryModel::dismissOnCanvasTouch()

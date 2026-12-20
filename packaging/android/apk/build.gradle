@@ -27,7 +27,7 @@ ext {
 
     // Note about qtResPath vs qtAndroidDir:
     //
-    // qtAndroidDir is set up by Qt 6 androiddeployqt (qt5AndroidDir on Qt 5) and
+    // qtAndroidDir is set up by Qt 6 androiddeployqt and
     // points to files in the _install directory, which is not available on the
     // builder that packages AppBundles, so we access them from a copied location.
     //
@@ -35,7 +35,7 @@ ext {
     qtResPath = System.getenv('KRITA_BUILD_APPBUNDLE') ? 'extra-bundle-deps/android/java' : ""
     qtDeployAndroidDir = project.hasProperty('qtAndroidDir')
             ? project.property('qtAndroidDir')
-            : (project.hasProperty('qt5AndroidDir') ? project.property('qt5AndroidDir') : "")
+            : ""
 
     props = new Properties().tap {
         def propsFile = file('version.properties')

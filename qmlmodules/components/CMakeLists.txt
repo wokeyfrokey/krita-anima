@@ -216,6 +216,9 @@ if (QT_MAJOR_VERSION STREQUAL "6")
         PRIVATE
         kritaui
         kritaqmlwidgets
+        kritaresources
+        kritacommand
+        kritaflake
         Qt::Qml
         Qt::Quick
         Qt::QuickControls2

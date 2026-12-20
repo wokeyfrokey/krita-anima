@@ -4,12 +4,80 @@
 
 #include "KisLayersDrawerModel.h"
 
+#include <KisDocument.h>
+#include <KisView.h>
+#include <KisViewManager.h>
+#include <AnimaHostController.h>
+#include <KisSelectionActionsAdapter.h>
+#include <kis_dummies_facade_base.h>
+#include <kis_shape_controller.h>
+#include <kis_node_manager.h>
 #include <kis_node_model.h>
 #include <kis_node.h>
 
 KisLayersDrawerModel::KisLayersDrawerModel(QObject *parent)
     : QAbstractListModel(parent)
 {
+    AnimaHostController::registerFacade(this);
+}
+
+KisLayersDrawerModel::~KisLayersDrawerModel()
+{
+    // Order matters: KisNodeModel keeps a raw pointer to the selection
+    // actions adapter, so it must die before the adapter does.
+    setNodeModel(nullptr);
+    if (m_ownedNodeModel) {
+        delete m_ownedNodeModel.data();
+        m_ownedNodeModel = nullptr;
+    }
+    delete m_selectionAdapter;
+}
+
+void KisLayersDrawerModel::attachView(QObject *view)
+{
+    KisView *kisView = qobject_cast<KisView *>(view);
+    if (!kisView || !kisView->document() || !kisView->viewManager()) {
+        return;
+    }
+    if (m_view == kisView && m_ownedNodeModel) {
+        return; // already bound to this view
+    }
+    m_view = kisView;
+
+    // Drop the previous binding (the model is parented to this facade).
+    setNodeModel(nullptr);
+    if (m_ownedNodeModel) {
+        delete m_ownedNodeModel.data();
+        m_ownedNodeModel = nullptr;
+    }
+    delete m_selectionAdapter;
+    m_selectionAdapter = nullptr;
+
+    // Replicate the desktop LayerBox docker binding recipe: a dedicated
+    // KisNodeModel driven through the document's shape-controller dummies
+    // facade, with the live node manager for activation signals.
+    auto *nodeModel = new KisNodeModel(this, 2);
+
+    KisShapeController *shapeController =
+        dynamic_cast<KisShapeController *>(kisView->document()->shapeController());
+    if (shapeController) {
+        m_selectionAdapter =
+            new KisSelectionActionsAdapter(kisView->viewManager()->selectionManager());
+
+        nodeModel->setDummiesFacade(
+            static_cast<KisDummiesFacadeBase *>(shapeController),
+            kisView->document()->image(),
+            shapeController,
+            m_selectionAdapter,
+            kisView->viewManager()->nodeManager());
+
+        if (kisView->viewManager()->idleTasksManager()) {
+            nodeModel->setIdleTaskManager(kisView->viewManager()->idleTasksManager());
+        }
+    }
+
+    m_ownedNodeModel = nodeModel;
+    setNodeModel(nodeModel);
 }
 
 void KisLayersDrawerModel::setNodeModel(KisNodeModel *nodeModel)

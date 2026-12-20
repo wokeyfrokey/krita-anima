@@ -4,11 +4,55 @@
 
 #include "KisThumbSidebarFacade.h"
 
+#include <KisView.h>
+#include <KisViewManager.h>
+#include <KisDocument.h>
+#include <AnimaHostController.h>
+#include <KoToolManager.h>
+#include <kundo2stack.h>
 #include <kis_canvas_resource_provider.h>
+
+namespace {
+/// KoToolFactoryBase id of the eyedropper / color sampler default tool.
+constexpr auto kColorSamplerToolId = "KritaSelected/KisToolColorSampler";
+}
 
 KisThumbSidebarFacade::KisThumbSidebarFacade(QObject *parent)
     : QObject(parent)
 {
+    AnimaHostController::registerFacade(this);
+}
+
+void KisThumbSidebarFacade::attachView(QObject *view)
+{
+    KisView *kisView = qobject_cast<KisView *>(view);
+    if (!kisView) {
+        return;
+    }
+    m_view = kisView;
+
+    setResourceProvider(kisView->resourceProvider());
+
+    if (m_undoStack) {
+        disconnect(m_undoStack, nullptr, this, nullptr);
+    }
+    m_undoStack = kisView->document() ? kisView->document()->undoStack() : nullptr;
+    if (m_undoStack) {
+        connect(m_undoStack, &KUndo2Stack::canUndoChanged,
+                this, &KisThumbSidebarFacade::slotStackCanUndoChanged);
+        connect(m_undoStack, &KUndo2Stack::canRedoChanged,
+                this, &KisThumbSidebarFacade::slotStackCanRedoChanged);
+        setUndoRedoAvailability(m_undoStack->canUndo(), m_undoStack->canRedo());
+    } else {
+        setUndoRedoAvailability(false, false);
+    }
+
+    connect(this, &KisThumbSidebarFacade::sigUndoRequested,
+            this, &KisThumbSidebarFacade::slotPerformUndo, Qt::UniqueConnection);
+    connect(this, &KisThumbSidebarFacade::sigRedoRequested,
+            this, &KisThumbSidebarFacade::slotPerformRedo, Qt::UniqueConnection);
+    connect(this, &KisThumbSidebarFacade::sigEyedropperRequested,
+            this, &KisThumbSidebarFacade::slotSwitchToColorSampler, Qt::UniqueConnection);
 }
 
 void KisThumbSidebarFacade::setResourceProvider(KisCanvasResourceProvider *provider)
@@ -147,4 +191,35 @@ void KisThumbSidebarFacade::slotProviderOpacityChanged(qreal opacity)
 {
     Q_UNUSED(opacity);
     Q_EMIT brushOpacityChanged();
+}
+
+void KisThumbSidebarFacade::slotStackCanUndoChanged(bool canUndo)
+{
+    setUndoRedoAvailability(canUndo, m_undoStack ? m_undoStack->canRedo() : false);
+}
+
+void KisThumbSidebarFacade::slotStackCanRedoChanged(bool canRedo)
+{
+    setUndoRedoAvailability(m_undoStack ? m_undoStack->canUndo() : false, canRedo);
+}
+
+void KisThumbSidebarFacade::slotPerformUndo()
+{
+    if (m_undoStack && m_undoStack->canUndo()) {
+        m_undoStack->undo();
+    }
+}
+
+void KisThumbSidebarFacade::slotPerformRedo()
+{
+    if (m_undoStack && m_undoStack->canRedo()) {
+        m_undoStack->redo();
+    }
+}
+
+void KisThumbSidebarFacade::slotSwitchToColorSampler()
+{
+    if (m_view && m_view->viewManager() && m_view->viewManager()->toolManager()) {
+        m_view->viewManager()->toolManager()->switchToolRequested(QLatin1String(kColorSamplerToolId));
+    }
 }

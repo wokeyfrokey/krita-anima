@@ -6,8 +6,11 @@
 #define KIS_ACTIONS_FACADE_H
 
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
+
+class KisView;
 
 /**
  * @brief QML-facing facade for the v1.0.0 @c ActionsPopover (Canvas, Share/Export, Prefs).
@@ -110,6 +113,17 @@ public:
     /** @brief Dismisses the popover on outside canvas touch. */
     Q_INVOKABLE void dismiss();
 
+    /**
+     * @brief Meta-visible host entry point: routes save, flip, rotate and
+     * canvas-only style requests to the active view's action collection and
+     * canvas controller (desktop mirroring only flips horizontally in Krita;
+     * sigFlipVerticalRequested stays a no-op until a backend exists).
+     *
+     * @param view Non-owning pointer to @c KisView, passed as @c QObject* for
+     *        meta-visible host attachment without a host->components link edge.
+     */
+    Q_INVOKABLE void attachView(QObject *view);
+
 Q_SIGNALS:
     void popoverOpenChanged();
     void docMetadataChanged();
@@ -133,7 +147,13 @@ Q_SIGNALS:
     void sigExportRequested(const QString &format, bool transparentBackground);
     void sigPressureCurveRequested();
 
+private Q_SLOTS:
+    void slotTriggerSave();
+    void slotTriggerMirrorView();
+    void slotRotateCanvas(int degrees);
+
 private:
+    QPointer<KisView> m_view;
     bool m_popoverOpen = false;
     QString m_activeTab = QStringLiteral("Canvas");
     bool m_referenceVisible = false;

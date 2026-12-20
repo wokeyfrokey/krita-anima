@@ -8,10 +8,17 @@
 #include <QAbstractListModel>
 #include <QHash>
 #include <QList>
+#include <QPointer>
+#include <QSharedPointer>
 #include <QString>
 #include <QStringList>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
+
+class KisCanvasResourceProvider;
+class KisPaintOpPreset;
+class KisResourceModel;
+class KisView;
 
 /**
  * @brief QML-facing model for the Phase 4 Brush Library & Studio popover.
@@ -88,6 +95,16 @@ public:
     Q_INVOKABLE void selectPreset(const QString &presetId);
 
     /**
+     * @brief Meta-visible host entry point: binds the model to the live
+     * paintop preset resource model and the view's canvas resource provider
+     * so preset selection switches the active brush engine.
+     *
+     * @param view Non-owning pointer to @c KisView, passed as @c QObject* for
+     *        meta-visible host attachment without a host->components link edge.
+     */
+    Q_INVOKABLE void attachView(QObject *view);
+
+    /**
      * @brief Opens the compact Studio property drawer for the specified preset.
      * @param presetId Unique identifier of the preset to inspect/edit.
      */
@@ -127,7 +144,15 @@ Q_SIGNALS:
 
 private:
     void rebuildFiltered();
+    void reloadFromResourceModel();
 
+private Q_SLOTS:
+    void slotPresetSelected(const QString &presetId);
+    void slotProviderPresetChanged(const QSharedPointer<KisPaintOpPreset> &preset);
+
+private:
+    QPointer<KisCanvasResourceProvider> m_provider;
+    QPointer<KisResourceModel> m_presetModel;
     QList<PresetEntry> m_allPresets;
     QList<PresetEntry> m_filteredPresets;
     QStringList m_categories;

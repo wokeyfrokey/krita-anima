@@ -10,6 +10,8 @@
 #include <QtQml/qqmlregistration.h>
 
 class KisCanvasResourceProvider;
+class KisView;
+class KUndo2Stack;
 
 /**
  * @brief Thin QML-facing facade over @c KisCanvasResourceProvider for the
@@ -39,6 +41,17 @@ public:
      * @param provider Non-owning pointer to @c KisCanvasResourceProvider.
      */
     void setResourceProvider(KisCanvasResourceProvider *provider);
+
+    /**
+     * @brief Meta-visible host entry point: resolves @p view to a @c KisView,
+     * attaches the resource provider, binds the live undo stack and wires
+     * eyedropper / undo / redo requests to their engine backends.
+     *
+     * @param view Non-owning pointer to @c KisView, passed as @c QObject* so
+     *        the host can call this via @c QMetaObject::invokeMethod without
+     *        linking against @c kritaqmlcomponents (export-cycle-free host).
+     */
+    Q_INVOKABLE void attachView(QObject *view);
 
     qreal brushSize() const;
     void setBrushSize(qreal size);
@@ -81,9 +94,16 @@ Q_SIGNALS:
 
 private Q_SLOTS:
     void slotProviderOpacityChanged(qreal opacity);
+    void slotStackCanUndoChanged(bool canUndo);
+    void slotStackCanRedoChanged(bool canRedo);
+    void slotPerformUndo();
+    void slotPerformRedo();
+    void slotSwitchToColorSampler();
 
 private:
     QPointer<KisCanvasResourceProvider> m_provider;
+    QPointer<KisView> m_view;
+    QPointer<KUndo2Stack> m_undoStack;
     bool m_canUndo = false;
     bool m_canRedo = false;
     bool m_alignRight = false;

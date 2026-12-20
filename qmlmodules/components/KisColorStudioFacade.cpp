@@ -4,6 +4,12 @@
 
 #include "KisColorStudioFacade.h"
 
+#include <KoColor.h>
+#include <KoColorSpaceRegistry.h>
+#include <KisView.h>
+#include <AnimaHostController.h>
+#include <kis_canvas_resource_provider.h>
+
 KisColorStudioFacade::KisColorStudioFacade(QObject *parent)
     : QObject(parent)
 {
@@ -11,6 +17,63 @@ KisColorStudioFacade::KisColorStudioFacade(QObject *parent)
         QColor("#F4F4F8"), QColor("#A9ABB8"), QColor("#4DA3FF"), QColor("#3CCB7F"),
         QColor("#F5B841"), QColor("#F06464"), QColor("#9B72FF"), QColor("#2A2A32")
     };
+    AnimaHostController::registerFacade(this);
+}
+
+void KisColorStudioFacade::attachView(QObject *view)
+{
+    KisView *kisView = qobject_cast<KisView *>(view);
+    if (!kisView || !kisView->resourceProvider()) {
+        return;
+    }
+
+    if (m_provider) {
+        disconnect(m_provider, nullptr, this, nullptr);
+    }
+    m_provider = kisView->resourceProvider();
+
+    // Seed displayed state from the live engine colors.
+    m_fgColor = m_provider->fgColor().toQColor();
+    m_bgColor = m_provider->bgColor().toQColor();
+    if (m_fgColor.hsvHue() >= 0) {
+        m_lastHue = m_fgColor.hsvHue();
+    }
+
+    connect(m_provider, &KisCanvasResourceProvider::sigFGColorChanged,
+            this, &KisColorStudioFacade::slotProviderFgChanged);
+    connect(m_provider, &KisCanvasResourceProvider::sigBGColorChanged,
+            this, &KisColorStudioFacade::slotProviderBgChanged);
+
+    Q_EMIT foregroundColorChanged();
+    Q_EMIT backgroundColorChanged();
+}
+
+void KisColorStudioFacade::slotProviderFgChanged(const KoColor &color)
+{
+    m_syncingFromProvider = true;
+    setForegroundColor(color.toQColor());
+    m_syncingFromProvider = false;
+}
+
+void KisColorStudioFacade::slotProviderBgChanged(const KoColor &color)
+{
+    m_syncingFromProvider = true;
+    setBackgroundColor(color.toQColor());
+    m_syncingFromProvider = false;
+}
+
+void KisColorStudioFacade::pushForegroundColorToProvider()
+{
+    if (m_provider && !m_syncingFromProvider) {
+        m_provider->slotSetFGColor(KoColor(m_fgColor, KoColorSpaceRegistry::instance()->rgb8()));
+    }
+}
+
+void KisColorStudioFacade::pushBackgroundColorToProvider()
+{
+    if (m_provider && !m_syncingFromProvider) {
+        m_provider->slotSetBGColor(KoColor(m_bgColor, KoColorSpaceRegistry::instance()->rgb8()));
+    }
 }
 
 QColor KisColorStudioFacade::foregroundColor() const
@@ -28,6 +91,7 @@ void KisColorStudioFacade::setForegroundColor(const QColor &color)
         m_lastHue = m_fgColor.hsvHue();
     }
     Q_EMIT foregroundColorChanged();
+    pushForegroundColorToProvider();
 }
 
 QColor KisColorStudioFacade::backgroundColor() const
@@ -42,6 +106,7 @@ void KisColorStudioFacade::setBackgroundColor(const QColor &color)
     }
     m_bgColor = color;
     Q_EMIT backgroundColorChanged();
+    pushBackgroundColorToProvider();
 }
 
 QString KisColorStudioFacade::activeTab() const
@@ -122,6 +187,8 @@ void KisColorStudioFacade::swapColors()
     m_bgColor = tmp;
     Q_EMIT foregroundColorChanged();
     Q_EMIT backgroundColorChanged();
+    pushForegroundColorToProvider();
+    pushBackgroundColorToProvider();
 }
 
 void KisColorStudioFacade::setPaletteSwatches(const QVariantList &swatches)
@@ -195,4 +262,5 @@ void KisColorStudioFacade::setColorHsv(qreal hueDegrees, qreal saturation, qreal
     m_fgColor = next;
     Q_EMIT foregroundColorChanged();
     Q_EMIT sigColorPicked(m_fgColor);
+    pushForegroundColorToProvider();
 }

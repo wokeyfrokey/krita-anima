@@ -460,6 +460,8 @@ set(kritaui_LIB_SRCS
     KisTemplatesPane.cpp
     KisTemplateTree.cpp
     KisUndoActionsUpdateManager.cpp
+    AnimaHostController.cpp
+    AnimaHostController.h
     KisView.cpp
     KisCanvasWindow.cpp
     KisImportExportErrorCode.cpp

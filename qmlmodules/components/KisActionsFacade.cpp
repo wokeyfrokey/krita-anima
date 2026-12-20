@@ -4,8 +4,43 @@
 
 #include "KisActionsFacade.h"
 
+#include <KisView.h>
+#include <KisViewManager.h>
+#include <AnimaHostController.h>
+#include <QAction>
 #include <QSettings>
 #include <QtGlobal>
+#include <kactioncollection.h>
+#include <kis_action.h>
+#include <kis_action_manager.h>
+#include <kis_canvas_controller.h>
+
+namespace {
+
+/**
+ * @brief Resolves a view action by name.
+ *
+ * Follows the TouchDocker recipe: the view's KisActionManager is the primary
+ * source (it owns both standard and Krita-decorated actions), with the view's
+ * action collection as fallback.
+ */
+QAction *viewAction(KisView *view, const QString &name)
+{
+    if (!view || !view->viewManager()) {
+        return nullptr;
+    }
+    if (KisActionManager *manager = view->viewManager()->actionManager()) {
+        if (KisAction *action = manager->actionByName(name)) {
+            return action;
+        }
+    }
+    if (KisKActionCollection *collection = view->viewManager()->actionCollection()) {
+        return collection->action(name);
+    }
+    return nullptr;
+}
+
+}
 
 namespace {
 constexpr double kMinUiScale = 0.75;
@@ -22,6 +57,7 @@ KisActionsFacade::KisActionsFacade(QObject *parent)
     const double saved = settings.value(kUiScaleKey, kDefaultUiScale).toDouble();
     m_uiScale = qBound(kMinUiScale, saved, kMaxUiScale);
     m_pinDesktopPanels = settings.value(kPinDesktopPanelsKey, false).toBool();
+    AnimaHostController::registerFacade(this);
 }
 
 bool KisActionsFacade::popoverOpen() const { return m_popoverOpen; }
@@ -165,3 +201,55 @@ void KisActionsFacade::rotateCanvas(int degrees)
 void KisActionsFacade::exportDocument(const QString &format) { Q_EMIT sigExportRequested(format, m_transparentBackground); dismiss(); }
 void KisActionsFacade::openPressureCurve() { Q_EMIT sigPressureCurveRequested(); dismiss(); }
 void KisActionsFacade::dismiss() { setPopoverOpen(false); }
+
+void KisActionsFacade::attachView(QObject *view)
+{
+    KisView *kisView = qobject_cast<KisView *>(view);
+    if (!kisView) {
+        return;
+    }
+    m_view = kisView;
+
+    connect(this, &KisActionsFacade::sigSaveRequested,
+            this, &KisActionsFacade::slotTriggerSave, Qt::UniqueConnection);
+    connect(this, &KisActionsFacade::sigFlipHorizontalRequested,
+            this, &KisActionsFacade::slotTriggerMirrorView, Qt::UniqueConnection);
+    connect(this, &KisActionsFacade::sigRotateCanvasRequested,
+            this, &KisActionsFacade::slotRotateCanvas, Qt::UniqueConnection);
+}
+
+void KisActionsFacade::slotTriggerSave()
+{
+    // "file_save" is the KStandardAction name registered on the window/view
+    // action collection (kstandardaction_p.h); triggering it routes through
+    // KisMainWindow::slotFileSave() with all save guards intact.
+    if (QAction *save = viewAction(m_view, QStringLiteral("file_save"))) {
+        if (save->isEnabled()) {
+            save->trigger();
+        }
+    }
+}
+
+void KisActionsFacade::slotTriggerMirrorView()
+{
+    // Desktop Krita's view mirroring is the horizontal "mirror_canvas"
+    // toggle action (KisMirrorManager::setup); there is no vertical view
+    // mirror, so flipVertical stays mock-only (see BACKEND_HANDOFF.md).
+    if (QAction *mirror = viewAction(m_view, QStringLiteral("mirror_canvas"))) {
+        if (mirror->isEnabled()) {
+            mirror->trigger();
+        }
+    }
+}
+
+void KisActionsFacade::slotRotateCanvas(int degrees)
+{
+    if (!m_view || !m_view->canvasController()) {
+        return;
+    }
+    if (degrees == 0) {
+        m_view->canvasController()->resetCanvasRotation();
+    } else {
+        m_view->canvasController()->rotateCanvas(static_cast<qreal>(degrees));
+    }
+}

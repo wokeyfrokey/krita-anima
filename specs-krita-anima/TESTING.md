@@ -603,3 +603,48 @@ Hygiene audit of every launcher, shell script and CI draft on disk. **Zero QML, 
   (tracked under the v3.0.1 binary blockers).
 - `sigMoreFilterRequested` and the extended `sigCreateCanvasRequested` arity need host-side
   connections when `libs/ui/` wiring lands.
+
+## fix/engine-build-blockers — Phase 3B Engine Build Blockers & Core Facade Wiring (`2026-12-21`)
+
+### Scope Verified (static gates only — no local full-Krita Qt 6 build)
+- **Blocker 1 (export cycle):** `libs/ui/AnimaHostController.{h,cpp}` created — header-free,
+  meta-only host bridge (`QObject*` + `QMetaObject::invokeMethod("attachView", ...)`,
+  `KRITAUI_EXPORT`). No `kritaqmlcomponents_export.h` exists anywhere (`find` = 0), no
+  `kritaqmlcomponents` reference in `libs/ui/CMakeLists.txt`, and `kritaqmlcomponents ->
+  kritaui` stays the only link edge. Facades self-register from their constructors
+  (`AnimaHostController::registerFacade(this)`) with a pending-queue drained when the first
+  host appears; `attachView` implementations `qobject_cast` to `KisView` on the components side.
+- **Blocker 2 (backend wiring):** `KisThumbSidebarFacade`, `KisTopBarFacade`,
+  `KisLayersDrawerModel`, `KisBrushLibraryModel`, `KisColorStudioFacade`, `KisActionsFacade`
+  gained `Q_INVOKABLE void attachView(QObject *)` with live `KisView` bindings (undo stack,
+  resource provider FG/BG + opacity, `KisNodeModel` via LayerBox's `setDummiesFacade` recipe,
+  `KisResourceModel(PaintOpPresets)`, `KoToolManager`, view actions through the TouchDocker
+  `KisActionManager`-first lookup). `AnimaFeatureFlags::setEnableAnimaShell` now pushes the
+  runtime flag into the host bridge.
+- **Blocker 3 (Gradle):** removed the `qt5AndroidDir` fallback from
+  `packaging/android/apk/build.gradle`; `AndroidManifest.xml:161` `maxSdkVersion="28"` kept.
+- **Blocker 4 (Android JNI guards):** audit proved the tree is **already migrated** — all 23
+  live `QAndroidJniObject`/`org.qtproject.qt5` occurrences sit in provably Qt 5-only `#else`
+  regions (0 violations); zero edits required.
+
+### Verification Gates (all exit `0`)
+- G1 `sync-figma-tokens.py --check` — OK (this batch touches no tokens).
+- G2 `check-ui-parity.py` — 34 files, 0 errors / 0 warnings (no QML visual changes).
+- G3 `upstream-check.sh` (Git Bash, direct) — 5/5 pass (new C++ stays Qt 6-gated;
+  `AnimaHostController.cpp` compiles under Qt 5 too and names no Widgets).
+- G4 `check-facade-contract.py` — 23 facades, 0/0/0/0 (`attachView` is C++-only, no new
+  facade names, no QML contract drift).
+- `rg qt5AndroidDir packaging/android/` — **0** matches.
+- Guard verifier (`p3b_verify.py`, Python) — `total live occurrences: 23 / in provably
+  Qt5-only regions: 23 / violations: 0`, exit `0`.
+- Headless `qml.exe -style Basic` (offscreen) mock launcher — boots with zero QML errors.
+
+### Notes / Known Limitations (documented, not bugs)
+- All Phase 3B C++ is **compile-unverified** until the first real Qt 6 full-Krita build.
+- Brush **size/flow external sync is unwireable**: `KisCanvasResourceProvider` exposes
+  `size()/setSize` and `opacity()` but no `sigSizeChanged`/`sigFlowChanged` signals;
+  ThumbSidebar size/flow stay facade-local.
+- **No vertical view mirror** in Krita (`mirror_canvas` is horizontal-only) →
+  `flipVertical()` stays signal-only.
+- Layers drawer **thumbnails** and brush **stroke previews** remain mock-backed until an
+  async `QImageProvider` lands (next phase).

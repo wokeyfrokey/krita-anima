@@ -7,15 +7,23 @@
 
 #include <QColor>
 #include <QObject>
+#include <QPointer>
 #include <QStringList>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
+
+class KoColor;
+
+class KisCanvasResourceProvider;
+class KisView;
 
 /**
  * @brief QML-facing color state facade for the Phase 4 Color Studio popover.
  *
  * Wraps active foreground/background color state, harmony rules, and swatch
- * palettes without coupling directly to desktop @c KisVisualColorSelector widgets.
+ * palettes without coupling directly to desktop @c KisVisualColorSelector
+ * widgets. When attached to a live @c KisView it mirrors and writes through
+ * the engine's FG/BG @c KoColor pair.
  */
 class KisColorStudioFacade : public QObject
 {
@@ -55,6 +63,16 @@ public:
 
     bool miniPaletteDetached() const;
     void setMiniPaletteDetached(bool detached);
+
+    /**
+     * @brief Meta-visible host entry point: binds the facade to the active
+     * view's @c KisCanvasResourceProvider so FG/BG edits read/write live
+     * engine colors instead of mock state.
+     *
+     * @param view Non-owning pointer to @c KisView, passed as @c QObject* for
+     *        meta-visible @c QMetaObject::invokeMethod host attachment.
+     */
+    Q_INVOKABLE void attachView(QObject *view);
 
     /** @brief Swaps foreground and background colors. */
     Q_INVOKABLE void swapColors();
@@ -99,7 +117,19 @@ Q_SIGNALS:
     void miniPaletteDetachedChanged();
     void sigColorPicked(const QColor &color);
 
+private Q_SLOTS:
+    /** @brief Live FG color mirror from the engine resource provider. */
+    void slotProviderFgChanged(const KoColor &color);
+
+    /** @brief Live BG color mirror from the engine resource provider. */
+    void slotProviderBgChanged(const KoColor &color);
+
 private:
+    void pushForegroundColorToProvider();
+    void pushBackgroundColorToProvider();
+
+    QPointer<KisCanvasResourceProvider> m_provider;
+    bool m_syncingFromProvider = false;
     QColor m_fgColor = QColor(77, 163, 255);
     QColor m_bgColor = Qt::white;
     QString m_activeTab = QStringLiteral("Disc");

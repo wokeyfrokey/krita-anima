@@ -143,6 +143,7 @@
 #include "kis_statusbar.h"
 #include "KisView.h"
 #include "KisViewManager.h"
+#include "AnimaHostController.h"
 #include "thememanager.h"
 #include "kis_animation_importer.h"
 #include "dialogs/kis_dlg_import_image_sequence.h"
@@ -237,6 +238,9 @@ public:
     QUuid id;
 
     KisViewManager *viewManager {nullptr};
+
+    /// krita-anima shell facade bridge (Qt 6 only; see AnimaHostController)
+    QPointer<AnimaHostController> animaHost;
 
     QPointer<KisView> activeView;
     KisSignalAutoConnectionsStore activeViewConnections;
@@ -437,6 +441,15 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     connect(d->workspacemodel, SIGNAL(rowsRemoved(QModelIndex,int,int)), this, SLOT(updateWindowMenu()));
 
     d->viewManager = new KisViewManager(this, actionCollection());
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    // krita-anima shell bridge: meta-only attachment of the AnimaCanvasShell
+    // facades to live KisView backends (no kritaqmlcomponents link edge).
+    if (AnimaHostController::isEnabled()) {
+        d->animaHost = new AnimaHostController(this, this);
+    }
+#endif
+
     KConfigGroup group( KSharedConfig::openConfig(), "theme");
 #ifndef Q_OS_HAIKU
     d->themeManager = new Digikam::ThemeManager(group.readEntry("Theme", "Krita dark"), this);
@@ -2240,6 +2253,11 @@ void KisMainWindow::swapWorkspaces(KisMainWindow *a, KisMainWindow *b)
 KisViewManager *KisMainWindow::viewManager() const
 {
     return d->viewManager;
+}
+
+AnimaHostController *KisMainWindow::animaHostController() const
+{
+    return d->animaHost.data();
 }
 
 void KisMainWindow::slotDocumentInfo()

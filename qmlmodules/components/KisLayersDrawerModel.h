@@ -10,6 +10,8 @@
 #include <QtQml/qqmlregistration.h>
 
 class KisNodeModel;
+class KisSelectionActionsAdapter;
+class KisView;
 
 /**
  * @brief Thin QML-friendly facade wrapping @c KisNodeModel for the Phase 2
@@ -44,13 +46,23 @@ public:
     Q_ENUM(Roles)
 
     explicit KisLayersDrawerModel(QObject *parent = nullptr);
-    ~KisLayersDrawerModel() override = default;
+    ~KisLayersDrawerModel() override;
 
     /**
      * @brief Attaches this facade to the active document's @c KisNodeModel.
      * @param nodeModel Non-owning pointer to @c KisNodeModel.
      */
     void setNodeModel(KisNodeModel *nodeModel);
+
+    /**
+     * @brief Meta-visible host entry point: creates a live @c KisNodeModel
+     * bound to @p view's image/layer graph (same wiring recipe as the
+     * desktop LayerBox docker) and attaches it to this facade.
+     *
+     * @param view Non-owning pointer to @c KisView, passed as @c QObject* for
+     *        meta-visible host attachment without a host->components link edge.
+     */
+    Q_INVOKABLE void attachView(QObject *view);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
@@ -163,6 +175,9 @@ private Q_SLOTS:
 
 private:
     QPointer<KisNodeModel> m_nodeModel;
+    QPointer<KisNodeModel> m_ownedNodeModel;
+    QPointer<KisView> m_view;
+    KisSelectionActionsAdapter *m_selectionAdapter = nullptr;
     bool m_drawerOpen = false;
 };
 

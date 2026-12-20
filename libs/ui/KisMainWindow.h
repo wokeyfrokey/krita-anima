@@ -31,6 +31,7 @@ class KisDocument;
 class KoDockFactoryBase;
 class QDockWidget;
 class KisView;
+class AnimaHostController;
 class KisViewManager;
 class KoCanvasController;
 
@@ -146,6 +147,13 @@ public:
     static void swapWorkspaces(KisMainWindow *a, KisMainWindow *b);
 
     KisViewManager *viewManager() const;
+
+    /**
+     * @brief Bridge used by the krita-anima QML shell to attach its facades
+     * to live engine backends. Returns @c nullptr when the shell is disabled
+     * or on Qt 5 builds.
+     */
+    AnimaHostController *animaHostController() const;
 
     KisView *addViewAndNotifyLoadingCompleted(KisDocument *document,
                                               QMdiSubWindow *subWindow = 0);

@@ -5,6 +5,7 @@
 #ifndef ANIMA_FEATURE_FLAGS_H
 #define ANIMA_FEATURE_FLAGS_H
 
+#include <AnimaHostController.h>
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
@@ -44,6 +45,9 @@ public:
     {
         if (m_enableAnimaShell != enabled) {
             m_enableAnimaShell = enabled;
+            // Mirror the UI-side source of truth into the host bridge so it
+            // stops (or resumes) attaching newly created facades to views.
+            AnimaHostController::setShellEnabled(enabled);
             Q_EMIT enableAnimaShellChanged();
         }
     }

@@ -7,14 +7,22 @@
 
 #include <QColor>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
+
+class KisCanvasResourceProvider;
+class KisView;
+class KoCanvasController;
+class KoColor;
 
 /**
  * @brief QML-facing facade for the floating @c TopBar.
  *
  * Tracks the active primary tool and foreground color dot while dispatching
- * signals to toggle corresponding popovers and contextual tool bars.
+ * signals to toggle corresponding popovers and contextual tool bars. When
+ * attached to a live @c KisView, the active-tool and active-color properties
+ * mirror the engine state and @c activateTool switches the real default tool.
  */
 class KisTopBarFacade : public QObject
 {
@@ -62,6 +70,16 @@ public:
     /** @brief Requests toggling the Color Studio popover. */
     Q_INVOKABLE void toggleColor();
 
+    /**
+     * @brief Meta-visible host entry point: mirrors the active tool, FG color
+     * and canvas-only state from @p view, and routes activateTool() to the
+     * real default-tool activation pipeline.
+     *
+     * @param view Non-owning pointer to @c KisView, passed as @c QObject* for
+     *        meta-visible host attachment without a host->components link edge.
+     */
+    Q_INVOKABLE void attachView(QObject *view);
+
 Q_SIGNALS:
     void activeToolChanged();
     void activeColorChanged();
@@ -76,7 +94,19 @@ Q_SIGNALS:
     void sigLayersToggled();
     void sigColorToggled();
 
+private Q_SLOTS:
+    /** @brief Re-reads KoToolManager::activeToolId() after a tool switch. */
+    void slotToolChanged(KoCanvasController *canvas);
+
+    /** @brief Mirrors the engine foreground color into activeColor. */
+    void slotForegroundColorChanged(const KoColor &color);
+
+    /** @brief Mirrors the view_show_canvas_only action state. */
+    void slotCanvasOnlyToggled(bool checked);
+
 private:
+    QPointer<KisView> m_view;
+    QPointer<KisCanvasResourceProvider> m_provider;
     QString m_activeTool = QStringLiteral("brush");
     QColor m_activeColor = QColor(77, 163, 255);
     bool m_canvasOnly = false;
