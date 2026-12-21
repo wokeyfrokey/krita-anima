@@ -1,9 +1,10 @@
 # Resolved dependency manifest for the Android arm64-v8a Qt6 CI build.
 # Generated from krita-deps-management@transition.now/qt6 latest/krita-deps.yml
 # with every branch rewritten to the transition.now-qt6 package flavors that
-# exist in invent:teams/ci-artifacts/krita-android-arm64-v8a, except base/imath
-# (published only in the master flavor). Do not edit by hand unless re-verifying
-# registry flavors; regenerate via the documented procedure.
+# exist in invent:teams/ci-artifacts/krita-android-arm64-v8a, except the
+# master-only entries (base/imath, base/openexr) whose qt6-flavor packages
+# are absent or collide on libImath symlinks. Do not edit by hand unless
+# re-verifying registry flavors; regenerate via the documented procedure.
 Dependencies:
 - 'on': ['@all']
   'require':
@@ -24,7 +25,7 @@ Dependencies:
     #       support, so we don't disable it from the list of
     #       dependencies
     "base/imath": "master"
-    "base/openexr": "transition.now/qt6"
+    "base/openexr": "master"
     "base/tiff": "transition.now/qt6"
     "base/gsl": "transition.now/qt6"
     "base/giflib": "transition.now/qt6"

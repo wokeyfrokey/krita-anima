@@ -33,8 +33,25 @@ const char *const kShellBindingQml = R"QML(
 import QtQuick
 import org.krita.components 1.0 as Anima
 
-Anima.AnimaCanvasShell {
-    id: shell
+/*
+ * Host container: the Anima design frames are authored for a 1180x820
+ * simulated viewport (see krita-anima-figma/preview/MockLauncher.qml).
+ * The shell renders at that exact design size, centered, so the live UI
+ * matches the Figma frames 1:1 instead of re-flowing to arbitrary desktop
+ * window geometry. The letterbox area holds no items, so canvas pointer
+ * events pass straight through (AnimaShellOverlay::chromeAt).
+ */
+Item {
+    id: host
+
+    // Design viewport size, exposed for tests/host tuning.
+    readonly property size designSize: Qt.size(1180, 820)
+
+    Anima.AnimaCanvasShell {
+        id: shell
+        anchors.centerIn: parent
+        width: Math.min(host.designSize.width, parent.width)
+        height: Math.min(host.designSize.height, parent.height)
 
     property Component topBarProto: Component { Anima.KisTopBarFacade {} }
     property Component thumbSidebarProto: Component { Anima.KisThumbSidebarFacade {} }
@@ -78,6 +95,7 @@ Anima.AnimaCanvasShell {
         comicPagesModel = comicPagesProto.createObject(shell)
         comicDialogueModel = comicDialogueProto.createObject(shell)
         perspectiveFacade = perspectiveProto.createObject(shell)
+        }
     }
 }
 )QML";
@@ -144,7 +162,7 @@ AnimaShellOverlay::AnimaShellOverlay(QWidget *parent)
 
     QQmlComponent *component = new QQmlComponent(engine(), this);
     const QUrl url(QStringLiteral("qrc:/krita-anima/AnimaShellBinding.qml"));
-    component->setData(QByteArrayLiteral(kShellBindingQml), url);
+    component->setData(QByteArray(kShellBindingQml), url);
     if (!component->isReady()) {
         qWarning() << "AnimaShellOverlay: failed to compile shell binding:"
                    << component->errorString();
@@ -187,6 +205,11 @@ void AnimaShellOverlay::attachToHost(QWidget *host)
     raise();
 }
 
+void AnimaShellOverlay::setCanvasHint(QWidget *canvas)
+{
+    m_canvasHint = canvas;
+}
+
 bool AnimaShellOverlay::chromeAt(const QPointF &scenePos)
 {
     QQuickItem *root = rootObject();
@@ -203,7 +226,12 @@ void AnimaShellOverlay::forwardToCanvas(QSinglePointEvent *event)
         return;
     }
     // KisOpenGLCanvas2 is the QOpenGLWidget paint/input surface of a KisView.
-    QWidget *canvas = host->findChild<QOpenGLWidget *>();
+    // Prefer the explicit hint (host is the main window, whose first child
+    // canvas may belong to a background subwindow); fall back to a lookup.
+    QWidget *canvas = m_canvasHint;
+    if (!canvas) {
+        canvas = host->findChild<QOpenGLWidget *>();
+    }
     if (!canvas) {
         canvas = host;
     }
