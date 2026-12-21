@@ -7,38 +7,46 @@ import QtQuick.Layouts
 
 /**
  * Floating contextual bottom pill for v2.0.0 Comic Mode.
+ * V2.0.0 bottom chrome aligned with the contextual-bar family: 45dp glass
+ * popover surface (radius 16, popover shadow), 27dp PillTabs with >= 44dp hit
+ * targets, hairline divider, Assistants toggle and action pills.
  * Tools: Panel Cut / Gutter, Vector Node Edit, Text / Word Balloon,
  * Screentone / Halftone, Colorize Mask (Update / Convert), and
  * Perspective / Panel Assistants toggle.
  */
-Rectangle {
+Item {
     id: root
 
     property var comicFacade: null
     property var perspectiveFacade: null
     property real uiScale: 1.0
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
-    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
-    readonly property color colorSurfaceCard: AnimaTokens.cardBg
+    readonly property int visualTab: 27
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
-    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
-    height: Math.max(52, Math.round(60 * uiScale))
-    radius: 18
-    color: colorSurfacePopover
-    border.width: 1
-    border.color: colorHairline
-    implicitWidth: Math.min(parent ? parent.width - 24 : 820, comicRow.implicitWidth + 16)
+    height: Math.max(45, Math.round(45 * uiScale))
+    implicitWidth: Math.min(parent ? parent.width - 24 : 820, comicRow.implicitWidth + 26)
     width: implicitWidth
 
-    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
+
+    GlassSurface {
+        anchors.fill: parent
+        cornerRadius: AnimaTokens.radiusPopover
+        surfaceColor: AnimaTokens.popoverBg
+        shadowColor: AnimaTokens.popoverShadow
+        shadowRadius: AnimaTokens.popoverShadowRadius
+        shadowOffsetY: AnimaTokens.popoverShadowOffsetY
+    }
 
     Flickable {
+        id: flick
         anchors.fill: parent
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
+        anchors.leftMargin: 13
+        anchors.rightMargin: 13
         contentWidth: comicRow.implicitWidth
         contentHeight: height
         clip: true
@@ -46,8 +54,9 @@ Rectangle {
 
         RowLayout {
             id: comicRow
-            height: parent.height
-            spacing: 4
+            y: Math.round((flick.height - height) / 2)
+            height: root.minTouch
+            spacing: 8
 
             Repeater {
                 model: [
@@ -57,61 +66,148 @@ Rectangle {
                     { id: "screentone",   label: qsTr("Halftone") }
                 ]
                 delegate: Button {
+                    id: toolBtn
                     readonly property bool isActive: root.comicFacade && root.comicFacade.activeComicTool === modelData.id
                     implicitHeight: root.minTouch
-                    implicitWidth: Math.max(root.minTouch, lbl.implicitWidth + 16)
+                    implicitWidth: Math.max(root.minTouch, lbl.implicitWidth + 24)
                     hoverEnabled: true
                     ToolTip.visible: hovered
                     ToolTip.delay: 400
                     ToolTip.text: modelData.label
+                    Accessible.name: modelData.label
                     onClicked: if (root.comicFacade) root.comicFacade.selectTool(modelData.id)
-                    background: Rectangle {
-                        radius: 12
-                        color: parent.isActive ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent")
+                    background: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: parent.width
+                            height: root.visualTab
+                            radius: AnimaTokens.radiusPill
+                            color: toolBtn.isActive ? root.colorAccent
+                                 : toolBtn.pressed ? AnimaTokens.controlFillStrong
+                                 : AnimaTokens.controlFill
+                            border.width: toolBtn.isActive ? 0 : 1
+                            border.color: root.colorHairline
+                        }
                     }
-                    contentItem: Label {
-                        id: lbl
-                        text: modelData.label
-                        color: parent.isActive ? root.colorAccent : root.colorTextPrimary
-                        font.pixelSize: 12
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+                    contentItem: Item {
+                        implicitWidth: lbl.implicitWidth
+                        implicitHeight: lbl.implicitHeight
+                        Text {
+                            id: lbl
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            color: toolBtn.isActive ? root.colorTextPrimary : root.colorTextSecondary
+                            font.pixelSize: 13
+                            font.weight: toolBtn.isActive ? Font.DemiBold : Font.Medium
+                        }
                     }
                 }
             }
 
-            Rectangle { width: 1; height: 28; color: root.colorHairline }
+            Rectangle {
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 27
+                Layout.alignment: Qt.AlignVCenter
+                color: root.colorHairline
+            }
 
             IosSwitch {
                 text: qsTr("Assistants")
                 implicitHeight: root.minTouch
+                font.pixelSize: 13
                 checked: root.comicFacade ? root.comicFacade.assistantsEnabled : false
                 onToggled: if (root.comicFacade) root.comicFacade.assistantsEnabled = checked
             }
 
             Button {
+                id: perspBtn
                 implicitHeight: root.minTouch
-                implicitWidth: Math.max(root.minTouch, perspLbl.implicitWidth + 14)
+                implicitWidth: Math.max(root.minTouch, perspLbl.implicitWidth + 24)
                 onClicked: if (root.perspectiveFacade) root.perspectiveFacade.popoverOpen = true
                 Accessible.name: qsTr("Perspective guides")
-                background: Rectangle { radius: 12; color: root.colorSurfaceCard; border.width: 1; border.color: root.colorHairline }
-                contentItem: Label { id: perspLbl; text: qsTr("Perspective"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: root.visualTab
+                        radius: AnimaTokens.radiusPill
+                        color: perspBtn.pressed ? AnimaTokens.controlFillStrong : AnimaTokens.controlFill
+                        border.width: 1
+                        border.color: root.colorHairline
+                    }
+                }
+                contentItem: Item {
+                    implicitWidth: perspLbl.implicitWidth
+                    implicitHeight: perspLbl.implicitHeight
+                    Text {
+                        id: perspLbl
+                        anchors.centerIn: parent
+                        text: qsTr("Perspective")
+                        color: root.colorTextSecondary
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                    }
+                }
             }
 
             Button {
+                id: updBtn
                 implicitHeight: root.minTouch
-                implicitWidth: Math.max(root.minTouch, updLbl.implicitWidth + 14)
+                implicitWidth: Math.max(root.minTouch, updLbl.implicitWidth + 24)
                 onClicked: if (root.comicFacade) root.comicFacade.updateColorizeMask()
-                background: Rectangle { radius: 12; color: root.colorSurfaceCard; border.width: 1; border.color: root.colorHairline }
-                contentItem: Label { id: updLbl; text: qsTr("Update Mask"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                Accessible.name: qsTr("Update colorize mask")
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: root.visualTab
+                        radius: AnimaTokens.radiusPill
+                        color: updBtn.pressed ? AnimaTokens.controlFillStrong : AnimaTokens.controlFill
+                        border.width: 1
+                        border.color: root.colorHairline
+                    }
+                }
+                contentItem: Item {
+                    implicitWidth: updLbl.implicitWidth
+                    implicitHeight: updLbl.implicitHeight
+                    Text {
+                        id: updLbl
+                        anchors.centerIn: parent
+                        text: qsTr("Update Mask")
+                        color: root.colorTextSecondary
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                    }
+                }
             }
 
             Button {
+                id: convBtn
                 implicitHeight: root.minTouch
-                implicitWidth: Math.max(root.minTouch, convLbl.implicitWidth + 14)
+                implicitWidth: Math.max(root.minTouch, convLbl.implicitWidth + 24)
                 onClicked: if (root.comicFacade) root.comicFacade.convertColorizeMaskToPaint()
-                background: Rectangle { radius: 12; color: root.colorAccent }
-                contentItem: Label { id: convLbl; text: qsTr("Convert"); color: root.colorTextPrimary; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                Accessible.name: qsTr("Convert colorize mask to paint layer")
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: root.visualTab
+                        radius: AnimaTokens.radiusPill
+                        color: convBtn.pressed ? Qt.darker(root.colorAccent, 1.1) : root.colorAccent
+                    }
+                }
+                contentItem: Item {
+                    implicitWidth: convLbl.implicitWidth
+                    implicitHeight: convLbl.implicitHeight
+                    Text {
+                        id: convLbl
+                        anchors.centerIn: parent
+                        text: qsTr("Convert")
+                        color: root.colorTextPrimary
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                    }
+                }
             }
         }
     }

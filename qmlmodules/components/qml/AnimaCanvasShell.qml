@@ -51,17 +51,24 @@ Item {
     readonly property color accentTint: Qt.rgba(AnimaTokens.accentBlue.r, AnimaTokens.accentBlue.g, AnimaTokens.accentBlue.b, 0.22)
     readonly property color accentTintStrong: Qt.rgba(AnimaTokens.accentBlue.r, AnimaTokens.accentBlue.g, AnimaTokens.accentBlue.b, 0.27)
 
-    // Active bottom mode dock height calculation for collision-free contextual bar positioning
+    // Active bottom mode dock height calculation for collision-free contextual bar positioning.
+    // Figma 06_Animation_Timeline AnimationTimelineBar (4:283) = 129dp tall on tablet;
+    // Figma 03_Phone PhoneBottomBar (1:557) = 56dp tall, bottom inset 30dp (y=758 of 844).
+    readonly property int phoneBottomMargin: 30
+    readonly property int phoneSideMargin: 16
+    readonly property int phoneTopMargin: 52
+    readonly property int phoneTopBarHeight: Math.max(46, Math.round(46 * root.uiScale))
+
     readonly property int activeModeDockHeight: {
         if (root.topBarFacade && root.topBarFacade.canvasOnly) return 0
         if (!root.studioModeFacade || !root.studioModeFacade.v2ModesEnabled) return 0
         if (root.studioModeFacade.activeMode === 1) {
             const collapsed = root.timelineFacade ? root.timelineFacade.collapsed : false
-            const base = collapsed ? 58 : (root.isCompact ? 136 : 148)
+            const base = collapsed ? 58 : (root.isCompact ? 136 : 129)
             return Math.max(collapsed ? 52 : 120, Math.round(base * root.uiScale))
         }
         if (root.studioModeFacade.activeMode === 2) {
-            return Math.max(52, Math.round(60 * root.uiScale))
+            return Math.max(45, Math.round(45 * root.uiScale))
         }
         return 0
     }
@@ -70,7 +77,7 @@ Item {
         if (root.isCompact) {
             const phoneBarHeight = (root.topBarFacade && root.topBarFacade.canvasOnly)
                 ? 0
-                : (Math.max(56, Math.round(64 * root.uiScale)) + 8)
+                : (Math.max(56, Math.round(56 * root.uiScale)) + root.phoneBottomMargin)
             const dockHeight = root.activeModeDockHeight > 0 ? (root.activeModeDockHeight + 12) : 0
             return phoneBarHeight + dockHeight + 12
         }
@@ -83,7 +90,8 @@ Item {
     readonly property int topChromeClearance: {
         if (root.topBarFacade && root.topBarFacade.canvasOnly) return 16
         if (root.isCompact) {
-            return 8 + Math.max(44, Math.round(44 * root.uiScale)) + 8 + 12
+            // Figma 03_Phone PhoneTopBar (1:532) sits at y=52, height 46.
+            return root.phoneTopMargin + root.phoneTopBarHeight + 12
         }
         const topBarMinTouch = Math.max(44, Math.round(48 * root.uiScale))
         return 8 + (topBarMinTouch + 12) + 8
@@ -179,7 +187,9 @@ Item {
         }
     }
 
-    // Floating TopBar (expanded tablet/desktop mode)
+    // Floating TopBar (expanded tablet/desktop mode).
+    // Figma 02_Tablet TopBar (1:283): x=16, y=14, 1148x46. Shell anchors at
+    // topMargin 8; TopBar adds barTopGap 6 so the glass surface lands at y=14.
     TopBar {
         id: topBar
         visible: !root.isCompact && !(root.topBarFacade && root.topBarFacade.canvasOnly)
@@ -198,113 +208,167 @@ Item {
         uiScale: root.uiScale
     }
 
-    // Compact Phone Top Micro-Bar (< 600dp) so Gallery, Mode Switch, Tool Options, and Actions stay reachable
-    Rectangle {
+    // Compact Phone Top Bar (< 600dp).
+    // Figma 03_Phone_390x844 / PhoneTopBar (1:532): 358x46 glass bar at (16,52)
+    // with Gallery (44x40 @9,3), centered History Undo/Redo pair (92x40 @133,3),
+    // and More/Actions (44x40 @305,3). Mode switch, Tool Options, and Brush
+    // Library stay reachable through the More > Actions sheet.
+    Item {
         id: phoneTopMicroBar
-        readonly property int btnHeight: Math.max(44, Math.round(44 * root.uiScale))
-        visible: root.isCompact && !(root.topBarFacade && root.topBarFacade.canvasOnly)
+        readonly property bool barShown: root.isCompact && !(root.topBarFacade && root.topBarFacade.canvasOnly)
+        visible: opacity > 0.01
+        opacity: barShown ? 1.0 : 0.0
+        enabled: barShown
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: 8
-        height: btnHeight + 8
-        radius: 16
-        color: AnimaTokens.glassBg
-        border.width: 1
-        border.color: AnimaTokens.borderHairline
-        opacity: visible ? 1.0 : 0.0
+        anchors.topMargin: root.phoneTopMargin
+        anchors.leftMargin: root.phoneSideMargin
+        anchors.rightMargin: root.phoneSideMargin
+        height: root.phoneTopBarHeight
         Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-        Row {
-            anchors.centerIn: parent
-            spacing: 6
+        GlassSurface {
+            anchors.fill: parent
+            cornerRadius: AnimaTokens.radiusCard
+            surfaceColor: AnimaTokens.glassBg
+        }
 
-            // Gallery
-            Rectangle {
-                width: Math.max(phoneTopMicroBar.btnHeight, phoneGalTxt.implicitWidth + 16)
-                height: phoneTopMicroBar.btnHeight
-                radius: 12
-                color: phoneGalMouse.pressed ? root.accentTint : "transparent"
-                Text {
-                    id: phoneGalTxt
+        // Gallery
+        Button {
+            id: phoneGalleryBtn
+            anchors.left: parent.left
+            anchors.leftMargin: 9
+            anchors.verticalCenter: parent.verticalCenter
+            implicitWidth: 44
+            implicitHeight: 44
+            hoverEnabled: true
+            Accessible.name: qsTr("Gallery")
+            onClicked: if (root.topBarFacade) root.topBarFacade.requestGallery()
+            background: Item {
+                Rectangle {
                     anchors.centerIn: parent
-                    text: qsTr("Gallery")
-                    color: AnimaTokens.textPrimary
-                    font.pixelSize: 12
-                }
-                MouseArea {
-                    id: phoneGalMouse
-                    anchors.fill: parent
-                    onClicked: if (root.topBarFacade) root.topBarFacade.requestGallery()
+                    width: 44
+                    height: 40
+                    radius: AnimaTokens.radiusButton
+                    color: phoneGalleryBtn.pressed ? AnimaTokens.controlFillStrong
+                         : phoneGalleryBtn.hovered ? AnimaTokens.controlFill
+                         : "transparent"
                 }
             }
-
-            // Mode Switcher Pill (cycles Draw | Anim | Comic)
-            Rectangle {
-                visible: root.studioModeFacade && root.studioModeFacade.v2ModesEnabled
-                readonly property int mode: root.studioModeFacade ? root.studioModeFacade.activeMode : 0
-                width: Math.max(68, phoneModeTxt.implicitWidth + 20)
-                height: phoneTopMicroBar.btnHeight
-                radius: 22
-                color: phoneModeMouse.pressed ? root.accentTintStrong : root.accentTint
-                border.width: 1
-                border.color: AnimaTokens.accentBlue
-                Text {
-                    id: phoneModeTxt
+            contentItem: Item {
+                AnimaIcon {
                     anchors.centerIn: parent
-                    text: (parent.mode === 1 ? qsTr("Anim") : (parent.mode === 2 ? qsTr("Comic") : qsTr("Draw"))) + " ↻"
+                    iconName: "gallery"
+                    size: AnimaTokens.iconSize
+                    fallbackText: qsTr("⌂")
+                    fallbackPixelSize: 16
                     color: AnimaTokens.textPrimary
-                    font.pixelSize: 12
-                    font.weight: Font.DemiBold
                 }
-                MouseArea {
-                    id: phoneModeMouse
-                    anchors.fill: parent
-                    onClicked: {
-                        if (root.studioModeFacade) {
-                            root.studioModeFacade.activeMode = (root.studioModeFacade.activeMode + 1) % 3
-                        }
+            }
+        }
+
+        // History: Undo + Redo (Figma 92x40 centered at x=133)
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 4
+
+            Button {
+                id: phoneUndoBtn
+                implicitWidth: 44
+                implicitHeight: 44
+                enabled: root.thumbSidebarFacade ? root.thumbSidebarFacade.canUndo : false
+                hoverEnabled: true
+                Accessible.name: qsTr("Undo")
+                onClicked: if (root.thumbSidebarFacade) root.thumbSidebarFacade.undo()
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 44
+                        height: 40
+                        radius: AnimaTokens.radiusButton
+                        color: phoneUndoBtn.pressed ? AnimaTokens.controlFillStrong
+                             : phoneUndoBtn.hovered ? AnimaTokens.controlFill
+                             : "transparent"
+                    }
+                }
+                contentItem: Item {
+                    AnimaIcon {
+                        anchors.centerIn: parent
+                        iconName: "undo"
+                        size: AnimaTokens.iconSize
+                        fallbackText: qsTr("↶")
+                        fallbackPixelSize: 16
+                        color: phoneUndoBtn.enabled ? AnimaTokens.textPrimary : AnimaTokens.textSecondary
                     }
                 }
             }
 
-            // Tool Options
-            Rectangle {
-                width: Math.max(phoneTopMicroBar.btnHeight, phoneOptTxt.implicitWidth + 16)
-                height: phoneTopMicroBar.btnHeight
-                radius: 12
-                color: phoneOptMouse.pressed ? root.accentTint : "transparent"
-                Text {
-                    id: phoneOptTxt
-                    anchors.centerIn: parent
-                    text: qsTr("Opts")
-                    color: AnimaTokens.textPrimary
-                    font.pixelSize: 12
+            Button {
+                id: phoneRedoBtn
+                implicitWidth: 44
+                implicitHeight: 44
+                enabled: root.thumbSidebarFacade ? root.thumbSidebarFacade.canRedo : false
+                hoverEnabled: true
+                Accessible.name: qsTr("Redo")
+                onClicked: if (root.thumbSidebarFacade) root.thumbSidebarFacade.redo()
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 44
+                        height: 40
+                        radius: AnimaTokens.radiusButton
+                        color: phoneRedoBtn.pressed ? AnimaTokens.controlFillStrong
+                             : phoneRedoBtn.hovered ? AnimaTokens.controlFill
+                             : "transparent"
+                    }
                 }
-                MouseArea {
-                    id: phoneOptMouse
-                    anchors.fill: parent
-                    onClicked: if (root.toolOptionsFacade) root.toolOptionsFacade.popoverOpen = !root.toolOptionsFacade.popoverOpen
+                contentItem: Item {
+                    AnimaIcon {
+                        anchors.centerIn: parent
+                        iconName: "redo"
+                        size: AnimaTokens.iconSize
+                        fallbackText: qsTr("↷")
+                        fallbackPixelSize: 16
+                        color: phoneRedoBtn.enabled ? AnimaTokens.textPrimary : AnimaTokens.textSecondary
+                    }
                 }
             }
+        }
 
-            // Actions (includes KisLegacyDialogBridge escape hatch)
-            Rectangle {
-                width: Math.max(phoneTopMicroBar.btnHeight, phoneActTxt.implicitWidth + 16)
-                height: phoneTopMicroBar.btnHeight
-                radius: 12
-                color: phoneActMouse.pressed ? root.accentTint : "transparent"
-                Text {
-                    id: phoneActTxt
+        // More / Actions (includes Tool Options, Brush Library, Mode switch)
+        Button {
+            id: phoneMoreBtn
+            readonly property bool isOpen: Boolean(root.actionsFacade && root.actionsFacade.popoverOpen)
+            anchors.right: parent.right
+            anchors.rightMargin: 9
+            anchors.verticalCenter: parent.verticalCenter
+            implicitWidth: 44
+            implicitHeight: 44
+            hoverEnabled: true
+            Accessible.name: qsTr("More actions")
+            onClicked: if (root.topBarFacade) root.topBarFacade.toggleActions()
+            background: Item {
+                Rectangle {
                     anchors.centerIn: parent
-                    text: qsTr("Actions")
-                    color: AnimaTokens.textPrimary
-                    font.pixelSize: 12
+                    width: 44
+                    height: 40
+                    radius: AnimaTokens.radiusButton
+                    color: phoneMoreBtn.isOpen ? root.accentTint
+                         : phoneMoreBtn.pressed ? AnimaTokens.controlFillStrong
+                         : phoneMoreBtn.hovered ? AnimaTokens.controlFill
+                         : "transparent"
                 }
-                MouseArea {
-                    id: phoneActMouse
-                    anchors.fill: parent
-                    onClicked: if (root.topBarFacade) root.topBarFacade.toggleActions()
+            }
+            contentItem: Item {
+                AnimaIcon {
+                    anchors.centerIn: parent
+                    iconName: "actions"
+                    size: AnimaTokens.iconSize
+                    fallbackText: qsTr("⋯")
+                    fallbackPixelSize: 16
+                    color: phoneMoreBtn.isOpen ? AnimaTokens.accentBlue : AnimaTokens.textPrimary
                 }
             }
         }
@@ -328,7 +392,9 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 8
+        anchors.leftMargin: root.phoneSideMargin
+        anchors.rightMargin: root.phoneSideMargin
+        anchors.bottomMargin: root.phoneBottomMargin
         topBarFacade: root.topBarFacade
         studioModeFacade: root.studioModeFacade
         timelineFacade: root.timelineFacade
@@ -395,6 +461,7 @@ Item {
         toolOptionsFacade: root.toolOptionsFacade
         setupWizardFacade: root.setupWizardFacade
         topBarFacade: root.topBarFacade
+        studioModeFacade: root.studioModeFacade
         brushModel: root.brushModel
         uiScale: root.uiScale
     }
@@ -443,8 +510,10 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 8
-        anchors.bottomMargin: root.isCompact ? (Math.max(56, Math.round(64 * root.uiScale)) + 16) : 12
-        height: animLoader.item ? animLoader.item.height : Math.max(120, Math.round((root.isCompact ? 136 : 148) * root.uiScale))
+        anchors.bottomMargin: root.isCompact
+            ? (root.phoneBottomMargin + Math.max(56, Math.round(56 * root.uiScale)) + 12)
+            : 12
+        height: animLoader.item ? animLoader.item.height : Math.max(120, Math.round((root.isCompact ? 136 : 129) * root.uiScale))
         opacity: shown ? 1.0 : 0.0
         visible: opacity > 0.01
         enabled: shown
@@ -476,9 +545,11 @@ Item {
                                       && !(root.topBarFacade && root.topBarFacade.canvasOnly)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.isCompact ? (Math.max(56, Math.round(64 * root.uiScale)) + 16) : 12
+        anchors.bottomMargin: root.isCompact
+            ? (root.phoneBottomMargin + Math.max(56, Math.round(56 * root.uiScale)) + 12)
+            : 12
         width: comicLoader.item ? comicLoader.item.width : 0
-        height: Math.max(52, Math.round(60 * root.uiScale))
+        height: Math.max(45, Math.round(45 * root.uiScale))
         opacity: shown ? 1.0 : 0.0
         visible: opacity > 0.01
         enabled: shown

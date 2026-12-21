@@ -16,6 +16,7 @@ PopoverCard {
     property var actionsFacade: null
     property var legacyDialogBridge: null
     property var toolOptionsFacade: null
+    property var studioModeFacade: null
     property var setupWizardFacade: null
     property var topBarFacade: null
     property var brushModel: null
@@ -323,6 +324,63 @@ PopoverCard {
                             root.actionsFacade.saveDocumentMetadata()
                         }
                         root.metadataOpen = false
+                    }
+                }
+            }
+            // Studio mode switcher (Draw | Anim | Comic): keeps mode switching
+            // reachable on phone through More > Actions while the Figma
+            // PhoneTopBar (1:532) shows Gallery / Undo+Redo / More.
+            Label {
+                visible: Boolean(root.studioModeFacade && root.studioModeFacade.v2ModesEnabled)
+                Layout.fillWidth: true
+                text: qsTr("Studio Mode")
+                color: root.colorTextSecondary
+                font.pixelSize: 12
+            }
+            RowLayout {
+                visible: Boolean(root.studioModeFacade && root.studioModeFacade.v2ModesEnabled)
+                Layout.fillWidth: true
+                spacing: 8
+                Repeater {
+                    model: [
+                        { id: 0, label: qsTr("Draw") },
+                        { id: 1, label: qsTr("Anim") },
+                        { id: 2, label: qsTr("Comic") }
+                    ]
+                    delegate: PillButton {
+                        id: studioModeTab
+                        required property var modelData
+                        readonly property bool isActive: Boolean(root.studioModeFacade && root.studioModeFacade.activeMode === modelData.id)
+                        Layout.fillWidth: true
+                        flat: true
+                        compact: true
+                        implicitHeight: root.minTouch
+                        leftPadding: 0
+                        rightPadding: 0
+                        Accessible.name: qsTr("%1 mode").arg(modelData.label)
+                        onClicked: if (root.studioModeFacade) root.studioModeFacade.activeMode = modelData.id
+                        background: Item {
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: parent.width
+                                height: 27
+                                radius: AnimaTokens.radiusPill
+                                color: studioModeTab.isActive ? AnimaTokens.accentBlue
+                                     : studioModeTab.pressed ? AnimaTokens.controlFillStrong
+                                     : AnimaTokens.controlFill
+                                border.width: studioModeTab.isActive ? 0 : 1
+                                border.color: root.colorHairline
+                            }
+                        }
+                        contentItem: Item {
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.label
+                                color: studioModeTab.isActive ? AnimaTokens.textPrimary : root.colorTextSecondary
+                                font.pixelSize: 13
+                                font.weight: studioModeTab.isActive ? Font.DemiBold : Font.Medium
+                            }
+                        }
                     }
                 }
             }

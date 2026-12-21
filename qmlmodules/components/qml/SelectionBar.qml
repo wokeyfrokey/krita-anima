@@ -6,39 +6,49 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 /**
- * Contextual floating Selection bottom pill for v1.0.0 Core UI.
- * Modes: Freehand, Rectangle, Ellipse, Automatic.
+ * Contextual floating Selection bottom bar for v1.0.0 Core UI.
+ * Figma 05_Overlays_Menus / SelectionTransformBar (4:204): 45dp glass popover
+ * bar (radius 16, popover shadow), 27dp PillTabs inset 13dp with >= 44dp hit
+ * targets, hairline divider, action pills.
+ * Modes: Freehand, Rectangle, Ellipse, Automatic, Contiguous.
  * Actions: Invert, Feather, Copy, Cut, Paste, Clear, Done.
  */
-Rectangle {
+Item {
     id: root
 
     property var selectionFacade: null
     property real uiScale: 1.0
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
-    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
+    readonly property int visualTab: 27
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
+    readonly property color colorTextSecondary: AnimaTokens.textSecondary
     readonly property color colorAccent: AnimaTokens.accentBlue
-    readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
     readonly property bool isActive: selectionFacade ? selectionFacade.active : false
+
     visible: opacity > 0.01
     opacity: isActive ? 1.0 : 0.0
     enabled: isActive
-    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-    height: Math.max(52, Math.round(60 * uiScale))
-    radius: 18
-    color: colorSurfacePopover
-    border.width: 1
-    border.color: colorHairline
-    implicitWidth: Math.min(parent ? parent.width - 24 : 760, rowLayout.implicitWidth + 16)
+    Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
+    height: Math.max(45, Math.round(45 * uiScale))
+    implicitWidth: Math.min(parent ? parent.width - 24 : 760, rowLayout.implicitWidth + 26)
     width: implicitWidth
 
-    Flickable {
+    GlassSurface {
         anchors.fill: parent
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
+        cornerRadius: AnimaTokens.radiusPopover
+        surfaceColor: AnimaTokens.popoverBg
+        shadowColor: AnimaTokens.popoverShadow
+        shadowRadius: AnimaTokens.popoverShadowRadius
+        shadowOffsetY: AnimaTokens.popoverShadowOffsetY
+    }
+
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        anchors.leftMargin: 13
+        anchors.rightMargin: 13
         contentWidth: rowLayout.implicitWidth
         contentHeight: height
         clip: true
@@ -46,8 +56,9 @@ Rectangle {
 
         RowLayout {
             id: rowLayout
-            height: parent.height
-            spacing: 4
+            y: Math.round((flick.height - height) / 2)
+            height: root.minTouch
+            spacing: 8
 
             Repeater {
                 model: [
@@ -55,29 +66,49 @@ Rectangle {
                     { id: "rectangle", label: qsTr("Rect") },
                     { id: "ellipse",   label: qsTr("Ellipse") },
                     { id: "automatic", label: qsTr("Auto") },
-                     { id: "contiguous", label: qsTr("Contig") }
+                    { id: "contiguous", label: qsTr("Contig") }
                 ]
                 delegate: Button {
+                    id: modeBtn
                     readonly property bool isActive: root.selectionFacade && root.selectionFacade.activeMode === modelData.id
                     implicitHeight: root.minTouch
-                    implicitWidth: Math.max(root.minTouch, lbl.implicitWidth + 16)
+                    implicitWidth: Math.max(root.minTouch, lbl.implicitWidth + 24)
+                    Accessible.name: qsTr("%1 selection mode").arg(modelData.label)
                     onClicked: if (root.selectionFacade) root.selectionFacade.selectMode(modelData.id)
-                    background: Rectangle {
-                        radius: 12
-                        color: parent.isActive ? root.accentTint : "transparent"
+                    background: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: parent.width
+                            height: root.visualTab
+                            radius: AnimaTokens.radiusPill
+                            color: modeBtn.isActive ? root.colorAccent
+                                 : modeBtn.pressed ? AnimaTokens.controlFillStrong
+                                 : AnimaTokens.controlFill
+                            border.width: modeBtn.isActive ? 0 : 1
+                            border.color: root.colorHairline
+                        }
                     }
-                    contentItem: Label {
-                        id: lbl
-                        text: modelData.label
-                        color: parent.isActive ? root.colorAccent : root.colorTextPrimary
-                        font.pixelSize: 12
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+                    contentItem: Item {
+                        implicitWidth: lbl.implicitWidth
+                        implicitHeight: lbl.implicitHeight
+                        Text {
+                            id: lbl
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            color: modeBtn.isActive ? root.colorTextPrimary : root.colorTextSecondary
+                            font.pixelSize: 13
+                            font.weight: modeBtn.isActive ? Font.DemiBold : Font.Medium
+                        }
                     }
                 }
             }
 
-            Rectangle { width: 1; height: 28; color: root.colorHairline }
+            Rectangle {
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 27
+                Layout.alignment: Qt.AlignVCenter
+                color: root.colorHairline
+            }
 
             Repeater {
                 model: [
@@ -90,21 +121,36 @@ Rectangle {
                     { id: "done",    label: qsTr("Done") }
                 ]
                 delegate: Button {
+                    id: actBtn
                     readonly property bool isDone: modelData.id === "done"
                     implicitHeight: root.minTouch
-                    implicitWidth: Math.max(root.minTouch, actLbl.implicitWidth + 16)
+                    implicitWidth: Math.max(root.minTouch, actLbl.implicitWidth + 24)
+                    Accessible.name: qsTr("Selection: %1").arg(modelData.label)
                     onClicked: if (root.selectionFacade) root.selectionFacade.triggerAction(modelData.id)
-                    background: Rectangle {
-                        radius: 12
-                        color: parent.isDone ? root.colorAccent : (parent.pressed ? AnimaTokens.controlFillStrong : "transparent")
+                    background: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: parent.width
+                            height: root.visualTab
+                            radius: AnimaTokens.radiusPill
+                            color: actBtn.isDone ? root.colorAccent
+                                 : actBtn.pressed ? AnimaTokens.controlFillStrong
+                                 : AnimaTokens.controlFill
+                            border.width: actBtn.isDone ? 0 : 1
+                            border.color: root.colorHairline
+                        }
                     }
-                    contentItem: Label {
-                        id: actLbl
-                        text: modelData.label
-                        color: root.colorTextPrimary
-                        font.pixelSize: 12
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+                    contentItem: Item {
+                        implicitWidth: actLbl.implicitWidth
+                        implicitHeight: actLbl.implicitHeight
+                        Text {
+                            id: actLbl
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            color: actBtn.isDone ? root.colorTextPrimary : root.colorTextSecondary
+                            font.pixelSize: 13
+                            font.weight: actBtn.isDone ? Font.DemiBold : Font.Medium
+                        }
                     }
                 }
             }

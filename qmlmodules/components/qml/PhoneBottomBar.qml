@@ -7,10 +7,13 @@ import QtQuick.Layouts
 
 /**
  * Compact Phone (< 600dp) bottom thumb toolbar for v1.0.0 Core UI.
- * Holds primary drawing tools: Brush, Smudge, Eraser, Layers, Active Color dot.
- * All touch targets >= 48dp.
+ * Figma 03_Phone_390x844 / PhoneBottomBar (1:557): 358x56 glass bar, radius 20,
+ * top-bar chrome shadow, 5 slots at x=11/84/157/230/303 (44x40 visual, >= 44dp
+ * hit) — Brush, Smudge, Eraser, Layers, 28dp Active Color dot. Animation and
+ * Comic modes swap the middle slots for their mode-specific tools and drawer
+ * triggers while keeping the same bar geometry.
  */
-Rectangle {
+Item {
     id: root
 
     property var topBarFacade: null
@@ -23,8 +26,7 @@ Rectangle {
     property var comicDialogueModel: null
     property real uiScale: 1.0
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
-    readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
-    readonly property color colorSurfaceChrome: AnimaTokens.glassBg
+    readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
@@ -34,293 +36,202 @@ Rectangle {
     //! with out-of-scope files and cannot be minted as canonical tokens).
     readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
 
+    readonly property var illustrationSlots: [
+        { id: "brush",  label: qsTr("Brush"),        icon: "brush",  glyph: qsTr("B"), kind: "tool" },
+        { id: "smudge", label: qsTr("Smudge"),       icon: "smudge", glyph: qsTr("S"), kind: "tool" },
+        { id: "eraser", label: qsTr("Eraser"),       icon: "eraser", glyph: qsTr("E"), kind: "tool" },
+        { id: "layers", label: qsTr("Layers"),       icon: "layers", glyph: qsTr("L"), kind: "layers" },
+        { id: "color",  label: qsTr("Active Color"), icon: "",       glyph: "",        kind: "color" }
+    ]
+    readonly property var animationSlots: [
+        { id: "brush",   label: qsTr("Brush"),        icon: "brush",        glyph: qsTr("B"),  kind: "tool" },
+        { id: "eraser",  label: qsTr("Eraser"),       icon: "eraser",       glyph: qsTr("E"),  kind: "tool" },
+        { id: "add_key", label: qsTr("Add Keyframe"), icon: "keyframe-add", glyph: qsTr("+K"), kind: "action" },
+        { id: "layers",  label: qsTr("Layers"),       icon: "layers",       glyph: qsTr("L"),  kind: "layers" },
+        { id: "color",   label: qsTr("Active Color"), icon: "",             glyph: "",         kind: "color" }
+    ]
+    readonly property var comicSlots: [
+        { id: "brush",    label: qsTr("Ink Brush"),       icon: "brush",         glyph: qsTr("I"), kind: "tool" },
+        { id: "fill",     label: qsTr("Update Colorize"), icon: "colorize-mask", glyph: qsTr("F"), kind: "action" },
+        { id: "balloon",  label: qsTr("Text / Balloon"),  icon: "balloon",       glyph: qsTr("T"), kind: "tool" },
+        { id: "pages",    label: qsTr("Pages"),           icon: "gallery",       glyph: qsTr("P"), kind: "pages" },
+        { id: "dialogue", label: qsTr("Dialogue"),        icon: "balloon",       glyph: qsTr("D"), kind: "dialogue" },
+        { id: "layers",   label: qsTr("Layers"),          icon: "layers",        glyph: qsTr("L"), kind: "layers" },
+        { id: "color",    label: qsTr("Active Color"),    icon: "",              glyph: "",        kind: "color" }
+    ]
+    readonly property var slots: activeMode === 1 ? animationSlots
+                               : (activeMode === 2 ? comicSlots : illustrationSlots)
+    readonly property real slotWidth: Math.max(44, Math.round(44 * uiScale))
+    readonly property real slotSpacing: slots.length > 1
+        ? Math.max(4, (root.width - 22 - root.slots.length * slotWidth) / (root.slots.length - 1))
+        : 0
+
     Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
     // Figma PhoneBottomBar (1:557) = 358x56 bar; hit targets stay >= 44dp.
     height: Math.max(56, Math.round(56 * uiScale))
-    radius: 20
-    color: colorSurfaceChrome
-    border.width: 1
-    border.color: colorHairline
 
-    RowLayout {
+    GlassSurface {
         anchors.fill: parent
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
-        spacing: 6
+        cornerRadius: 20
+        surfaceColor: AnimaTokens.glassBg
+    }
 
-        // Phone parity (Batch 15): Undo/Redo + Brush Library & quick size/opacity.
-        Button {
-            Layout.preferredWidth: root.minTouch
-            implicitHeight: root.minTouch
-            Accessible.name: qsTr("Undo")
-            enabled: root.thumbSidebarFacade ? Boolean(root.thumbSidebarFacade.canUndo) : false
-            onClicked: if (root.thumbSidebarFacade) root.thumbSidebarFacade.undo()
-            background: Rectangle {
-                radius: 14
-                color: parent.pressed ? root.accentTint : "transparent"
-            }
-            contentItem: AnimaIcon {
-                iconName: "undo"
-                size: AnimaTokens.iconSize
-                fallbackText: qsTr("↶")
-                fallbackPixelSize: 16
-                fallbackFontWeight: Font.DemiBold
-                color: parent.enabled ? root.colorTextPrimary : AnimaTokens.textSecondary
-            }
-        }
+    Flickable {
+        id: slotFlick
+        anchors.fill: parent
+        contentWidth: Math.max(width, slotRow.width + 22)
+        contentHeight: height
+        interactive: contentWidth > width
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
 
-        Button {
-            Layout.preferredWidth: root.minTouch
-            implicitHeight: root.minTouch
-            Accessible.name: qsTr("Redo")
-            enabled: root.thumbSidebarFacade ? Boolean(root.thumbSidebarFacade.canRedo) : false
-            onClicked: if (root.thumbSidebarFacade) root.thumbSidebarFacade.redo()
-            background: Rectangle {
-                radius: 14
-                color: parent.pressed ? root.accentTint : "transparent"
-            }
-            contentItem: AnimaIcon {
-                iconName: "redo"
-                size: AnimaTokens.iconSize
-                fallbackText: qsTr("↷")
-                fallbackPixelSize: 16
-                fallbackFontWeight: Font.DemiBold
-                color: parent.enabled ? root.colorTextPrimary : AnimaTokens.textSecondary
-            }
-        }
+        Row {
+            id: slotRow
+            height: slotFlick.height
+            x: Math.max(4, Math.round((slotFlick.width - width) / 2))
+            spacing: root.slotSpacing
 
-        Button {
-            Layout.preferredWidth: Math.max(root.minTouch, brushSizeLbl.implicitWidth + 40)
-            implicitHeight: root.minTouch
-            Accessible.name: qsTr("Brush size and opacity")
-            onClicked: brushQuickPopup.open()
-            background: Rectangle {
-                radius: 14
-                color: brushQuickPopup.visible ? root.accentTint : "transparent"
-                border.width: 1
-                border.color: root.colorHairline
-            }
-            contentItem: RowLayout {
-                spacing: 4
-                AnimaIcon {
-                    iconName: "brush-library"
-                    size: AnimaTokens.iconSize
-                    fallbackText: qsTr("🖌")
-                    fallbackPixelSize: 14
-                    color: root.colorTextPrimary
-                }
-                Label {
-                    id: brushSizeLbl
-                    text: root.thumbSidebarFacade ? Math.round(root.thumbSidebarFacade.brushSize) + "px" : ""
-                    color: root.colorTextSecondary
-                    font.pixelSize: 11
-                }
-            }
-        }
-
-        Popup {
-            id: brushQuickPopup
-            parent: root.parent
-            modal: false
-            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-            x: Math.max(8, root.x + root.width - width - 8)
-            y: root.y - height - 8
-            padding: 12
-            background: FloatingSurface {
-                radius: 16
-                surfaceColor: AnimaTokens.popoverBg
-            }
-            contentItem: Column {
-                spacing: 6
-                width: 260
-                Label {
-                    text: qsTr("Brush Size")
-                    color: root.colorTextSecondary
-                    font.pixelSize: 12
-                }
-                CapsuleSlider {
-                    width: parent.width
-                    implicitHeight: 32
-                    from: 1
-                    to: 500
-                    value: root.thumbSidebarFacade ? root.thumbSidebarFacade.brushSize : 1
-                    onMoved: if (root.thumbSidebarFacade) root.thumbSidebarFacade.brushSize = value
-                }
-                Label {
-                    text: qsTr("Opacity")
-                    color: root.colorTextSecondary
-                    font.pixelSize: 12
-                }
-                CapsuleSlider {
-                    width: parent.width
-                    implicitHeight: 32
-                    from: 0
-                    to: 1
-                    value: root.thumbSidebarFacade ? root.thumbSidebarFacade.brushOpacity : 1
-                    onMoved: if (root.thumbSidebarFacade) root.thumbSidebarFacade.brushOpacity = value
+            Repeater {
+                model: root.slots
+                delegate: Button {
+                    id: slotBtn
+                    readonly property bool isActive:
+                        modelData.kind === "tool"
+                            ? (modelData.id === "balloon"
+                               ? Boolean(root.comicFacade && root.comicFacade.activeComicTool === "text_balloon")
+                               : Boolean(root.topBarFacade && root.topBarFacade.activeTool === modelData.id))
+                            : modelData.kind === "pages"
+                              ? Boolean(root.comicPagesModel && root.comicPagesModel.drawerOpen)
+                              : modelData.kind === "dialogue"
+                                ? Boolean(root.comicDialogueModel && root.comicDialogueModel.drawerOpen)
+                                : false
+                    implicitWidth: root.slotWidth
+                    implicitHeight: Math.max(root.minTouch, 44)
+                    anchors.verticalCenter: parent.verticalCenter
+                    hoverEnabled: true
+                    Accessible.name: modelData.label
+                    onClicked: {
+                        if (modelData.kind === "color") {
+                            if (root.topBarFacade) root.topBarFacade.toggleColor()
+                        } else if (modelData.kind === "layers") {
+                            if (root.topBarFacade) root.topBarFacade.toggleLayers()
+                        } else if (modelData.kind === "pages") {
+                            if (root.comicPagesModel) root.comicPagesModel.drawerOpen = !root.comicPagesModel.drawerOpen
+                        } else if (modelData.kind === "dialogue") {
+                            if (root.comicDialogueModel) root.comicDialogueModel.drawerOpen = !root.comicDialogueModel.drawerOpen
+                        } else if (modelData.id === "add_key" && root.timelineFacade) {
+                            root.timelineFacade.addBlankFrame()
+                        } else if (modelData.id === "fill" && root.comicFacade) {
+                            root.comicFacade.updateColorizeMask()
+                        } else if (modelData.id === "balloon" && root.comicFacade) {
+                            root.comicFacade.selectTool("text_balloon")
+                        } else if (root.topBarFacade) {
+                            root.topBarFacade.activateTool(modelData.id)
+                        }
+                    }
+                    onPressAndHold: if (modelData.id === "brush") brushQuickPopup.open()
+                    scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                    Behavior on scale {
+                        SpringAnimation {
+                            spring: AnimaTokens.motionSpringStiffness
+                            damping: AnimaTokens.motionSpringDamping
+                            epsilon: 0.001
+                        }
+                    }
+                    background: Item {
+                        Rectangle {
+                            visible: modelData.kind !== "color"
+                            anchors.centerIn: parent
+                            width: 44
+                            height: 40
+                            radius: AnimaTokens.radiusCard
+                            color: slotBtn.isActive ? root.accentTint
+                                 : modelData.kind === "action" ? AnimaTokens.controlFill
+                                 : slotBtn.pressed ? AnimaTokens.controlFill
+                                 : slotBtn.hovered ? AnimaTokens.controlFill
+                                 : "transparent"
+                            border.width: modelData.kind === "action" ? 1 : 0
+                            border.color: root.colorHairline
+                        }
+                    }
+                    contentItem: Item {
+                        Rectangle {
+                            visible: modelData.kind === "color"
+                            anchors.centerIn: parent
+                            // Figma 1:578 Active Color dot = 28px in a 44x40 slot.
+                            width: 28
+                            height: 28
+                            radius: 14
+                            color: root.topBarFacade ? root.topBarFacade.activeColor : root.colorAccent
+                            border.width: 2
+                            border.color: AnimaTokens.textPrimary
+                        }
+                        AnimaIcon {
+                            visible: modelData.kind !== "color"
+                            anchors.centerIn: parent
+                            iconName: modelData.icon
+                            size: AnimaTokens.iconSize
+                            fallbackText: modelData.glyph
+                            fallbackPixelSize: 16
+                            fallbackFontWeight: Font.DemiBold
+                            color: slotBtn.isActive ? root.colorAccent : root.colorTextPrimary
+                            Behavior on color {
+                                ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
 
-        Button {
-            Layout.preferredWidth: root.minTouch
-            implicitHeight: root.minTouch
-            Accessible.name: qsTr("Brush Library")
-            onClicked: if (root.brushModel) root.brushModel.popoverOpen = true
-            background: Rectangle {
-                radius: 14
-                color: parent.pressed ? root.accentTint : "transparent"
-            }
-            contentItem: AnimaIcon {
-                iconName: "brush-library"
-                size: AnimaTokens.iconSize
-                fallbackText: qsTr("🖌")
-                fallbackPixelSize: 16
-                fallbackFontWeight: Font.DemiBold
-                color: root.colorTextPrimary
-            }
+    // Long-press on Brush opens the compact size/opacity quick sheet
+    // (Batch 15 parity; Desktop/tablet equivalent lives in ThumbSidebar).
+    Popup {
+        id: brushQuickPopup
+        parent: root.parent
+        modal: false
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        x: Math.max(8, root.x + root.width - width - 8)
+        y: root.y - height - 8
+        padding: 15
+        background: GlassSurface {
+            cornerRadius: AnimaTokens.radiusPopover
+            surfaceColor: AnimaTokens.popoverBg
+            shadowColor: AnimaTokens.popoverShadow
+            shadowRadius: AnimaTokens.popoverShadowRadius
+            shadowOffsetY: AnimaTokens.popoverShadowOffsetY
         }
-
-        Repeater {
-            model: root.activeMode === 1
-                   ? [
-                       { id: "brush",   text: qsTr("B"),  name: qsTr("Brush"),        icon: "brush",        isAction: false },
-                       { id: "eraser",  text: qsTr("E"),  name: qsTr("Eraser"),       icon: "eraser",       isAction: false },
-                       { id: "add_key", text: qsTr("+K"), name: qsTr("Add Keyframe"), icon: "keyframe-add", isAction: true }
-                     ]
-                   : (root.activeMode === 2
-                      ? [
-                          { id: "brush",   text: qsTr("I"), name: qsTr("Ink Brush"),       icon: "brush",         isAction: false },
-                          { id: "fill",    text: qsTr("F"), name: qsTr("Update Colorize"), icon: "colorize-mask", isAction: true },
-                          { id: "balloon", text: qsTr("T"), name: qsTr("Text / Balloon"),  icon: "balloon",       isAction: false }
-                        ]
-                      : [
-                          { id: "brush",  text: qsTr("B"), name: qsTr("Brush"),  icon: "brush",  isAction: false },
-                          { id: "smudge", text: qsTr("S"), name: qsTr("Smudge"), icon: "smudge", isAction: false },
-                          { id: "eraser", text: qsTr("E"), name: qsTr("Eraser"), icon: "eraser", isAction: false }
-                        ])
-            delegate: Button {
-                readonly property bool active: modelData.isAction
-                    ? false
-                    : (modelData.id === "balloon"
-                       ? Boolean(root.comicFacade && root.comicFacade.activeComicTool === "text_balloon")
-                       : Boolean(root.topBarFacade && root.topBarFacade.activeTool === modelData.id))
+        contentItem: ColumnLayout {
+            spacing: 10
+            width: Math.min(260, root.width - 32)
+            Label {
+                text: qsTr("Brush Size")
+                color: root.colorTextSecondary
+                font.pixelSize: 12
                 Layout.fillWidth: true
-                implicitHeight: root.minTouch
-                Accessible.name: modelData.name
-                onClicked: {
-                    if (modelData.id === "add_key" && root.timelineFacade) {
-                        root.timelineFacade.addBlankFrame()
-                    } else if (modelData.id === "fill" && root.comicFacade) {
-                        root.comicFacade.updateColorizeMask()
-                    } else if (modelData.id === "balloon" && root.comicFacade) {
-                        root.comicFacade.selectTool("text_balloon")
-                    } else if (root.topBarFacade) {
-                        root.topBarFacade.activateTool(modelData.id)
-                    }
-                }
-                background: Rectangle {
-                    radius: 14
-                    color: parent.active
-                           ? root.accentTint
-                           : (modelData.isAction ? AnimaTokens.borderHairline : (parent.pressed ? AnimaTokens.borderHairline : "transparent"))
-                    border.width: modelData.isAction ? 1 : 0
-                    border.color: root.colorHairline
-                }
-                contentItem: AnimaIcon {
-                    iconName: modelData.icon
-                    size: AnimaTokens.iconSize
-                    fallbackText: modelData.text
-                    fallbackPixelSize: 16
-                    fallbackFontWeight: Font.DemiBold
-                    color: parent.active ? root.colorAccent : root.colorTextPrimary
-                    // Active-tool tint cross-fades smoothly (110ms token).
-                    Behavior on color {
-                        ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
-                    }
-                }
             }
-        }
-
-        Button {
-            Layout.fillWidth: true
-            implicitHeight: root.minTouch
-            Accessible.name: qsTr("Layers")
-            onClicked: if (root.topBarFacade) root.topBarFacade.toggleLayers()
-            background: Rectangle {
-                radius: 14
-                color: parent.pressed ? root.accentTint : "transparent"
+            CapsuleSlider {
+                Layout.fillWidth: true
+                implicitHeight: 44
+                from: 1
+                to: 500
+                value: root.thumbSidebarFacade ? root.thumbSidebarFacade.brushSize : 1
+                onMoved: if (root.thumbSidebarFacade) root.thumbSidebarFacade.brushSize = value
             }
-            contentItem: AnimaIcon {
-                iconName: "layers"
-                size: AnimaTokens.iconSize
-                fallbackText: qsTr("L")
-                fallbackPixelSize: 16
-                fallbackFontWeight: Font.DemiBold
-                color: root.colorTextPrimary
+            Label {
+                text: qsTr("Opacity")
+                color: root.colorTextSecondary
+                font.pixelSize: 12
+                Layout.fillWidth: true
             }
-        }
-
-        // Comic Mode drawer triggers (Batch 16)
-        Button {
-            visible: root.activeMode === 2
-            Layout.preferredWidth: root.minTouch
-            implicitHeight: root.minTouch
-            Accessible.name: qsTr("Pages")
-            onClicked: if (root.comicPagesModel) root.comicPagesModel.drawerOpen = !root.comicPagesModel.drawerOpen
-            background: Rectangle {
-                radius: 14
-                color: root.comicPagesModel && root.comicPagesModel.drawerOpen
-                       ? root.accentTint : "transparent"
-            }
-            contentItem: AnimaIcon {
-                iconName: "gallery"
-                size: AnimaTokens.iconSize
-                fallbackText: qsTr("P")
-                fallbackPixelSize: 16
-                fallbackFontWeight: Font.DemiBold
-                color: root.colorTextPrimary
-            }
-        }
-
-        Button {
-            visible: root.activeMode === 2
-            Layout.preferredWidth: root.minTouch
-            implicitHeight: root.minTouch
-            Accessible.name: qsTr("Dialogue")
-            onClicked: if (root.comicDialogueModel) root.comicDialogueModel.drawerOpen = !root.comicDialogueModel.drawerOpen
-            background: Rectangle {
-                radius: 14
-                color: root.comicDialogueModel && root.comicDialogueModel.drawerOpen
-                       ? root.accentTint : "transparent"
-            }
-            contentItem: AnimaIcon {
-                iconName: "balloon"
-                size: AnimaTokens.iconSize
-                fallbackText: qsTr("D")
-                fallbackPixelSize: 16
-                fallbackFontWeight: Font.DemiBold
-                color: root.colorTextPrimary
-            }
-        }
-
-        Button {
-            Layout.fillWidth: true
-            implicitHeight: root.minTouch
-            Accessible.name: qsTr("Active Color")
-            onClicked: if (root.topBarFacade) root.topBarFacade.toggleColor()
-            background: Rectangle { color: "transparent" }
-            contentItem: Item {
-                Rectangle {
-                    anchors.centerIn: parent
-                    // Figma 1:578 Active Color dot = 28px in a 44x40 slot.
-                    width: 28
-                    height: 28
-                    radius: 14
-                    color: root.topBarFacade ? root.topBarFacade.activeColor : root.colorAccent
-                    border.width: 2
-                    border.color: AnimaTokens.textPrimary
-                }
+            CapsuleSlider {
+                Layout.fillWidth: true
+                implicitHeight: 44
+                from: 0
+                to: 1
+                value: root.thumbSidebarFacade ? root.thumbSidebarFacade.brushOpacity : 1
+                onMoved: if (root.thumbSidebarFacade) root.thumbSidebarFacade.brushOpacity = value
             }
         }
     }

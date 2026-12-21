@@ -47,12 +47,12 @@ QtObject {
         readonly property var colorSpaceOptions: ["sRGB", "Display P3", "Adobe RGB", "CMYK", "Grayscale"]
         readonly property var bitDepthOptions: ["8-bit", "16-bit", "32-bit float"]
 
-        ListElement { title: "Character Study 04"; filePath: "mock://char_04.kra"; resolutionLabel: "2560 × 1600 · 144 DPI"; aspectRatio: 1.6; thumbnailUrl: "" }
-        ListElement { title: "Cloudscape Keyframe"; filePath: "mock://clouds.kra"; resolutionLabel: "3840 × 2160 · 144 DPI"; aspectRatio: 1.78; thumbnailUrl: "" }
-        ListElement { title: "Botanical Ink Sheet"; filePath: "mock://botanical.kra"; resolutionLabel: "2480 × 3508 · 300 DPI"; aspectRatio: 0.71; thumbnailUrl: "" }
-        ListElement { title: "Prop Sheet — Lantern"; filePath: "mock://lantern.kra"; resolutionLabel: "2048 × 2048 · 300 DPI"; aspectRatio: 1.0; thumbnailUrl: "" }
-        ListElement { title: "Night Street Color Key"; filePath: "mock://street.kra"; resolutionLabel: "2560 × 1440 · 144 DPI"; aspectRatio: 1.78; thumbnailUrl: "" }
-        ListElement { title: "Gesture Warmups"; filePath: "mock://gestures.kra"; resolutionLabel: "2048 × 2048 · 300 DPI"; aspectRatio: 1.0; thumbnailUrl: "" }
+        ListElement { title: "Hero Character Study"; filePath: "mock://char_04.kra"; resolutionLabel: "3840 × 2160 • 300 DPI • 2m ago"; aspectRatio: 1.6; thumbnailUrl: ""; stackCount: 0 }
+        ListElement { title: "Forest Concept Pack"; filePath: "mock://forest.kra"; resolutionLabel: "Stack (4 artworks) • Yesterday"; aspectRatio: 1.78; thumbnailUrl: ""; stackCount: 4 }
+        ListElement { title: "Run Cycle Rough"; filePath: "mock://run_cycle.kra"; resolutionLabel: "1920 × 1080 • 24 FPS • 2d ago"; aspectRatio: 0.71; thumbnailUrl: ""; stackCount: 0 }
+        ListElement { title: "Poster Layout CMYK"; filePath: "mock://poster_cmyk.kra"; resolutionLabel: "A4 • 300 DPI • CMYK 16-bit"; aspectRatio: 1.0; thumbnailUrl: ""; stackCount: 0 }
+        ListElement { title: "Mecha Lineart Ink"; filePath: "mock://mecha_ink.kra"; resolutionLabel: "2048 × 2048 • 300 DPI"; aspectRatio: 1.78; thumbnailUrl: ""; stackCount: 0 }
+        ListElement { title: "Color Script Thumbnails"; filePath: "mock://color_script.kra"; resolutionLabel: "Stack (6 artworks) • 1w ago"; aspectRatio: 1.0; thumbnailUrl: ""; stackCount: 6 }
 
         function openDocument(path) { mock.notify("Opening " + path) }
         function createCanvasFromPreset(id, w, h, dpi, colorSpace, bitDepth) {
