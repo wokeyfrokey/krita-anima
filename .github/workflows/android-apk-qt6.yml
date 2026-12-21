@@ -75,7 +75,7 @@ jobs:
       # it, and the registry .conf files reference the build host. The KDE Qt
       # Android prefix bundles the Linux host tools (moc/rcc/uic) alongside the
       # target libs, so host == install prefix.
-      KDECI_EXTRA_CMAKE_ARGS: -DBUILD_WITH_QT6=ON -DALLOW_UNSTABLE=QT6 -DHIDE_SAFE_ASSERTS=OFF -DBUILD_TESTING=OFF -DQT_HOST_PATH=/tmp/wd/krita/_install
+      KDECI_EXTRA_CMAKE_ARGS: -DBUILD_WITH_QT6=ON -DALLOW_UNSTABLE=QT6 -DHIDE_SAFE_ASSERTS=OFF -DBUILD_TESTING=OFF -DQT_HOST_PATH=/tmp/wd/krita/_install -DQUERY_EXECUTABLE=/tmp/wd/host-qtpaths.sh
 
     steps:
       - name: Prepare directories
@@ -138,6 +138,39 @@ jobs:
           cd "$CI_PROJECT_DIR"
           cp specs-krita-anima/kde-ci-android-arm64-qt6.yml .kde-ci.yml
           echo "Manifest deps:"; grep -c '"base/\|"heif/\|"kf6/\|"graphics/' .kde-ci.yml || true
+
+      - name: Provide host qtpaths shim for ECM
+        run: |
+          set -o pipefail
+          # The KDE Qt6-Android package for this deps generation does not
+          # register a runnable Qt6::qtpaths host tool, and ECM's
+          # KDEInstallDirs6 aborts without one (queries QT_INSTALL_PREFIX /
+          # PLUGINS / QML / DOCS only). ECMQueryQt falls back to a QUERY_EXECUTABLE
+          # cache entry, so emulate qtpaths --query against the merged android
+          # prefix (KDE's own CI relies on the package bundling the tool).
+          mkdir -p /tmp/wd
+          cat > /tmp/wd/host-qtpaths.sh <<'EOF'
+          #!/bin/bash
+          P=/tmp/wd/krita/_install
+          v="${2:-$1}"
+          case "$v" in
+            QT_INSTALL_PREFIX|QT_INSTALL_ARCHDATA|QT_INSTALL_DATA) echo "$P" ;;
+            QT_INSTALL_LIBS|QT_INSTALL_HOST_LIBS) echo "$P/lib" ;;
+            QT_INSTALL_BINS|QT_INSTALL_HOST_BINS) echo "$P/bin" ;;
+            QT_INSTALL_LIBEXECS|QT_INSTALL_HOST_LIBEXECUTIVES) echo "$P/bin" ;;
+            QT_INSTALL_PLUGINS) echo "$P/plugins" ;;
+            QT_INSTALL_QML) echo "$P/qml" ;;
+            QT_INSTALL_IMPORTS) echo "$P/imports" ;;
+            QT_INSTALL_INCLUDES) echo "$P/include" ;;
+            QT_INSTALL_DOCS) echo "$P/doc" ;;
+            QT_INSTALL_TRANSLATIONS) echo "$P/translations" ;;
+            QT_INSTALL_EXAMPLES) echo "$P/examples" ;;
+            QT_INSTALL_TESTS) echo "$P/tests" ;;
+            *) echo "$P" ;;
+          esac
+          EOF
+          chmod +x /tmp/wd/host-qtpaths.sh
+          /tmp/wd/host-qtpaths.sh --query QT_INSTALL_PREFIX
 
       - name: Build Krita for Android (${{ inputs.abi }}, ${{ inputs.qt_flavor }})
         run: |
