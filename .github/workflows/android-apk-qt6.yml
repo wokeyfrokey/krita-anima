@@ -97,7 +97,12 @@ jobs:
         run: |
           set -o pipefail
           cd "$CI_PROJECT_DIR"
-          git clone --depth 1 -b "${{ inputs.deps_branch }}" \
+          # KDE CI parity: seed comes from krita-deps-management MASTER (all
+          # deps say "master"), then replace-branch rewrites them to the deps
+          # branch, producing the exact .kde-ci.yml krita's android-build jobs
+          # use. (The transition.now/qt6 seed branch pins some KF6 entries back
+          # to master, which does NOT match the android package registry.)
+          git clone --depth 1 -b "${{ inputs.deps_seed_clone_branch }}" \
             https://invent.kde.org/packaging/krita-deps-management.git
           git clone --depth 1 \
             https://invent.kde.org/packaging/krita-ci-utilities.git \
