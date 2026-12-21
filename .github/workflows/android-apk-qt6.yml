@@ -115,11 +115,11 @@ jobs:
         run: |
           set -o pipefail
           cd "$CI_PROJECT_DIR"
-          "$GITHUB_WORKSPACE/venv/bin/python3" -u krita-deps-management/tools/replace-branch-in-seed-file.py \
-            krita-deps-management/latest/krita-deps.yml -p -o branch-corrected-deps.yml \
-            -d "${{ inputs.deps_branch }}"
+          # Use the seed from the deps branch as-is: it already encodes the
+          # per-dependency branches (e.g. ext_imath stays master in the
+          # transition.now/qt6 seed). Rewriting master->qt6 breaks the lookup.
           "$GITHUB_WORKSPACE/venv/bin/python3" -u krita-deps-management/tools/generate-deps-file.py \
-            -s branch-corrected-deps.yml -o .kde-ci.yml
+            -s krita-deps-management/latest/krita-deps.yml -o .kde-ci.yml
 
       - name: Build Krita for Android (${{ inputs.abi }}, ${{ inputs.qt_flavor }})
         run: |
