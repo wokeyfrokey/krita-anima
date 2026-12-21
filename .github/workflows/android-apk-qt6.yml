@@ -70,7 +70,12 @@ jobs:
       KDECI_WORKDIR_PATH: /tmp/wd
       KRITACI_ANDROID_PACKAGE_TYPE: debug
       KRITACI_SKIP_UPLOAD_NIGHTLY_PACKAGE: "true"
-      KDECI_EXTRA_CMAKE_ARGS: -DBUILD_WITH_QT6=ON -DALLOW_UNSTABLE=QT6 -DHIDE_SAFE_ASSERTS=OFF -DBUILD_TESTING=OFF
+      # QT_HOST_PATH: Qt6 Android package is cross-compiled; KDE's android
+      # toolchain wrapper (KDECI_SKIP_ECM_ANDROID_TOOLCHAIN=true) does not set
+      # it, and the registry .conf files reference the build host. The KDE Qt
+      # Android prefix bundles the Linux host tools (moc/rcc/uic) alongside the
+      # target libs, so host == install prefix.
+      KDECI_EXTRA_CMAKE_ARGS: -DBUILD_WITH_QT6=ON -DALLOW_UNSTABLE=QT6 -DHIDE_SAFE_ASSERTS=OFF -DBUILD_TESTING=OFF -DQT_HOST_PATH=/tmp/wd/krita/_install
 
     steps:
       - name: Prepare directories
