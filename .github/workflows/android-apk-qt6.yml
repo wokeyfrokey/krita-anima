@@ -31,9 +31,13 @@ on:
           - arm64-v8a
           - x86_64
       deps_branch:
-        description: "krita-deps-management branch used for the dependency seed"
+        description: "Dependency branch the seed entries are rewritten to (KDE CI BRANCH_NAME_ANDROID)"
         required: false
         default: "transition.now/qt6"
+      deps_seed_clone_branch:
+        description: "krita-deps-management branch to clone the seed from (KDE CI uses master)"
+        required: false
+        default: "master"
 
 jobs:
   build-debug-apk:
@@ -97,12 +101,15 @@ jobs:
         run: |
           set -o pipefail
           cd "$CI_PROJECT_DIR"
-          # KDE CI parity: seed comes from krita-deps-management MASTER (all
-          # deps say "master"), then replace-branch rewrites them to the deps
-          # branch, producing the exact .kde-ci.yml krita's android-build jobs
-          # use. (The transition.now/qt6 seed branch pins some KF6 entries back
-          # to master, which does NOT match the android package registry.)
-          git clone --depth 1 -b "${{ inputs.deps_seed_clone_branch }}" \
+          # Tooling only (requirements.txt + ci-utilities/run-ci-build.py). The
+          # dependency manifest itself is NOT generated here: it is committed at
+          # specs-krita-anima/kde-ci-android-arm64-qt6.yml, pre-resolved against
+          # the real packages in invent:teams/ci-artifacts/krita-android-arm64-v8a
+          # (transition.now-qt6 flavor for all deps except base/imath, which is
+          # published only under the master flavor). Runtime seed rewriting is
+          # fragile: the qt6 seed pins ext_kcolorscheme to master (no such
+          # package exists) while a blanket master->qt6 rewrite breaks ext_imath.
+          git clone --depth 1 -b "master" \
             https://invent.kde.org/packaging/krita-deps-management.git
           git clone --depth 1 \
             https://invent.kde.org/packaging/krita-ci-utilities.git \
@@ -116,15 +123,12 @@ jobs:
           ./venv/bin/pip install --upgrade pip
           ./venv/bin/pip install -r "$CI_PROJECT_DIR/krita-deps-management/requirements.txt"
 
-      - name: Generate dependency manifest (.kde-ci.yml)
+      - name: Install pre-resolved dependency manifest (.kde-ci.yml)
         run: |
           set -o pipefail
           cd "$CI_PROJECT_DIR"
-          # Use the seed from the deps branch as-is: it already encodes the
-          # per-dependency branches (e.g. ext_imath stays master in the
-          # transition.now/qt6 seed). Rewriting master->qt6 breaks the lookup.
-          "$GITHUB_WORKSPACE/venv/bin/python3" -u krita-deps-management/tools/generate-deps-file.py \
-            -s krita-deps-management/latest/krita-deps.yml -o .kde-ci.yml
+          cp specs-krita-anima/kde-ci-android-arm64-qt6.yml .kde-ci.yml
+          echo "Manifest deps:"; grep -c '"base/\|"heif/\|"kf6/\|"graphics/' .kde-ci.yml || true
 
       - name: Build Krita for Android (${{ inputs.abi }}, ${{ inputs.qt_flavor }})
         run: |

@@ -1,0 +1,191 @@
+# Resolved dependency manifest for the Android arm64-v8a Qt6 CI build.
+# Generated from krita-deps-management@transition.now/qt6 latest/krita-deps.yml
+# with every branch rewritten to the transition.now-qt6 package flavors that
+# exist in invent:teams/ci-artifacts/krita-android-arm64-v8a, except base/imath
+# (published only in the master flavor). Do not edit by hand unless re-verifying
+# registry flavors; regenerate via the documented procedure.
+Dependencies:
+- 'on': ['@all']
+  'require':
+    "base/boost": "transition.now/qt6"
+    "base/lcms2": "transition.now/qt6"
+    "base/png": "transition.now/qt6"
+    "base/eigen3": "transition.now/qt6"
+    "base/expat": "transition.now/qt6"
+    "base/exiv2": "transition.now/qt6"
+    "base/fribidi": "transition.now/qt6"
+    "heif/libaom": "transition.now/qt6"
+    "base/fftw3": "transition.now/qt6"
+    "base/freetype": "transition.now/qt6"
+    "base/fontconfig": "transition.now/qt6"
+    "base/qt": "transition.now/qt6"
+    # TODO: Krita fails to open openEXR files on Android,
+    #       but we still require openEXR library for float-16
+    #       support, so we don't disable it from the list of
+    #       dependencies
+    "base/imath": "master"
+    "base/openexr": "transition.now/qt6"
+    "base/tiff": "transition.now/qt6"
+    "base/gsl": "transition.now/qt6"
+    "base/giflib": "transition.now/qt6"
+    "base/openjpeg": "transition.now/qt6"
+    "base/json_c": "transition.now/qt6"
+    "base/xsimd": "transition.now/qt6"
+    "base/unibreak": "transition.now/qt6"
+    "base/webp": "transition.now/qt6"
+    "base/quazip": "transition.now/qt6"
+    "base/zug": "transition.now/qt6"
+    "base/immer": "transition.now/qt6"
+    "base/lager": "transition.now/qt6"
+    "base/highway": "transition.now/qt6"
+    "base/brotli": "transition.now/qt6"
+    "base/jpegxl": "transition.now/qt6"
+    "base/extra_cmake_modules": "transition.now/qt6"
+    "base/kconfig": "transition.now/qt6"
+    "base/kcodecs": "transition.now/qt6"
+    "base/karchive": "transition.now/qt6"
+    "base/kwidgetsaddons": "transition.now/qt6"
+    "base/kcompletion": "transition.now/qt6"
+    "base/kcoreaddons": "transition.now/qt6"
+    "base/kguiaddons": "transition.now/qt6"
+    "base/ki18n": "transition.now/qt6"
+    "base/kitemmodels": "transition.now/qt6"
+    "base/kitemviews": "transition.now/qt6"
+    "base/kimageformats": "transition.now/qt6"
+    "base/kwindowsystem": "transition.now/qt6"
+    "base/kcolorscheme": "transition.now/qt6"
+    "base/mypaint": "transition.now/qt6"
+    "base/seexpr": "transition.now/qt6"
+    "base/icu": "transition.now/qt6"
+    "base/jpeg": "transition.now/qt6"
+    "ffmpeg/flac": "transition.now/qt6"
+    "ffmpeg/libogg": "transition.now/qt6"
+    "ffmpeg/opus": "transition.now/qt6"
+    "ffmpeg/sdl2": "transition.now/qt6"
+    "ffmpeg/vpx": "transition.now/qt6"
+    "ffmpeg/libvorbis": "transition.now/qt6"
+    "ffmpeg/libtheora": "transition.now/qt6"
+    "ffmpeg/openh264": "transition.now/qt6"
+    "ffmpeg/lame": "transition.now/qt6"
+    "ffmpeg/ffmpeg": "transition.now/qt6"
+    "base/mlt": "transition.now/qt6"
+
+# libiconv cannot be cross-compiled for Android as of now. It uses
+# automake, hence it needs some special handling. It means that
+# EXIV2 will not be able to convert character encoding in the
+# file's metadata
+#
+# Here is a link explaining how to build it for Android:
+# https://medium.com/@zw3rk/building-iconv-for-android-e3581a52668f
+#
+# On Linux and MacOS we use POSIX iconv implementation provided by
+# the C-library
+
+- 'on': ['Windows']
+  'require':
+    "base/iconv": "transition.now/qt6"
+
+# lzma library still uses Automake, hence cannot be cross-compiled,
+# hence cannot be used on Android
+
+# TODO: check if it can actually be used on macOS with
+# cross-compilation?
+- 'on': ['Windows', 'MacOS', 'Linux']
+  'require':
+    "base/lzma": "transition.now/qt6"
+
+# OpenColorIO is not supported on Android by Krita,
+# the whole plugin is disabled. OCIO **can** be built
+# for Android, it is just Krita that cannot use it on
+# that platform
+- 'on': ['Windows', 'MacOS', 'Linux']
+  'require':
+    "base/ocio": "transition.now/qt6"
+
+# TODO: port heif deps into Anroid-arm64
+# TODO: heif/libx265_10bit does not compile on Android/x86
+- 'on': ['Windows', 'MacOS', 'Linux', 'Android/x86_64']
+  'require':
+    "heif/libde265": "transition.now/qt6"
+    "heif/libx265_10bit": "transition.now/qt6"
+    "heif/libx265_12bit": "transition.now/qt6"
+    "heif/libx265": "transition.now/qt6"
+    "base/libheif": "transition.now/qt6"
+
+- 'on': ['Windows', 'Linux']
+  'require':
+    # hardware optimization for Intel CPUs for ffmpeg
+    "ffmpeg/vpl": "transition.now/qt6"
+
+# Note1: fseek call in libraw is not supported on 32-bit systems
+# Note2: RAW support is currently disabled on ['Android/x86_64',
+#        'Android/arm64-v8a'], since it doesn't work in Krita for
+#        some reason. libraw and Krita build fine, but it doesn't
+#        work in the runtime.
+- 'on': ['Windows', 'MacOS', 'Linux']
+  'require':
+    "base/libraw": "transition.now/qt6"
+    "base/kdcraw": "transition.now/qt6"
+
+- 'on': ['Windows', 'MacOS', 'Linux']
+  'require':
+    "base/python": "transition.now/qt6"
+    "base/sip": "transition.now/qt6"
+    "base/pyqt-builder": "transition.now/qt6"
+    "base/pyqt6": "transition.now/qt6"
+    "base/pyqt6-sip": "transition.now/qt6"
+    "base/poppler": "transition.now/qt6"
+
+- 'on': ['Android']
+  'require':
+    "base/zlib": "transition.now/qt6"
+    "base/gettext": "transition.now/qt6"
+    "base/openssl": "transition.now/qt6"
+    "base/libintl-lite": "transition.now/qt6"
+    "base/libunwindstack-ndk": "transition.now/qt6"
+
+- 'on': ['Windows']
+  'require':
+    "base/zlib": "transition.now/qt6"
+    "base/googleangle": "transition.now/qt6"
+    "base/drmingw": "transition.now/qt6"
+    "base/icoutils": "transition.now/qt6"
+    "base/dlfcn_win32": "transition.now/qt6"
+    "base/gperf": "transition.now/qt6"
+
+- 'on': ['Windows', 'MacOS']
+  'require':
+    # on Linux we use meson provided by the distribution, on Android the use
+    # of pkgconfig is explicitly prohibited
+    "base/pkgconfig": "transition.now/qt6"
+    # TODO: check if we actually need that on macOS (required by ki18n)
+    "base/gettext": "transition.now/qt6"
+    # TODO: check if we actually need that on macOS (required by Qt and python)
+    "base/openssl": "transition.now/qt6"
+
+- 'on': ['Linux', 'MacOS']
+  'require':
+    "base/python-modules": "transition.now/qt6"
+
+- 'on': ['Linux']
+  'require':
+    "base/kcrash": "transition.now/qt6"
+    "base/fcitx-qt": "transition.now/qt6"
+
+# Wayland-specific dependencies
+- 'on': ['Linux']
+  'require':
+    "base/wayland": "transition.now/qt6"
+    "base/wayland-protocols": "transition.now/qt6"
+    "base/plasma-wayland-protocols": "transition.now/qt6"
+
+- 'on': ['Linux']
+  'require':
+    # extra build tools on Linux
+    "base/appimagetool": "transition.now/qt6"
+    "base/linuxdeployqt": "transition.now/qt6"
+
+- 'on': ['MacOS']
+  'require':
+    "base/zlib": "transition.now/qt6"
+    "base/gperf": "transition.now/qt6"
