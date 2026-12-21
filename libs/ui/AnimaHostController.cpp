@@ -13,7 +13,9 @@
 #include "KisViewManager.h"
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QOpenGLWidget>
 #include <QQuickItem>
+#include <QQuickStyle>
 
 #include "AnimaShellOverlay.h"
 #endif
@@ -186,7 +188,17 @@ void AnimaHostController::syncShellMount()
     }
 
     if (!m_overlay && !m_shellMountFailed) {
-        auto *overlay = new AnimaShellOverlay(view);
+        // The Anima design system is authored and preview-gated against the
+        // Basic Quick Controls style (custom contentItems on top of plain
+        // rectangles). Set it around the overlay construction so the shell's
+        // engine picks it up; Krita's own KisQQuickWidget instances re-assert
+        // Fusion when they construct, so stock QML stays unaffected.
+        const QString previousStyle = QQuickStyle::name();
+        QQuickStyle::setStyle(QStringLiteral("Basic"));
+        auto *overlay = new AnimaShellOverlay(m_window);
+        if (!previousStyle.isEmpty() && previousStyle != QLatin1String("Basic")) {
+            QQuickStyle::setStyle(previousStyle);
+        }
         if (!overlay->hasShell()) {
             // QML binding failed to load; do not thrash-create per view change.
             qWarning() << "AnimaHostController: shell overlay failed to load; "
@@ -201,7 +213,12 @@ void AnimaHostController::syncShellMount()
     }
 
     if (m_overlay) {
-        m_overlay->attachToHost(view);
+        // Full-window mount: cover the whole main-window client area so the
+        // shell reads as the UI (Phase 3D), while the canvas keeps painting
+        // through the translucent background. The active view's canvas is
+        // pinned for event forwarding (multi-subwindow safe).
+        m_overlay->setCanvasHint(view->findChild<QOpenGLWidget *>());
+        m_overlay->attachToHost(m_window);
         // Facades self-register during Component.onCompleted of the freshly
         // created shell; drain guarantees they attach even if registration
         // raced ahead of the first rebind pass.

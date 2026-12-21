@@ -806,6 +806,7 @@ if (QT_MAJOR_VERSION STREQUAL "6")
             Qt6::QuickWidgets
             Qt6::Qml
             Qt6::Quick
+            Qt6::QuickControls2
             KF6::ColorScheme
     )
 

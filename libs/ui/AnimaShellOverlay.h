@@ -17,7 +17,8 @@ class QSinglePointEvent;
 
 /**
  * @brief Translucent Qt Quick overlay that hosts the krita-anima canvas shell
- * directly over Krita's live OpenGL canvas widget (Phase 3C live host mount).
+ * across the whole Krita main window, leaving the live OpenGL canvas visible
+ * through its transparent areas (Phase 3D full-window live host mount).
  *
  * The widget loads an inline binding component (declared in the .cpp) that
  * instantiates @c AnimaCanvasShell.qml and injects every C++ facade into the
@@ -44,6 +45,15 @@ public:
     /** @brief Reparents the overlay onto @p host, syncs geometry, raises it. */
     void attachToHost(QWidget *host);
 
+    /**
+     * @brief Sets the exact canvas widget forwarded events target.
+     *
+     * Needed once the overlay is parented to the whole main window: a
+     * findChild<QOpenGLWidget*> from there could hit a background subwindow's
+     * canvas. Passing the active KisView's canvas keeps input on the right one.
+     */
+    void setCanvasHint(QWidget *canvas);
+
 protected:
     bool event(QEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -55,6 +65,7 @@ private:
     void forwardToCanvas(QSinglePointEvent *event);
 
     QPointer<QWidget> m_host;
+    QPointer<QWidget> m_canvasHint;
 };
 
 #endif // QT_VERSION >= 6.0.0
