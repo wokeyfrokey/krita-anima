@@ -87,3 +87,107 @@ avoid pushing both at once to the same branch.
    chat) and diff region-by-region; classify each delta as token / geometry /
    content-facade / layout-mode before touching any file.
 4. Iterate via preview mock first (auto-preview), live build second.
+
+## 6. Figma source of truth (pre-pulled 2026-12-21)
+
+- File: `Krita-Anima-—-UI-Draft`, **fileKey `xAiIHOCdzNChD6awdwaDH4`**
+  (also set as user env var `FIGMA_FILE_KEY`, User scope).
+- Pages/node ids: `0:1` 00_Tokens · `1:2` 01_Components ·
+  **`1:3` 02_Tablet_1180x820** (root frame `1:277`
+  `Tablet_1180x820_Workspace`, 1180×820) · `1:4` 03_Phone_390x844 ·
+  `3:2` 04_Gallery_Welcome · `3:3` 05_Overlays_Menus · `3:4`
+  06_Animation_Timeline · `3:5` 07_Brand_Motion · `15:2`
+  08_Missing_Core_Fixes · `15:3` 09_Future_v2_Roadmap.
+- **MCP rules (from user AGENTS.md, hard):** Figma MCP server works with
+  the existing session; call `figma.create_session({fileKey, description})`
+  first, pass the returned `sessionId` on later calls. ONLY text tools are
+  allowed: `get_metadata({fileKey, nodeId})` and
+  `get_variable_defs({fileKey, nodeId})`. **Never call `get_screenshot`,
+  `get_design_context`, or any image-returning tool.** Note
+  `get_variable_defs` fails with "nothing selected" on both the page id
+  (`0:1`/`1:3`) and the root frame id; pass `1:277` (or `1:283` TopBar)
+  for `02_Tablet` values. Re-pull metadata before editing a slice instead of
+  relying on this summary.
+
+### 6.1 `02_Tablet_1180x820` frame geometry contract (from get_metadata 1:3)
+
+Workspace root `1:277` **1180×820**. All children use **absolute x/y inside
+the 1180×820 root** (`Tablet` is not auto-layout). The live shell is mounted
+at exactly 1180×820 centered (committed in `libs/ui/AnimaShellOverlay.cpp`,
+`7702fee1ec`), so these numbers are directly comparable to live geometry.
+
+| Node | id | x | y | w | h | notes |
+|---|---|---|---|---|---|---|
+| Artwork Canvas | 1:278 | 170 | 110 | 840 | 620 | sketch preview inside |
+| **TopBar** | 1:283 | **16** | **14** | **1148** | **46** | floating bar; 16px side/bottom-inset from shell |
+| └ Left Cluster | 1:284 | 11 | 5 | 196 | 36 | 5× `36×36` Btn (0,40,80,120,160); icon `20×20` inset `8,8` |
+| └ Mode Switcher Pill | 1:315 | 469 | 6.5 | 210 | 33 | `PillTab` 3,3 `58×27`; 63,3 `66×27`; 131,3 `76×27` |
+| └ Right Cluster | 1:322 | 941 | 5 | 196 | 36 | 4× `36×36` Btn (Brush/Smudge/Eraser/Layers) + Color Dot Slot at 160,0 (dot ellipse `28×28` at `4,4`) |
+| **ThumbSidebar** | 1:344 | **16** | **180** | **50** | **486** | text `24`; SliderCapsule `9,33` `32×136`; Eyedropper `36×36` at `7,179`; SliderCapsule `9,225` `32×136`; text `85%`; Undo `36×36` at `7,393`; Redo `36×36` at `7,439` |
+| BrushLibraryPopover | 1:366 | 1230 | 0 | 380 | 317 | off-frame spec sheet: header 350×18 @15,15; Tabs 288×27 @45; brush grid 350×216 @15,84 (2 cols `168×72`, 10px gap) |
+| LayersDrawer | 1:406 | 1650 | 0 | 292 | 473 | header 262×18; Blend&Opacity 262×27 @15,45; 6× LayerRow `262×52` at y 84/148/212/276/340/404 (64 pitch) |
+| ActionsPopover | 1:469 | 1230 | 380 | 300 | 313 | Tabs 279×27; 4 rows `270×44` y 84/140/196/252; ToggleSwitch `42×24` at x218 y10 |
+| ColorStudioPopover | 1:500 | 1650 | 460 | 300 | 368 | Tabs 265×27; wheel wrap 270×172 @84 with 160×160 disc; Hex readout 270×31 @268; Detach palette 270×40 @311 |
+
+### 6.2 Variable/effect diff — Figma frame `1:277` vs `kis-theme-tokens.json`
+
+Pulled `get_variable_defs(1:277)`. Figma returns RGBA `#RRGGBBAA`; tokens use
+QML ARGB `#AARRGGBB`. Deltas only — do not edit until approved.
+
+| Figma variable | Figma value | token JSON | Status |
+|---|---|---|---|
+| `--text-primary` | `#ffffff` | `color.textPrimary = #F2F2F7` | **MISMATCH** (off-white vs white) |
+| `--accent-primary` | `#0a84ff` | `color.accentBlue = #0A84FF` | ✓ |
+| `--text-secondary` | `#ebebf5ad` | `color.textSecondary = #ADEBEBF5` | ✓ |
+| `--surface-control` | `#ffffff14` | `color.controlFill = #14FFFFFF` | ✓ |
+| `--surface-control-strong` | `#ffffff24` | `color.controlFillStrong = #24FFFFFF` | ✓ |
+| `--surface-topbar` | `#1c1c1ed8` | `color.glassBg = #D81C1C1E` | ✓ |
+| `--border-hairline` | `#ffffff1f` | `color.borderHairline = #1FFFFFFF` | ✓ |
+| `--border-subtle` | `#ffffff12` | **no entry found** in token JSON | **MISSING** |
+| Glass effect (TopBar & Sidebar) | `BACKGROUND_BLUR radius 24`; `DROP_SHADOW #00000052 offset (0,8) radius 24 spread 0` | `extended.blur.chromeBackdrop = 16` (reference-only); `color.glassShadow = #73000000` | **MISMATCH** – blur 16 vs 24; shadow 45% vs 32% black; offset (0,8)/radius 24 not tokenized in `GlassSurface` (uses MultiEffect `shadowVerticalOffset 5`, `shadowBlur 0.6`) |
+
+### 6.3 Fast geometry hints (verified in source, 2026-12-21)
+
+Hints to confirm against the live screenshot; classify as geometry/slice 1:
+
+- `TopBar.qml`: implicitHeight = `minTouch + 12` where `minTouch =
+  max(44, 48*uiScale)` → **60px at uiScale 1.0**, Figma is **46px**; glass
+  bar height `max(46, minTouch+2)` = **50** vs 46; glass side margins
+  `10+10` (bar x=10 w=1160) vs Figma inset **16** (bar x=16 w=1148);
+  shell anchors `anchors.topMargin: 8` vs Figma **y=14**; `cornerRadius: 20`
+  (check Figma radius from `01_Components`/`00_Tokens` before changing).
+- `TopBar.qml` button clusters: shell top bar buttons must be `36×36` with
+  `20×20` icons in the Figma frame, but `minTouch` for controls is `>=44`
+  (G2 enforces hit targets >=44, so a `36×36` visual may need an invisible
+  44dp touch area rather than shrinking the hit target; check G2 rules before
+  editing — `check-ui-parity.py` flags explicit hit target < 44px).
+- `TopBar.qml` `useSegmentedModes = modesEnabled && width >= 720` — live
+  at 1180 it is segmented; ensure the 3 PillTab widths `58 / 66 / 76`,
+  total pill `210×33`, and centered x=469 (center 574 = 1180/2 - 16) match.
+- `ThumbSidebar.qml`: chrome panel `width = max(48, sidebarWidth*uiScale)`
+  with `anchors.verticalCenter` + `left/right margins 8`; Figma places it
+  **x=16, y=180, w=50, h=486** (not vertically centered: top 180, bottom
+  666; shell height 820), and the SliderCapsules are `32×136`.
+
+### 6.4 Scope & protocol for the UI session (from the user's kickoff, 2026-12-21)
+
+- **Editable files:** `qmlmodules/components/qml/`,
+  `krita-anima-figma/tokens/kis-theme-tokens.json`, and
+  `krita-anima-figma/preview/MockData.qml`. **Do NOT touch** `libs/`,
+  `plugins/`, or `packaging/` (host viewport pin already committed).
+- Preserve every existing `property`/`signal`/`Kis*Facade`/`Kis*Model`
+  binding; use AnimaGlass primitives (`GlassSurface`, `PillButton`,
+  `CapsuleSlider`, `IosSwitch`, `PopoverCard`, `FloatingSurface`,
+  `DrawerShell`, `AnimaIcon`); hit targets `>= 44dp`; no competitor app
+  names anywhere.
+- **First reply = Visual Gap List only (no edits)**, sliced:
+  Slice 1 = `TopBar.qml` + `ThumbSidebar.qml`; Slice 2 = popovers/drawers
+  (`BrushLibraryPopover.qml`, `LayersDrawer.qml`, `ActionsPopover.qml`,
+  `ColorStudioPopover.qml`); Slice 3 = canvas chrome/overlays/adaptive
+  (`AnimaCanvasShell.qml`, `PhoneBottomBar.qml`). Stop after Slice 1 plan
+  for approval.
+- One slice per turn; after each: all 4 gates exit 0, report
+  `git diff --stat` + gate results.
+- Relaunch loop if needed: kill `krita*`, run
+  `C:\krita-qt6-build\rebuild-kritaui.cmd` (detached), then
+  `C:\krita-qt6-build\krita\_install\bin\krita.com` with a sample image.
