@@ -101,15 +101,19 @@ jobs:
         run: |
           set -o pipefail
           cd "$CI_PROJECT_DIR"
-          # Tooling only (requirements.txt + ci-utilities/run-ci-build.py). The
-          # dependency manifest itself is NOT generated here: it is committed at
+          # Tooling + repo-metadata only (requirements.txt + ci-utilities/run-ci-build.py
+          # + repo-metadata/projects-invent). We clone the transition.now/qt6 branch because
+          # its repo-metadata contains the Qt6-only dependency projects (kcodecs,
+          # kcolorscheme, pyqt6, wayland, ...) that master's metadata lacks; the resolver
+          # matches every manifest requirement against that metadata. The dependency
+          # manifest itself is NOT generated here: it is committed at
           # specs-krita-anima/kde-ci-android-arm64-qt6.yml, pre-resolved against
           # the real packages in invent:teams/ci-artifacts/krita-android-arm64-v8a
           # (transition.now-qt6 flavor for all deps except base/imath, which is
           # published only under the master flavor). Runtime seed rewriting is
           # fragile: the qt6 seed pins ext_kcolorscheme to master (no such
           # package exists) while a blanket master->qt6 rewrite breaks ext_imath.
-          git clone --depth 1 -b "master" \
+          git clone --depth 1 -b "transition.now/qt6" \
             https://invent.kde.org/packaging/krita-deps-management.git
           git clone --depth 1 \
             https://invent.kde.org/packaging/krita-ci-utilities.git \
