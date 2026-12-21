@@ -1,0 +1,146 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Real Qt 6 Android arm64-v8a debug APK build for krita-anima.
+# Mirrors upstream `.android-base` (build-tools/ci-scripts/android.yml) inside
+# KDE's own CI image, so all Krita dependencies (Qt 6 Android kit, KF6, boost,
+# ...) download as prebuilt tarballs from the public KDE CI package registry
+# (teams/ci-artifacts/krita-android-arm64-v8a) instead of being compiled from
+# source.
+#
+# Manual-only trigger (no push trigger, avoids CI waste). The debug APK is
+# signed automatically with Gradle's default debug keystore; no secrets needed.
+
+name: Android arm64 Qt6 APK (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      qt_flavor:
+        description: "run-ci-build platform flavor (fork needs Qt6; Qt5 = stock engine, no Anima UI)"
+        required: false
+        default: "Qt6"
+        type: choice
+        options:
+          - Qt6
+          - Qt5
+      abi:
+        description: "Target Android ABI"
+        required: false
+        default: "arm64-v8a"
+        type: choice
+        options:
+          - arm64-v8a
+          - x86_64
+      deps_branch:
+        description: "krita-deps-management branch used for the dependency seed"
+        required: false
+        default: "transition.now/qt6"
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    container:
+      image: invent-registry.kde.org/sysadmin/ci-images/krita-android-sdk36-2204:latest
+      options: --user root
+    env:
+      # Upstream GitLab CI runs everything with cwd == the krita checkout and
+      # clones krita-deps-management INTO it; reproduce that layout exactly.
+      CI_PROJECT_DIR: ${{ github.workspace }}/src
+      CI_PROJECT_NAME: krita
+      CI_COMMIT_REF_NAME: ${{ github.ref_name }}
+      KDECI_BUILD_TYPE: Release
+      KDECI_GITLAB_SERVER: https://invent.kde.org/
+      KDECI_PACKAGE_PROJECT: teams/ci-artifacts/krita-android-${{ inputs.abi }}
+      KDECI_ANDROID_ABI: ${{ inputs.abi }}
+      KDECI_CACHE_PATH: /tmp/kdeci-cache
+      KDECI_CC_CACHE: /tmp/kdeci-ccache
+      KDECI_REPO_METADATA_PATH: ${{ github.workspace }}/src/krita-deps-management/repo-metadata
+      KDECI_COMPRESS_PACKAGES_ON_DOWNLOAD: "false"
+      KDECI_SKIP_ECM_ANDROID_TOOLCHAIN: "true"
+      CMAKE_TOOLCHAIN_FILE: ${{ github.workspace }}/src/krita-deps-management/tools/android-toolchain-krita.cmake
+      # androiddeployqt breaks when _install with QML deps sits inside the
+      # source root (upstream comment) -> build lives outside the checkout.
+      KDECI_WORKDIR_PATH: /tmp/wd
+      KRITACI_ANDROID_PACKAGE_TYPE: debug
+      KRITACI_SKIP_UPLOAD_NIGHTLY_PACKAGE: "true"
+      KDECI_EXTRA_CMAKE_ARGS: -DBUILD_WITH_QT6=ON -DALLOW_UNSTABLE=QT6 -DHIDE_SAFE_ASSERTS=OFF -DBUILD_TESTING=OFF
+
+    steps:
+      - name: Prepare directories
+        run: |
+          set -o pipefail
+          mkdir -p "$CI_PROJECT_DIR" "$KDECI_WORKDIR_PATH" "$KDECI_CACHE_PATH" "$KDECI_CC_CACHE"
+          git config --global --add safe.directory '*'
+
+      - name: Clone krita-anima (image ships no Node runner, so actions/checkout is unusable)
+        run: |
+          set -o pipefail
+          git clone --depth 1 --branch "${{ github.ref_name }}" \
+            "https://github.com/${{ github.repository }}" "$CI_PROJECT_DIR"
+
+      - name: Android tooling environment (from image)
+        run: |
+          set -o pipefail
+          . /var/lib/ci-files/setup-environment.sh
+          echo "ANDROID_ROOT=$ANDROID_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "KDECI_ANDROID_SDK_ROOT=$KDECI_ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "KDECI_ANDROID_NDK_ROOT=$KDECI_ANDROID_NDK_ROOT" >> "$GITHUB_ENV"
+          export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "PATH=$PATH" >> "$GITHUB_ENV"
+
+      - name: Clone dependency tooling
+        run: |
+          set -o pipefail
+          cd "$CI_PROJECT_DIR"
+          git clone --depth 1 -b "${{ inputs.deps_branch }}" \
+            https://invent.kde.org/packaging/krita-deps-management.git
+          git clone --depth 1 \
+            https://invent.kde.org/packaging/krita-ci-utilities.git \
+            krita-deps-management/ci-utilities
+
+      - name: Python venv with dependency tooling requirements
+        run: |
+          set -o pipefail
+          cd "$GITHUB_WORKSPACE"
+          python3 -m venv venv
+          ./venv/bin/pip install --upgrade pip
+          ./venv/bin/pip install -r "$CI_PROJECT_DIR/krita-deps-management/requirements.txt"
+
+      - name: Generate dependency manifest (.kde-ci.yml)
+        run: |
+          set -o pipefail
+          cd "$CI_PROJECT_DIR"
+          "$GITHUB_WORKSPACE/venv/bin/python3" -u krita-deps-management/tools/replace-branch-in-seed-file.py \
+            krita-deps-management/latest/krita-deps.yml -p -o branch-corrected-deps.yml \
+            -d "${{ inputs.deps_branch }}"
+          "$GITHUB_WORKSPACE/venv/bin/python3" -u krita-deps-management/tools/generate-deps-file.py \
+            -s branch-corrected-deps.yml -o .kde-ci.yml
+
+      - name: Build Krita for Android (${{ inputs.abi }}, ${{ inputs.qt_flavor }})
+        run: |
+          set -o pipefail
+          cd "$CI_PROJECT_DIR"
+          "$GITHUB_WORKSPACE/venv/bin/python3" -u krita-deps-management/ci-utilities/run-ci-build.py \
+            --project "$CI_PROJECT_NAME" --branch "$CI_COMMIT_REF_NAME" \
+            --platform "Android/${{ inputs.abi }}/${{ inputs.qt_flavor }}/Shared" \
+            --only-build --skip-publishing 2>&1 | tee "$GITHUB_WORKSPACE/build-krita.log"
+
+      - name: Build APK (create-apk target)
+        run: |
+          set -o pipefail
+          cd "$CI_PROJECT_DIR"
+          "$GITHUB_WORKSPACE/venv/bin/python3" -u build-tools/ci-scripts/build-android-package.py \
+            2>&1 | tee "$GITHUB_WORKSPACE/build-apk.log"
+
+      - name: Upload APK + logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: krita-anima-debug-${{ inputs.abi }}-${{ inputs.qt_flavor }}
+          path: |
+            /tmp/wd/krita/_packaging/*.apk
+            ${{ github.workspace }}/build-krita.log
+            ${{ github.workspace }}/build-apk.log
+          if-no-files-found: warn
