@@ -42,6 +42,9 @@ jobs:
     container:
       image: invent-registry.kde.org/sysadmin/ci-images/krita-android-sdk36-2204:latest
       options: --user root
+    defaults:
+      run:
+        shell: bash
     env:
       # Upstream GitLab CI runs everything with cwd == the krita checkout and
       # clones krita-deps-management INTO it; reproduce that layout exactly.
