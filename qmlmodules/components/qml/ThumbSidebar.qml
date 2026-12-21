@@ -6,9 +6,15 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 /**
- * Floating Edge Thumb Sidebar overlay for Phase 2 MVP.
+ * Floating Edge Thumb Sidebar overlay.
+ * Figma 02_Tablet / ThumbSidebar (node 1:344): 50x486 capsule at x=16, y=180
+ * (not vertically centered). Contents: size readout "24" at y=11,
+ * SliderCapsule 32x136 at (9,33), Eyedropper 36x36 at (7,179), SliderCapsule
+ * 32x136 at (9,225), opacity readout "85%" at y=371, Undo 36x36 at (7,393),
+ * Redo 36x36 at (7,439). Every 36x36 visual button carries a 44x44 hit target
+ * (touchTargetMin) centered on the Figma geometry.
  * Transparent outside chromePanel so touch/stylus events pass directly to
- * KisOpenGLCanvas2. All interactive targets are >= 48dp.
+ * KisOpenGLCanvas2.
  */
 Item {
     id: root
@@ -18,7 +24,8 @@ Item {
     property bool animationMode: false
     property real uiScale: 1.0
     readonly property bool alignRight: facade ? facade.alignRight : false
-    readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
+    readonly property int hitSize: AnimaTokens.touchTargetMin
+    readonly property int visualSize: 36
     readonly property color colorSurfaceChrome: AnimaTokens.glassBg
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
@@ -39,81 +46,98 @@ Item {
 
     Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
 
+    // Figma x=16, y=180, w=50, h=486; fully rounded capsule (radius = width/2).
     GlassSurface {
         id: chromePanel
         width: Math.max(48, Math.round(AnimaTokens.sidebarWidth * root.uiScale))
-        // Figma ThumbSidebar = 50px capsule (fully rounded, not radiusGlass).
+        height: 486
         cornerRadius: width / 2
         surfaceColor: root.colorSurfaceChrome
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 180
         anchors.left: root.alignRight ? undefined : parent.left
         anchors.right: root.alignRight ? parent.right : undefined
-        anchors.margins: 8
-        implicitHeight: layout.implicitHeight + 16
-        height: implicitHeight
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
 
-        ColumnLayout {
-            id: layout
-            anchors.centerIn: parent
-            spacing: 8
+        // Inline size readout (Figma 1:345 "24" at x=18.5, y=11).
+        Label {
+            id: sizeLabel
+            x: 0
+            y: 9
+            width: parent.width
+            height: 16
+            text: Math.round(sizeSlider.value)
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            color: AnimaTokens.textSecondary
+            font.pixelSize: 12
+            font.weight: Font.Medium
+            font.features: ({ tnum: true })
+        }
 
-            // Inline size readout (Figma 1:345 "24", badge-style tabular numerals).
-            Label {
-                Layout.alignment: Qt.AlignHCenter
-                text: Math.round(sizeSlider.value)
-                color: AnimaTokens.textSecondary
-                font.pixelSize: 12
-                font.weight: Font.Medium
-                font.features: ({ tnum: true })
-            }
-
-            // Top vertical slider: Brush Size (always pinned)
-            CapsuleSlider {
-                id: sizeSlider
-                showBadge: false // sidebar uses its own anchored live-value bubble
-                orientation: Qt.Vertical
-                from: 1
-                to: 500
-                value: root.facade ? root.facade.brushSize : 24
-                implicitWidth: root.minTouch
-                implicitHeight: 136
-                Accessible.name: qsTr("Brush Size")
-                onMoved: {
-                    if (root.facade) {
-                        root.facade.brushSize = value
-                    }
+        // Top vertical slider: Brush Size (Figma SliderCapsule 32x136 at 9,33).
+        // 44dp wide hit box centers the 32dp capsule visual.
+        CapsuleSlider {
+            id: sizeSlider
+            x: (parent.width - width) / 2
+            y: 33
+            width: root.hitSize
+            height: 136
+            showBadge: false // sidebar uses its own anchored live-value bubble
+            orientation: Qt.Vertical
+            from: 1
+            to: 500
+            value: root.facade ? root.facade.brushSize : 24
+            Accessible.name: qsTr("Brush Size")
+            onMoved: {
+                if (root.facade) {
+                    root.facade.brushSize = value
                 }
             }
+        }
 
-            // Middle square button (48dp): Play/Pause in Animation Mode, Eyedropper otherwise
-            Button {
-                id: middleButton
-                text: root.animationMode
-                      ? ((root.timelineFacade && root.timelineFacade.playing) ? qsTr("⏸") : qsTr("▶"))
-                      : qsTr("◉")
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
-                hoverEnabled: true
-                scale: pressed ? AnimaTokens.motionPressScale : 1.0
-                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
-                ToolTip.visible: hovered
-                ToolTip.delay: 400
-                ToolTip.text: root.animationMode ? qsTr("Play / Pause (Space)") : qsTr("Eyedropper")
-                Accessible.name: root.animationMode ? qsTr("Play or Pause") : qsTr("Eyedropper")
-                onClicked: {
-                    if (root.animationMode && root.timelineFacade) {
-                        root.timelineFacade.togglePlay()
-                    } else if (root.facade) {
-                        root.facade.triggerEyedropper()
-                    }
+        // Middle square button (Figma Btn/Eyedropper 36x36 at 7,179): Play/Pause
+        // in Animation Mode, Eyedropper otherwise.
+        Button {
+            id: middleButton
+            x: (parent.width - width) / 2
+            y: 175
+            text: root.animationMode
+                  ? ((root.timelineFacade && root.timelineFacade.playing) ? qsTr("⏸") : qsTr("▶"))
+                  : qsTr("◉")
+            implicitWidth: root.hitSize
+            implicitHeight: root.hitSize
+            hoverEnabled: true
+            scale: pressed ? AnimaTokens.motionPressScale : 1.0
+            Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
+            ToolTip.visible: hovered
+            ToolTip.delay: 400
+            ToolTip.text: root.animationMode ? qsTr("Play / Pause (Space)") : qsTr("Eyedropper")
+            Accessible.name: root.animationMode ? qsTr("Play or Pause") : qsTr("Eyedropper")
+            onClicked: {
+                if (root.animationMode && root.timelineFacade) {
+                    root.timelineFacade.togglePlay()
+                } else if (root.facade) {
+                    root.facade.triggerEyedropper()
                 }
-                background: Rectangle {
-                    radius: 12
-                    color: middleButton.pressed ? root.accentTintStrong : (middleButton.hovered ? root.whiteVeil : (root.animationMode ? root.accentTint : AnimaTokens.controlFillStrong))
+            }
+            background: Item {
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: root.visualSize
+                    height: root.visualSize
+                    radius: AnimaTokens.radiusButton
+                    color: middleButton.pressed ? root.accentTintStrong
+                         : middleButton.hovered ? root.whiteVeil
+                         : (root.animationMode ? root.accentTint : AnimaTokens.controlFillStrong)
                     border.width: 1
                     border.color: root.colorHairline
                 }
-                contentItem: AnimaIcon {
+            }
+            contentItem: Item {
+                AnimaIcon {
+                    anchors.centerIn: parent
                     iconName: root.animationMode
                               ? ((root.timelineFacade && root.timelineFacade.playing) ? "pause" : "play")
                               : "eyedropper"
@@ -127,62 +151,82 @@ Item {
                     }
                 }
             }
+        }
 
-            // Bottom vertical slider: Brush Opacity (always pinned)
-            CapsuleSlider {
-                id: opacitySlider
-                showBadge: false // sidebar uses its own anchored live-value bubble
-                orientation: Qt.Vertical
-                from: 0.0
-                to: 1.0
-                stepSize: 0.01
-                value: root.facade ? root.facade.brushOpacity : 1.0
-                implicitWidth: root.minTouch
-                implicitHeight: 136
-                Accessible.name: qsTr("Brush Opacity")
-                onMoved: {
-                    if (root.facade) {
-                        root.facade.brushOpacity = value
-                    }
+        // Bottom vertical slider: Brush Opacity (Figma SliderCapsule at 9,225).
+        CapsuleSlider {
+            id: opacitySlider
+            x: (parent.width - width) / 2
+            y: 225
+            width: root.hitSize
+            height: 136
+            showBadge: false // sidebar uses its own anchored live-value bubble
+            orientation: Qt.Vertical
+            from: 0.0
+            to: 1.0
+            stepSize: 0.01
+            value: root.facade ? root.facade.brushOpacity : 1.0
+            Accessible.name: qsTr("Brush Opacity")
+            onMoved: {
+                if (root.facade) {
+                    root.facade.brushOpacity = value
                 }
             }
+        }
 
-            // Inline opacity readout (Figma 1:355 "85%", badge-style numerals).
-            Label {
-                Layout.alignment: Qt.AlignHCenter
-                text: Math.round(opacitySlider.value * 100) + "%"
-                color: AnimaTokens.textSecondary
-                font.pixelSize: 12
-                font.weight: Font.Medium
-                font.features: ({ tnum: true })
+        // Inline opacity readout (Figma 1:355 "85%" at x=14, y=371).
+        Label {
+            id: opacityLabel
+            x: 0
+            y: 369
+            width: parent.width
+            height: 16
+            text: Math.round(opacitySlider.value * 100) + "%"
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            color: AnimaTokens.textSecondary
+            font.pixelSize: 12
+            font.weight: Font.Medium
+            font.features: ({ tnum: true })
+        }
+
+        // Undo / Prev Frame (Figma Btn/Undo 36x36 at 7,393 → hit 44x44 at y=389)
+        Button {
+            id: undoButton
+            x: (parent.width - width) / 2
+            y: 389
+            text: root.animationMode ? qsTr("⏮") : qsTr("↶")
+            enabled: root.animationMode ? (root.timelineFacade !== null) : (root.facade ? root.facade.canUndo : false)
+            implicitWidth: root.hitSize
+            implicitHeight: root.hitSize
+            hoverEnabled: true
+            scale: pressed ? AnimaTokens.motionPressScale : 1.0
+            Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
+            ToolTip.visible: hovered
+            ToolTip.delay: 400
+            ToolTip.text: root.animationMode ? qsTr("Previous Frame") : qsTr("Undo (Ctrl+Z)")
+            Accessible.name: root.animationMode ? qsTr("Previous Frame") : qsTr("Undo")
+            onClicked: {
+                if (root.animationMode && root.timelineFacade) {
+                    root.timelineFacade.prevFrame()
+                } else if (root.facade) {
+                    root.facade.undo()
+                }
             }
-
-            // Undo / Prev Frame
-            Button {
-                id: undoButton
-                text: root.animationMode ? qsTr("⏮") : qsTr("↶")
-                enabled: root.animationMode ? (root.timelineFacade !== null) : (root.facade ? root.facade.canUndo : false)
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
-                hoverEnabled: true
-                scale: pressed ? AnimaTokens.motionPressScale : 1.0
-                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
-                ToolTip.visible: hovered
-                ToolTip.delay: 400
-                ToolTip.text: root.animationMode ? qsTr("Previous Frame") : qsTr("Undo (Ctrl+Z)")
-                Accessible.name: root.animationMode ? qsTr("Previous Frame") : qsTr("Undo")
-                onClicked: {
-                    if (root.animationMode && root.timelineFacade) {
-                        root.timelineFacade.prevFrame()
-                    } else if (root.facade) {
-                        root.facade.undo()
-                    }
+            background: Item {
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: root.visualSize
+                    height: root.visualSize
+                    radius: AnimaTokens.radiusButton
+                    color: undoButton.pressed ? root.accentTintStrong
+                         : undoButton.hovered ? AnimaTokens.borderHairline
+                         : "transparent"
                 }
-                background: Rectangle {
-                    radius: 12
-                    color: undoButton.pressed ? root.accentTintStrong : (undoButton.hovered ? AnimaTokens.borderHairline : "transparent")
-                }
-                contentItem: AnimaIcon {
+            }
+            contentItem: Item {
+                AnimaIcon {
+                    anchors.centerIn: parent
                     iconName: root.animationMode ? "prev-frame" : "undo"
                     size: AnimaTokens.iconSize
                     fallbackText: undoButton.text
@@ -190,33 +234,45 @@ Item {
                     color: undoButton.enabled ? root.colorTextPrimary : AnimaTokens.textSecondary
                 }
             }
+        }
 
-            // Redo / Next Frame
-            Button {
-                id: redoButton
-                text: root.animationMode ? qsTr("⏭") : qsTr("↷")
-                enabled: root.animationMode ? (root.timelineFacade !== null) : (root.facade ? root.facade.canRedo : false)
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
-                hoverEnabled: true
-                scale: pressed ? AnimaTokens.motionPressScale : 1.0
-                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
-                ToolTip.visible: hovered
-                ToolTip.delay: 400
-                ToolTip.text: root.animationMode ? qsTr("Next Frame") : qsTr("Redo (Ctrl+Shift+Z)")
-                Accessible.name: root.animationMode ? qsTr("Next Frame") : qsTr("Redo")
-                onClicked: {
-                    if (root.animationMode && root.timelineFacade) {
-                        root.timelineFacade.nextFrame()
-                    } else if (root.facade) {
-                        root.facade.redo()
-                    }
+        // Redo / Next Frame (Figma Btn/Redo 36x36 at 7,439 → hit 44x44 at y=435)
+        Button {
+            id: redoButton
+            x: (parent.width - width) / 2
+            y: 435
+            text: root.animationMode ? qsTr("⏭") : qsTr("↷")
+            enabled: root.animationMode ? (root.timelineFacade !== null) : (root.facade ? root.facade.canRedo : false)
+            implicitWidth: root.hitSize
+            implicitHeight: root.hitSize
+            hoverEnabled: true
+            scale: pressed ? AnimaTokens.motionPressScale : 1.0
+            Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
+            ToolTip.visible: hovered
+            ToolTip.delay: 400
+            ToolTip.text: root.animationMode ? qsTr("Next Frame") : qsTr("Redo (Ctrl+Shift+Z)")
+            Accessible.name: root.animationMode ? qsTr("Next Frame") : qsTr("Redo")
+            onClicked: {
+                if (root.animationMode && root.timelineFacade) {
+                    root.timelineFacade.nextFrame()
+                } else if (root.facade) {
+                    root.facade.redo()
                 }
-                background: Rectangle {
-                    radius: 12
-                    color: redoButton.pressed ? root.accentTintStrong : (redoButton.hovered ? AnimaTokens.borderHairline : "transparent")
+            }
+            background: Item {
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: root.visualSize
+                    height: root.visualSize
+                    radius: AnimaTokens.radiusButton
+                    color: redoButton.pressed ? root.accentTintStrong
+                         : redoButton.hovered ? AnimaTokens.borderHairline
+                         : "transparent"
                 }
-                contentItem: AnimaIcon {
+            }
+            contentItem: Item {
+                AnimaIcon {
+                    anchors.centerIn: parent
                     iconName: root.animationMode ? "next-frame" : "redo"
                     size: AnimaTokens.iconSize
                     fallbackText: redoButton.text
@@ -272,7 +328,7 @@ Item {
         border.width: 1
         border.color: root.colorHairline
         anchors.verticalCenter: chromePanel.verticalCenter
-        anchors.verticalCenterOffset: opacitySlider.pressed ? 68 : 74
+        anchors.verticalCenterOffset: opacitySlider.pressed ? 50 : 56
         anchors.left: root.alignRight ? undefined : chromePanel.right
         anchors.right: root.alignRight ? chromePanel.left : undefined
         anchors.margins: 12

@@ -25,6 +25,11 @@ Item {
     property bool showRim: true
     property bool showHighlight: true
     property color hairlineColor: AnimaTokens.borderHairline
+    //! Figma chrome elevation: DROP_SHADOW #00000052, offset (0,8), radius 24.
+    //! Popovers/drawers override these with the popover shadow tokens.
+    property color shadowColor: AnimaTokens.glassShadow
+    property real shadowRadius: AnimaTokens.glassShadowRadius
+    property real shadowOffsetY: AnimaTokens.glassShadowOffsetY
 
     implicitWidth: 100
     implicitHeight: 100
@@ -34,9 +39,10 @@ Item {
         visible: surface.showShadow
         source: panel
         shadowEnabled: true
-        shadowColor: AnimaTokens.glassShadow
-        shadowBlur: 0.6
-        shadowVerticalOffset: 5
+        shadowColor: surface.shadowColor
+        blurMax: AnimaTokens.shadowBlurMax
+        shadowBlur: Math.min(1.0, surface.shadowRadius / AnimaTokens.shadowBlurMax)
+        shadowVerticalOffset: surface.shadowOffsetY
         shadowHorizontalOffset: 0
     }
 

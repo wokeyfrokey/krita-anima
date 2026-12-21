@@ -15,9 +15,10 @@
     "cardHover": "#3E3E42",
     "trackBg": "#3A3A3C",
     "borderHairline": "#1FFFFFFF",
+    "borderSubtle": "#12FFFFFF",
     "innerHighlight": "#1FFFFFFF",
     "accentBlue": "#0A84FF",
-    "textPrimary": "#F2F2F7",
+    "textPrimary": "#FFFFFF",
     "textSecondary": "#ADEBEBF5",
     "handleResting": "#E5E5EA",
     "sliderFill": "#636366",
@@ -26,7 +27,8 @@
     "canvasWell": "#0F0F10",
     "surfaceCanvas": "#121214",
     "scrimShadow": "#88000000",
-    "glassShadow": "#73000000",
+    "glassShadow": "#52000000",
+    "popoverShadow": "#73000000",
     "semanticSuccess": "#3CCB7F",
     "danger": "#F06464"
   },
@@ -42,7 +44,12 @@
     "touchTargetMin": 44,
     "popoverClearance": 10,
     "iconSize": 20,
-    "iconGrid": 24
+    "iconGrid": 24,
+    "shadowBlurMax": 48,
+    "glassShadowRadius": 24,
+    "glassShadowOffsetY": 8,
+    "popoverShadowRadius": 40,
+    "popoverShadowOffsetY": 16
   },
   "radius": {
     "glass": 16,
@@ -82,12 +89,12 @@
       "safePadding": 2,
       "strokeWeight": 2,
       "defaultRender": 24,
-      "tintResting": "#F2F2F7",
+      "tintResting": "#FFFFFF",
       "tintActive": "#0A84FF",
       "tintDisabled": "#98989D"
     },
     "spacing": { "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "2xl": 32 },
-    "blur": { "chromeBackdrop": 16, "popoverBackdrop": 24 },
+    "blur": { "chromeBackdrop": 24, "popoverBackdrop": 32 },
     "typography": {
       "fontFamily": "system-ui, sans-serif",
       "badge": 11,

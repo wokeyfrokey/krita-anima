@@ -22,9 +22,10 @@ QtObject {
     readonly property color cardHover: "#3E3E42"
     readonly property color trackBg: "#3A3A3C"
     readonly property color borderHairline: "#1FFFFFFF"
+    readonly property color borderSubtle: "#12FFFFFF"
     readonly property color innerHighlight: "#1FFFFFFF"
     readonly property color accentBlue: "#0A84FF"
-    readonly property color textPrimary: "#F2F2F7"
+    readonly property color textPrimary: "#FFFFFF"
     readonly property color textSecondary: "#ADEBEBF5"
     readonly property color handleResting: "#E5E5EA"
     readonly property color sliderFill: "#636366"
@@ -33,7 +34,8 @@ QtObject {
     readonly property color canvasWell: "#0F0F10"
     readonly property color surfaceCanvas: "#121214"
     readonly property color scrimShadow: "#88000000"
-    readonly property color glassShadow: "#73000000"
+    readonly property color glassShadow: "#52000000"
+    readonly property color popoverShadow: "#73000000"
     readonly property color semanticSuccess: "#3CCB7F"
     readonly property color danger: "#F06464"
 
@@ -50,6 +52,11 @@ QtObject {
     readonly property int popoverClearance: 10
     readonly property int iconSize: 20
     readonly property int iconGrid: 24
+    readonly property int shadowBlurMax: 48
+    readonly property int glassShadowRadius: 24
+    readonly property int glassShadowOffsetY: 8
+    readonly property int popoverShadowRadius: 40
+    readonly property int popoverShadowOffsetY: 16
 
     // ---- radius ----
     readonly property int radiusGlass: 16

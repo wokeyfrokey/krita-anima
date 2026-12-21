@@ -7,8 +7,11 @@ import QtQuick.Layouts
 
 /**
  * Floating translucent TopBar for v2.0.0 3-Mode Studio (Tablet / Expanded mode).
- * Includes a frosted-glass Mode Switcher Pill (Illustration | Animation | Comic)
- * next to Gallery and morphs left/right clusters cleanly with zero document reload.
+ * Figma 02_Tablet / TopBar (node 1:283): 1148x46 glass bar inset 16px from the
+ * shell edges, y=14. Left cluster 5x 36x36 icon buttons at pitch 40 (x=11),
+ * centered Mode Switcher Pill (Draw | Anim | Comic) and right cluster
+ * (Brush | Smudge | Eraser | Layers + 28dp active-color dot at x=941).
+ * Each visual 36x36 button carries a 44x44 hit target (touchTargetMin).
  * Empty gap between clusters passes all events straight through to the canvas.
  *
  * PERFORMANCE DISCIPLINE: never set `layer.enabled: true` on this overlay or its
@@ -30,17 +33,30 @@ Item {
     property var comicDialogueModel: null
     property real uiScale: 1.0
 
+    // Figma 02_Tablet geometry (scaled at uiScale 1.0).
+    // Shell anchors this TopBar at topMargin 8; the bar itself sits 6dp lower
+    // so its glass surface lands at the Figma y=14.
+    readonly property int barTopGap: 6
+    readonly property int barInset: 16
+    readonly property int clusterMargin: 11
+    readonly property int visualSize: 36
+    readonly property int buttonPitch: 40
+    readonly property int hitSize: AnimaTokens.touchTargetMin
+    readonly property int modePillWidth: 210
+
     readonly property bool isNarrowTablet: width < 840
     //! Figma "Mode Switcher Pill" is a centered segmented PillTab control; below
     //! 720px it would collide with the edge clusters, so a compact dropdown pill
     //! lives inside the left row instead (narrow-tablet overflow protection).
+    readonly property bool modesEnabled: Boolean(studioModeFacade)
     readonly property bool useSegmentedModes: modesEnabled && width >= 720
-    readonly property int minTouch: Math.max(44, Math.round(48 * uiScale))
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
-    readonly property bool modesEnabled: studioModeFacade ? studioModeFacade.v2ModesEnabled : false
     readonly property string modeLabel: activeMode === 1 ? qsTr("Anim") : (activeMode === 2 ? qsTr("Comic") : qsTr("Draw"))
+    readonly property int leftSlotCount: 1
+        + (activeMode === 1 || activeMode === 2 ? 5 : 4)
+        + (modesEnabled && !useSegmentedModes ? 1 : 0)
+    readonly property int rightSlotCount: activeMode === 2 ? 7 : 5
     readonly property color colorSurfaceChrome: AnimaTokens.glassBg
-    readonly property color colorSurfacePopover: AnimaTokens.popoverBg
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorAccent: AnimaTokens.accentBlue
@@ -57,306 +73,342 @@ Item {
     opacity: isHidden ? 0.0 : 1.0
     enabled: !isHidden
     Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
-    implicitHeight: root.minTouch + 12
+    implicitHeight: root.barTopGap + AnimaTokens.topBarHeight
     height: implicitHeight
     layer.enabled: false // see PERFORMANCE DISCIPLINE above - do not enable
 
-    // Single edge-to-edge frosted bar (Apple-style: icons breathe directly on
-    // one glass surface instead of two boxed pill clusters). GlassSurface
-    // supplies the specular rim + ambient shadow, so no manual rim child.
+    // The 3-mode studio switcher is part of the Figma 02_Tablet TopBar; make
+    // sure a facade created with the legacy v2 gate still exposes the pill.
+    onStudioModeFacadeChanged: {
+        if (studioModeFacade && studioModeFacade.v2ModesEnabled === false) {
+            studioModeFacade.v2ModesEnabled = true
+        }
+    }
+    Component.onCompleted: {
+        if (studioModeFacade && studioModeFacade.v2ModesEnabled === false) {
+            studioModeFacade.v2ModesEnabled = true
+        }
+    }
+
+    // Floating glass bar: Figma x=16, y=14, w=1148, h=46, radius 16,
+    // surface-topbar #1c1c1ed8, chrome shadow #00000052 offset (0,8) r24.
     GlassSurface {
         id: glassBar
+        anchors.top: parent.top
+        anchors.topMargin: root.barTopGap
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
-        anchors.verticalCenter: parent.verticalCenter
-        height: Math.max(46, root.minTouch + 2)
-        cornerRadius: 20
+        anchors.leftMargin: root.barInset
+        anchors.rightMargin: root.barInset
+        height: AnimaTokens.topBarHeight
+        cornerRadius: AnimaTokens.radiusGlass
         surfaceColor: root.colorSurfaceChrome
     }
 
-    // Left cluster (transparent layout host on the glass bar)
-    Rectangle {
+    // Left cluster (Figma 1:284: x=11, y=5, 196x36 at 5 slots, pitch 40).
+    // Transparent layout host on the glass bar. Each 44x44 hit target centers
+    // its 36x36 Figma visual, so centres stay on 0/40/80/120/160.
+    Item {
         id: leftCluster
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: 12
-        height: root.minTouch + 8
-        radius: 16
-        color: "transparent"
-        implicitWidth: Math.min(leftRow.implicitWidth + 12, Math.max(140, modeSwitcher.visible
-                                                                     ? (root.width - modeSwitcher.implicitWidth) / 2 - 24
-                                                                     : root.width - rightCluster.width - 36))
-        width: implicitWidth
-        clip: true
+        anchors.left: glassBar.left
+        anchors.leftMargin: root.clusterMargin
+        anchors.verticalCenter: glassBar.verticalCenter
+        height: root.visualSize
+        implicitWidth: root.leftSlotCount * root.buttonPitch - 4
+        width: Math.max(0, Math.min(implicitWidth, root.useSegmentedModes
+            ? (glassBar.width - root.modePillWidth) / 2 - root.clusterMargin - 8
+            : glassBar.width - rightCluster.width - root.clusterMargin * 2 - 8))
 
         Flickable {
             anchors.fill: parent
-            anchors.leftMargin: 6
-            anchors.rightMargin: 6
+            anchors.leftMargin: -4
+            anchors.rightMargin: -4
+            anchors.topMargin: -4
+            anchors.bottomMargin: -4
             contentWidth: leftRow.implicitWidth
             contentHeight: height
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
-            RowLayout {
+            Row {
                 id: leftRow
                 height: parent.height
-                spacing: 2
+                spacing: -4
 
-            // Gallery
-            Button {
-                implicitHeight: root.minTouch
-                implicitWidth: Math.max(root.minTouch, galIcon.implicitWidth + (root.isNarrowTablet ? 10 : 16))
-                scale: pressed ? AnimaTokens.motionPressScale : 1.0
-                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
-                Accessible.name: qsTr("Gallery")
-                onClicked: if (root.facade) root.facade.requestGallery()
-                background: Rectangle { radius: 12; color: parent.pressed ? root.accentTint : "transparent" }
-                contentItem: AnimaIcon {
-                    id: galIcon
-                    iconName: "gallery"
-                    size: AnimaTokens.iconSize
-                    fallbackText: root.isNarrowTablet ? qsTr("⌂") : qsTr("Gallery")
-                    fallbackPixelSize: root.isNarrowTablet ? 17 : 13
-                    fallbackFontWeight: Font.Normal
-                    color: root.colorTextPrimary
-                }
-            }
-
-            // Compact Mode Switcher dropdown pill (narrow-tablet fallback only).
-            Button {
-                id: modePill
-                visible: root.modesEnabled && !root.useSegmentedModes
-                implicitHeight: 44
-                implicitWidth: Math.max(root.isNarrowTablet ? 64 : 76, modeLbl.implicitWidth + 18)
-                scale: pressed ? AnimaTokens.motionPressScale : 1.0
-                Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
-                Accessible.name: qsTr("Switch Studio Mode")
-                onClicked: modeMenu.open()
-                background: Rectangle {
-                    radius: 22
-                    color: parent.pressed ? root.accentTintStrong : root.accentTintSoft
-                    border.width: 1
-                    border.color: root.colorAccent
-                }
-                contentItem: Label {
-                    id: modeLbl
-                    text: root.modeLabel + " ▾"
-                    color: root.colorTextPrimary
-                    font.pixelSize: 12
-                    font.weight: Font.DemiBold
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-
-                Popup {
-                    id: modeMenu
-                    y: parent.height + 6
-                    width: 176
-                    padding: 6
-                    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-
-                    enter: Transition {
-                        ParallelAnimation {
-                            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutQuint }
-                            NumberAnimation { property: "scale"; from: 0.94; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutQuint }
+                // Gallery (Figma Btn/Gallery at cluster x=0)
+                Button {
+                    id: galleryButton
+                    implicitWidth: root.hitSize
+                    implicitHeight: root.hitSize
+                    hoverEnabled: true
+                    scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                    Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
+                    Accessible.name: qsTr("Gallery")
+                    onClicked: if (root.facade) root.facade.requestGallery()
+                    background: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: root.visualSize
+                            height: root.visualSize
+                            radius: AnimaTokens.radiusButton
+                            color: galleryButton.pressed ? root.accentTint
+                                 : galleryButton.hovered ? AnimaTokens.controlFill
+                                 : "transparent"
                         }
                     }
-                    exit: Transition {
-                        ParallelAnimation {
-                            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.InCubic }
-                            NumberAnimation { property: "scale"; from: 1.0; to: 0.94; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.InCubic }
+                    contentItem: Item {
+                        AnimaIcon {
+                            anchors.centerIn: parent
+                            iconName: "gallery"
+                            size: AnimaTokens.iconSize
+                            fallbackText: qsTr("⌂")
+                            fallbackPixelSize: 15
+                            fallbackFontWeight: Font.Normal
+                            color: root.colorTextPrimary
                         }
                     }
+                }
 
-                    background: GlassSurface { radius: 14 }
+                // Compact Mode Switcher dropdown pill (narrow-tablet fallback only).
+                Button {
+                    id: modePill
+                    visible: root.modesEnabled && !root.useSegmentedModes
+                    implicitHeight: root.hitSize
+                    implicitWidth: Math.max(64, modeLbl.implicitWidth + 20)
+                    scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                    Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
+                    Accessible.name: qsTr("Switch Studio Mode")
+                    onClicked: modeMenu.open()
+                    background: Rectangle {
+                        radius: 22
+                        color: parent.pressed ? root.accentTintStrong : root.accentTintSoft
+                        border.width: 1
+                        border.color: root.colorAccent
+                    }
+                    contentItem: Label {
+                        id: modeLbl
+                        text: root.modeLabel + " ▾"
+                        color: root.colorTextPrimary
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
 
-                    ColumnLayout {
-                        anchors.fill: parent
-                        spacing: 4
+                    Popup {
+                        id: modeMenu
+                        y: parent.height + 6
+                        width: 176
+                        padding: 6
+                        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-                        Repeater {
-                            model: [
-                                { id: 0, label: qsTr("Illustration") },
-                                { id: 1, label: qsTr("Animation") },
-                                { id: 2, label: qsTr("Comic") }
-                            ]
-                            delegate: Button {
-                                Layout.fillWidth: true
-                                implicitHeight: 44
-                                readonly property bool isCurr: root.activeMode === modelData.id
-                                onClicked: {
-                                    if (root.studioModeFacade) {
-                                        root.studioModeFacade.activeMode = modelData.id
+                        enter: Transition {
+                            ParallelAnimation {
+                                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutQuint }
+                                NumberAnimation { property: "scale"; from: 0.94; to: 1.0; duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutQuint }
+                            }
+                        }
+                        exit: Transition {
+                            ParallelAnimation {
+                                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.InCubic }
+                                NumberAnimation { property: "scale"; from: 1.0; to: 0.94; duration: AnimaTokens.motionPopoverExitMs; easing.type: Easing.InCubic }
+                            }
+                        }
+
+                        background: GlassSurface { radius: 14 }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            spacing: 4
+
+                            Repeater {
+                                model: [
+                                    { id: 0, label: qsTr("Illustration") },
+                                    { id: 1, label: qsTr("Animation") },
+                                    { id: 2, label: qsTr("Comic") }
+                                ]
+                                delegate: Button {
+                                    Layout.fillWidth: true
+                                    implicitHeight: 44
+                                    readonly property bool isCurr: root.activeMode === modelData.id
+                                    onClicked: {
+                                        if (root.studioModeFacade) {
+                                            root.studioModeFacade.activeMode = modelData.id
+                                        }
+                                        modeMenu.close()
                                     }
-                                    modeMenu.close()
+                                    background: Rectangle {
+                                        radius: 10
+                                        color: parent.isCurr ? root.accentTint : "transparent"
+                                    }
+                                    contentItem: Label {
+                                        text: modelData.label
+                                        color: parent.isCurr ? root.colorAccent : root.colorTextPrimary
+                                        font.pixelSize: 13
+                                        font.weight: parent.isCurr ? Font.DemiBold : Font.Normal
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 10
+                                    }
                                 }
-                                background: Rectangle {
-                                    radius: 10
-                                    color: parent.isCurr ? root.accentTint : "transparent"
-                                }
-                                contentItem: Label {
-                                    text: modelData.label
-                                    color: parent.isCurr ? root.colorAccent : root.colorTextPrimary
-                                    font.pixelSize: 13
-                                    font.weight: parent.isCurr ? Font.DemiBold : Font.Normal
-                                    verticalAlignment: Text.AlignVCenter
-                                    leftPadding: 10
+                            }
+                        }
+                    }
+                }
+
+                // Mode-aware middle-left actions (Figma Draw: Actions, Adjustments,
+                // Selection, Transform — 4 icon buttons after Gallery).
+                Repeater {
+                    model: root.activeMode === 1
+                           ? [
+                               { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act"), icon: "actions" },
+                               { id: "onion",       label: qsTr("Onion"),   shortLbl: qsTr("Onn"), icon: "onion-skin" },
+                               { id: "tool_opts",   label: qsTr("Options"), shortLbl: qsTr("Opt"), icon: "tool-options" },
+                               { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel"), icon: "select" },
+                               { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm"), icon: "transform" }
+                             ]
+                           : (root.activeMode === 2
+                              ? [
+                                  { id: "actions",   label: qsTr("Actions"), shortLbl: qsTr("Act"), icon: "actions" },
+                                  { id: "panels",    label: qsTr("Panels"),  shortLbl: qsTr("Pnl"), icon: "panel-cut" },
+                                  { id: "tool_opts", label: qsTr("Options"), shortLbl: qsTr("Opt"), icon: "tool-options" },
+                                  { id: "selection", label: qsTr("Select"),  shortLbl: qsTr("Sel"), icon: "select" },
+                                  { id: "transform", label: qsTr("Xform"),   shortLbl: qsTr("Xfm"), icon: "transform" }
+                                ]
+                              : [
+                                  { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act"), icon: "actions" },
+                                  { id: "adjustments", label: qsTr("Adjust"),  shortLbl: qsTr("Adj"), icon: "adjustments" },
+                                  { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel"), icon: "select" },
+                                  { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm"), icon: "transform" }
+                                ])
+                    delegate: Button {
+                        id: actBtn
+                        readonly property bool isActive:
+                            (modelData.id === "panels" && Boolean(root.comicFacade && root.comicFacade.activeComicTool === "panel_cut"))
+                            || (modelData.id === "onion" && Boolean(root.timelineFacade && root.timelineFacade.onionSkinOpen))
+                            || (modelData.id === "tool_opts" && Boolean(root.toolOptionsFacade && root.toolOptionsFacade.popoverOpen))
+                        implicitWidth: root.hitSize
+                        implicitHeight: root.hitSize
+                        hoverEnabled: true
+                        scale: pressed ? AnimaTokens.motionPressScale : 1.0
+                        Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
+                        Accessible.name: modelData.label
+                        onClicked: {
+                            if (modelData.id === "actions" && root.facade) root.facade.toggleActions()
+                            else if (modelData.id === "adjustments" && root.facade) root.facade.toggleAdjustments()
+                            else if (modelData.id === "onion" && root.timelineFacade) root.timelineFacade.toggleOnionSkinPopover()
+                            else if (modelData.id === "panels" && root.comicFacade) root.comicFacade.selectTool("panel_cut")
+                            else if (modelData.id === "tool_opts" && root.toolOptionsFacade) root.toolOptionsFacade.popoverOpen = !root.toolOptionsFacade.popoverOpen
+                            else if (modelData.id === "selection" && root.facade) root.facade.toggleSelection()
+                            else if (modelData.id === "transform" && root.facade) root.facade.toggleTransform()
+                        }
+                        background: Item {
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: root.visualSize
+                                height: root.visualSize
+                                radius: AnimaTokens.radiusButton
+                                color: actBtn.isActive ? root.accentTint
+                                     : actBtn.pressed ? root.accentTintStrong
+                                     : actBtn.hovered ? AnimaTokens.controlFill
+                                     : "transparent"
+                            }
+                        }
+                        contentItem: Item {
+                            AnimaIcon {
+                                anchors.centerIn: parent
+                                iconName: modelData.icon
+                                size: AnimaTokens.iconSize
+                                fallbackText: modelData.shortLbl
+                                fallbackPixelSize: 11
+                                fallbackFontWeight: Font.Medium
+                                color: actBtn.isActive ? root.colorAccent : root.colorTextPrimary
+                                // Active-tool tint cross-fades smoothly (110ms token).
+                                Behavior on color {
+                                    ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
                                 }
                             }
                         }
                     }
                 }
             }
+        }
+    }
 
-            // Brush preset chip (Batch 15): opens the Brush Library popover.
-            Button {
-                Layout.preferredWidth: Math.min(160, Math.max(96, brushChipLbl.implicitWidth + 44))
-                implicitHeight: 44
-                Accessible.name: qsTr("Brush Library")
-                onClicked: if (root.brushModel) root.brushModel.popoverOpen = true
-                background: Rectangle {
-                    radius: 22
-                    color: root.brushModel && root.brushModel.popoverOpen
-                           ? root.accentTintSoft : root.colorSurfacePopover
-                    border.width: 1
-                    border.color: root.colorHairline
-                }
-                contentItem: RowLayout {
-                    spacing: 5
-                    AnimaIcon {
-                        iconName: "brush-library"
-                        size: AnimaTokens.iconSize
-                        fallbackText: qsTr("🖌")
-                        fallbackPixelSize: 13
-                        color: root.colorTextPrimary
-                    }
-                    Label {
-                        id: brushChipLbl
-                        text: root.brushModel && root.brushModel.activePresetId
-                              ? root.brushModel.activePresetId : qsTr("Brush")
-                        color: root.colorTextPrimary
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                    }
-                }
-            }
+    // Frosted-glass Mode Switcher Pill (Figma 1:315 — centered 210x33, three
+    // PillTab pills 58/66/76 x 27 at x=3/63/131, y=3, 2dp gap). Reuses the
+    // PillButton (PillTab) primitive; each tab keeps a >= 44dp hit box while
+    // the visible pill is 27dp tall.
+    Item {
+        id: modeSwitcher
+        visible: root.useSegmentedModes
+        anchors.horizontalCenter: glassBar.horizontalCenter
+        anchors.verticalCenter: glassBar.verticalCenter
+        width: root.modePillWidth
+        height: 33
 
-            // Mode-aware middle-left actions
+        Row {
+            anchors.centerIn: parent
+            spacing: 2
+
             Repeater {
-                model: root.activeMode === 1
-                       ? [
-                           { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act"), icon: "actions" },
-                           { id: "onion",       label: qsTr("Onion"),   shortLbl: qsTr("Onn"), icon: "onion-skin" },
-                           { id: "tool_opts",   label: qsTr("Options"), shortLbl: qsTr("Opt"), icon: "tool-options" },
-                           { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel"), icon: "select" },
-                           { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm"), icon: "transform" }
-                         ]
-                       : (root.activeMode === 2
-                          ? [
-                              { id: "actions",   label: qsTr("Actions"), shortLbl: qsTr("Act"), icon: "actions" },
-                              { id: "panels",    label: qsTr("Panels"),  shortLbl: qsTr("Pnl"), icon: "panel-cut" },
-                              { id: "tool_opts", label: qsTr("Options"), shortLbl: qsTr("Opt"), icon: "tool-options" },
-                              { id: "selection", label: qsTr("Select"),  shortLbl: qsTr("Sel"), icon: "select" },
-                              { id: "transform", label: qsTr("Xform"),   shortLbl: qsTr("Xfm"), icon: "transform" }
-                            ]
-                          : [
-                              { id: "actions",     label: qsTr("Actions"), shortLbl: qsTr("Act"), icon: "actions" },
-                              { id: "adjustments", label: qsTr("Adjust"),  shortLbl: qsTr("Adj"), icon: "adjustments" },
-                              { id: "tool_opts",   label: qsTr("Options"), shortLbl: qsTr("Opt"), icon: "tool-options" },
-                              { id: "selection",   label: qsTr("Select"),  shortLbl: qsTr("Sel"), icon: "select" },
-                              { id: "transform",   label: qsTr("Xform"),   shortLbl: qsTr("Xfm"), icon: "transform" }
-                            ])
-                delegate: Button {
-                    readonly property bool isActive:
-                        (modelData.id === "panels" && Boolean(root.comicFacade && root.comicFacade.activeComicTool === "panel_cut"))
-                        || (modelData.id === "onion" && Boolean(root.timelineFacade && root.timelineFacade.onionSkinOpen))
-                        || (modelData.id === "tool_opts" && Boolean(root.toolOptionsFacade && root.toolOptionsFacade.popoverOpen))
-                    implicitHeight: root.minTouch
-                    implicitWidth: Math.max(root.minTouch, actIcon.implicitWidth + (root.isNarrowTablet ? 8 : 14))
-                    scale: pressed ? AnimaTokens.motionPressScale : 1.0
-                    Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
-                    Accessible.name: modelData.label
+                model: [
+                    { id: 0, label: qsTr("Draw"), name: qsTr("Illustration Mode"), tabWidth: 58 },
+                    { id: 1, label: qsTr("Anim"), name: qsTr("Animation Mode"), tabWidth: 66 },
+                    { id: 2, label: qsTr("Comic"), name: qsTr("Comic Mode"), tabWidth: 76 }
+                ]
+                delegate: PillButton {
+                    id: tabBtn
+                    text: modelData.label
+                    compact: true
+                    active: root.activeMode === modelData.id
+                    implicitWidth: modelData.tabWidth
+                    implicitHeight: root.hitSize
+                    Accessible.name: modelData.name
                     onClicked: {
-                        if (modelData.id === "actions" && root.facade) root.facade.toggleActions()
-                        else if (modelData.id === "adjustments" && root.facade) root.facade.toggleAdjustments()
-                        else if (modelData.id === "onion" && root.timelineFacade) root.timelineFacade.toggleOnionSkinPopover()
-                        else if (modelData.id === "panels" && root.comicFacade) root.comicFacade.selectTool("panel_cut")
-                        else if (modelData.id === "tool_opts" && root.toolOptionsFacade) root.toolOptionsFacade.popoverOpen = !root.toolOptionsFacade.popoverOpen
-                        else if (modelData.id === "selection" && root.facade) root.facade.toggleSelection()
-                        else if (modelData.id === "transform" && root.facade) root.facade.toggleTransform()
+                        if (root.studioModeFacade) {
+                            root.studioModeFacade.activeMode = modelData.id
+                        }
                     }
-                    background: Rectangle {
-                        radius: 12
-                        color: parent.isActive ? root.accentTint : (parent.pressed ? root.accentTint : "transparent")
+                    background: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: tabBtn.width
+                            height: 27
+                            radius: AnimaTokens.radiusPill
+                            color: tabBtn.active ? root.colorAccent
+                                 : tabBtn.pressed ? AnimaTokens.controlFillStrong
+                                 : AnimaTokens.controlFill
+                            border.width: tabBtn.active ? 0 : 1
+                            border.color: AnimaTokens.borderHairline
+                        }
                     }
-                    contentItem: AnimaIcon {
-                        id: actIcon
-                        iconName: modelData.icon
-                        size: AnimaTokens.iconSize
-                        fallbackText: root.isNarrowTablet ? modelData.shortLbl : modelData.label
-                        fallbackPixelSize: root.isNarrowTablet ? 11 : 13
-                        fallbackFontWeight: Font.Normal
-                        color: parent.isActive ? root.colorAccent : root.colorTextPrimary
-                        // Active-tool tint cross-fades smoothly (110ms token).
-                        Behavior on color {
-                            ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+                    contentItem: Item {
+                        Text {
+                            anchors.centerIn: parent
+                            text: tabBtn.text
+                            color: tabBtn.active ? root.colorTextPrimary : AnimaTokens.textSecondary
+                            font.pixelSize: 13
+                            font.weight: tabBtn.active ? Font.DemiBold : Font.Medium
                         }
                     }
                 }
             }
         }
-        }
     }
 
-    // Frosted-glass Mode Switcher Pill (Figma 1:315 — centered segmented PillTab
-    // control, Draw | Anim | Comic). Reuses the PillButton (PillTab) primitive;
-    // each tab keeps a >= 44dp hit box, active tab = solid accent.
-    Row {
-        id: modeSwitcher
-        visible: root.useSegmentedModes
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
-
-        Repeater {
-            model: [
-                { id: 0, label: qsTr("Draw"), name: qsTr("Illustration Mode") },
-                { id: 1, label: qsTr("Anim"), name: qsTr("Animation Mode") },
-                { id: 2, label: qsTr("Comic"), name: qsTr("Comic Mode") }
-            ]
-            delegate: PillButton {
-                text: modelData.label
-                compact: true
-                active: root.activeMode === modelData.id
-                Accessible.name: modelData.name
-                onClicked: {
-                    if (root.studioModeFacade) {
-                        root.studioModeFacade.activeMode = modelData.id
-                    }
-                }
-            }
-        }
-    }
-
-    // Right cluster (mode-aware)
-    Rectangle {
+    // Right cluster (Figma 1:322: x=941, y=5, 196x36 — 4 icon buttons at
+    // 0/40/80/120 + Color Dot Slot at 160; dot 28x28 at 4,4).
+    Item {
         id: rightCluster
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.rightMargin: 12
-        height: root.minTouch + 8
-        radius: 16
-        color: "transparent"
-        implicitWidth: rightRow.implicitWidth + 16
-        width: implicitWidth
+        anchors.right: glassBar.right
+        anchors.rightMargin: root.clusterMargin
+        anchors.verticalCenter: glassBar.verticalCenter
+        height: root.visualSize
+        width: root.rightSlotCount * root.buttonPitch - 4
 
-        RowLayout {
-            id: rightRow
+        Row {
             anchors.centerIn: parent
-            spacing: 4
+            spacing: -4
 
             Repeater {
                 model: root.activeMode === 1
@@ -377,13 +429,14 @@ Item {
                               { id: "eraser", text: qsTr("E"), name: qsTr("Eraser"), icon: "eraser", isAction: false }
                             ])
                 delegate: Button {
+                    id: toolBtn
                     readonly property bool active: modelData.isAction
                         ? false
                         : (modelData.id === "balloon"
                            ? Boolean(root.comicFacade && root.comicFacade.activeComicTool === "text_balloon")
                            : Boolean(root.facade && root.facade.activeTool === modelData.id))
-                    implicitWidth: root.minTouch
-                    implicitHeight: root.minTouch
+                    implicitWidth: root.hitSize
+                    implicitHeight: root.hitSize
                     hoverEnabled: true
                     scale: pressed ? AnimaTokens.motionPressScale : 1.0
                     Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
@@ -405,31 +458,43 @@ Item {
                             root.facade.activateTool(modelData.id)
                         }
                     }
-                    background: Rectangle {
-                        radius: 12
-                        color: parent.active
-                               ? root.accentTint
-                               : (parent.pressed ? AnimaTokens.borderHairline : (parent.hovered ? AnimaTokens.borderHairline : (modelData.isAction ? AnimaTokens.borderHairline : "transparent")))
-                        border.width: modelData.isAction ? 1 : 0
-                        border.color: root.colorHairline
+                    background: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: root.visualSize
+                            height: root.visualSize
+                            radius: AnimaTokens.radiusButton
+                            color: toolBtn.active ? root.accentTint
+                                 : toolBtn.pressed ? root.accentTintStrong
+                                 : (modelData.isAction || toolBtn.hovered) ? AnimaTokens.controlFill
+                                 : "transparent"
+                            border.width: modelData.isAction ? 1 : 0
+                            border.color: root.colorHairline
+                        }
                     }
-                    contentItem: AnimaIcon {
-                        iconName: modelData.icon
-                        size: AnimaTokens.iconSize
-                        fallbackText: modelData.text
-                        fallbackPixelSize: modelData.text.length > 1 ? 12 : 14
-                        color: parent.active ? root.colorAccent : root.colorTextPrimary
-                        // Active-tool tint cross-fades smoothly (110ms token).
-                        Behavior on color {
-                            ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+                    contentItem: Item {
+                        AnimaIcon {
+                            anchors.centerIn: parent
+                            iconName: modelData.icon
+                            size: AnimaTokens.iconSize
+                            fallbackText: modelData.text
+                            fallbackPixelSize: modelData.text.length > 1 ? 11 : 14
+                            fallbackFontWeight: Font.Medium
+                            color: toolBtn.active ? root.colorAccent : root.colorTextPrimary
+                            // Active-tool tint cross-fades smoothly (110ms token).
+                            Behavior on color {
+                                ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
+                            }
                         }
                     }
                 }
             }
 
+            // Layers (Figma Btn/Layers at cluster x=120)
             Button {
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
+                id: layersButton
+                implicitWidth: root.hitSize
+                implicitHeight: root.hitSize
                 hoverEnabled: true
                 scale: pressed ? AnimaTokens.motionPressScale : 1.0
                 Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
@@ -438,15 +503,36 @@ Item {
                 ToolTip.text: qsTr("Layers")
                 Accessible.name: qsTr("Layers")
                 onClicked: if (root.facade) root.facade.toggleLayers()
-                background: Rectangle { radius: 12; color: parent.pressed ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent") }
-                contentItem: AnimaIcon { iconName: "layers"; size: AnimaTokens.iconSize; fallbackText: qsTr("L"); fallbackPixelSize: 15; color: root.colorTextPrimary }
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: root.visualSize
+                        height: root.visualSize
+                        radius: AnimaTokens.radiusButton
+                        color: layersButton.pressed ? root.accentTintStrong
+                             : layersButton.hovered ? AnimaTokens.controlFill
+                             : "transparent"
+                    }
+                }
+                contentItem: Item {
+                    AnimaIcon {
+                        anchors.centerIn: parent
+                        iconName: "layers"
+                        size: AnimaTokens.iconSize
+                        fallbackText: qsTr("L")
+                        fallbackPixelSize: 15
+                        fallbackFontWeight: Font.Medium
+                        color: root.colorTextPrimary
+                    }
+                }
             }
 
             // Comic Mode drawer triggers (Batch 16)
             Button {
+                id: comicPagesButton
                 visible: root.activeMode === 2
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
+                implicitWidth: root.hitSize
+                implicitHeight: root.hitSize
                 hoverEnabled: true
                 scale: pressed ? AnimaTokens.motionPressScale : 1.0
                 Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
@@ -455,18 +541,36 @@ Item {
                 ToolTip.text: qsTr("Pages")
                 Accessible.name: qsTr("Pages")
                 onClicked: if (root.comicPagesModel) root.comicPagesModel.drawerOpen = !root.comicPagesModel.drawerOpen
-                background: Rectangle {
-                    radius: 12
-                    color: root.comicPagesModel && root.comicPagesModel.drawerOpen
-                           ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent")
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: root.visualSize
+                        height: root.visualSize
+                        radius: AnimaTokens.radiusButton
+                        color: root.comicPagesModel && root.comicPagesModel.drawerOpen
+                               ? root.accentTint
+                               : (comicPagesButton.pressed ? root.accentTintStrong
+                                  : comicPagesButton.hovered ? AnimaTokens.controlFill : "transparent")
+                    }
                 }
-                contentItem: AnimaIcon { iconName: "gallery"; size: AnimaTokens.iconSize; fallbackText: qsTr("P"); fallbackPixelSize: 15; color: root.colorTextPrimary }
+                contentItem: Item {
+                    AnimaIcon {
+                        anchors.centerIn: parent
+                        iconName: "gallery"
+                        size: AnimaTokens.iconSize
+                        fallbackText: qsTr("P")
+                        fallbackPixelSize: 15
+                        fallbackFontWeight: Font.Medium
+                        color: root.colorTextPrimary
+                    }
+                }
             }
 
             Button {
+                id: comicDialogueButton
                 visible: root.activeMode === 2
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
+                implicitWidth: root.hitSize
+                implicitHeight: root.hitSize
                 hoverEnabled: true
                 scale: pressed ? AnimaTokens.motionPressScale : 1.0
                 Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
@@ -475,17 +579,37 @@ Item {
                 ToolTip.text: qsTr("Dialogue")
                 Accessible.name: qsTr("Dialogue")
                 onClicked: if (root.comicDialogueModel) root.comicDialogueModel.drawerOpen = !root.comicDialogueModel.drawerOpen
-                background: Rectangle {
-                    radius: 12
-                    color: root.comicDialogueModel && root.comicDialogueModel.drawerOpen
-                           ? root.accentTint : (parent.hovered ? AnimaTokens.borderHairline : "transparent")
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: root.visualSize
+                        height: root.visualSize
+                        radius: AnimaTokens.radiusButton
+                        color: root.comicDialogueModel && root.comicDialogueModel.drawerOpen
+                               ? root.accentTint
+                               : (comicDialogueButton.pressed ? root.accentTintStrong
+                                  : comicDialogueButton.hovered ? AnimaTokens.controlFill : "transparent")
+                    }
                 }
-                contentItem: AnimaIcon { iconName: "balloon"; size: AnimaTokens.iconSize; fallbackText: qsTr("D"); fallbackPixelSize: 15; color: root.colorTextPrimary }
+                contentItem: Item {
+                    AnimaIcon {
+                        anchors.centerIn: parent
+                        iconName: "balloon"
+                        size: AnimaTokens.iconSize
+                        fallbackText: qsTr("D")
+                        fallbackPixelSize: 15
+                        fallbackFontWeight: Font.Medium
+                        color: root.colorTextPrimary
+                    }
+                }
             }
 
+            // Active Color Dot (Figma Color Dot Slot at cluster x=160: 28dp dot
+            // centered in the 36dp visual slot).
             Button {
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
+                id: colorButton
+                implicitWidth: root.hitSize
+                implicitHeight: root.hitSize
                 hoverEnabled: true
                 scale: pressed ? AnimaTokens.motionPressScale : 1.0
                 Behavior on scale { SpringAnimation { spring: AnimaTokens.motionSpringStiffness; damping: AnimaTokens.motionSpringDamping; epsilon: 0.001 } }
@@ -494,7 +618,17 @@ Item {
                 ToolTip.text: qsTr("Active Color")
                 Accessible.name: qsTr("Active Color")
                 onClicked: if (root.facade) root.facade.toggleColor()
-                background: Rectangle { radius: 12; color: parent.hovered ? AnimaTokens.borderHairline : "transparent" }
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: root.visualSize
+                        height: root.visualSize
+                        radius: AnimaTokens.radiusButton
+                        color: colorButton.pressed ? root.accentTintStrong
+                             : colorButton.hovered ? AnimaTokens.controlFill
+                             : "transparent"
+                    }
+                }
                 contentItem: Item {
                     Rectangle {
                         anchors.centerIn: parent
