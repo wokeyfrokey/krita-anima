@@ -12,6 +12,12 @@
 #include "KisView.h"
 #include "KisViewManager.h"
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QQuickItem>
+
+#include "AnimaShellOverlay.h"
+#endif
+
 namespace {
 /// Mirrors AnimaFeatureFlags::kDefaultEnableAnimaShell; the QML singleton
 /// remains the UI-side source of truth, this key only allows host-side opt-out.
@@ -36,6 +42,10 @@ AnimaHostController::AnimaHostController(KisMainWindow *window, QObject *parent)
     // owns the facade graph. Facades registered before this point are drained.
     s_active = this;
     drainPendingFacades();
+
+    // Initial mount pass once the event loop exists (covers a restored session
+    // where a view is already active at construction time).
+    QMetaObject::invokeMethod(this, "rebindActiveView", Qt::QueuedConnection);
 }
 
 AnimaHostController::~AnimaHostController()
@@ -117,6 +127,8 @@ void AnimaHostController::drainPendingFacades()
 
 void AnimaHostController::rebindActiveView()
 {
+    syncShellMount();
+
     KisView *view = currentView();
     if (!view) {
         return;
@@ -157,4 +169,43 @@ void AnimaHostController::invokeAttachView(QObject *facade, KisView *view)
     QMetaObject::invokeMethod(facade, "attachView",
                               Qt::DirectConnection,
                               Q_ARG(QObject *, view));
+}
+
+void AnimaHostController::syncShellMount()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    KisView *view = currentView();
+
+    // No active document view (start screen / all documents closed): drop the
+    // shell so it never overlays the Krita welcome page.
+    if (!view) {
+        if (m_overlay) {
+            m_overlay->hide();
+        }
+        return;
+    }
+
+    if (!m_overlay && !m_shellMountFailed) {
+        auto *overlay = new AnimaShellOverlay(view);
+        if (!overlay->hasShell()) {
+            // QML binding failed to load; do not thrash-create per view change.
+            qWarning() << "AnimaHostController: shell overlay failed to load; "
+                          "disabling live mount for this session.";
+            overlay->deleteLater();
+            m_shellMountFailed = true;
+            return;
+        }
+        m_overlay = overlay;
+        // Publish the root so attachShellRoot() can drive whole-tree discovery.
+        attachShellRoot(m_overlay->rootObject());
+    }
+
+    if (m_overlay) {
+        m_overlay->attachToHost(view);
+        // Facades self-register during Component.onCompleted of the freshly
+        // created shell; drain guarantees they attach even if registration
+        // raced ahead of the first rebind pass.
+        drainPendingFacades();
+    }
+#endif
 }

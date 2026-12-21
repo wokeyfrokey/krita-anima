@@ -13,6 +13,7 @@
 
 class KisMainWindow;
 class KisView;
+class AnimaShellOverlay;
 
 /**
  * @brief Header-free host bridge between the krita-anima QML shell facades
@@ -92,10 +93,21 @@ private:
     KisView *currentView() const;
     static void invokeAttachView(QObject *facade, KisView *view);
     void drainPendingFacades();
+    /**
+     * @brief Qt 6 only: ensures the AnimaCanvasShell overlay is mounted on the
+     * active @c KisView (created once per controller, re-hosted on view
+     * changes, hidden when no view is open).
+     */
+    void syncShellMount();
 
     QPointer<KisMainWindow> m_window;
     QPointer<QObject> m_shellRoot;
     QList<QPointer<QObject>> m_facades;
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QPointer<AnimaShellOverlay> m_overlay;
+    bool m_shellMountFailed = false;
+#endif
 
     /// Facades created before any shell host existed (self-registration queue).
     static QPointer<AnimaHostController> s_active;

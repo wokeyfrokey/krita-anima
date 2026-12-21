@@ -462,6 +462,8 @@ set(kritaui_LIB_SRCS
     KisUndoActionsUpdateManager.cpp
     AnimaHostController.cpp
     AnimaHostController.h
+    AnimaShellOverlay.cpp
+    AnimaShellOverlay.h
     KisView.cpp
     KisCanvasWindow.cpp
     KisImportExportErrorCode.cpp
@@ -801,6 +803,9 @@ if (QT_MAJOR_VERSION STREQUAL "6")
         PRIVATE
             Qt6::OpenGLWidgets
             Qt6::SvgWidgets
+            Qt6::QuickWidgets
+            Qt6::Qml
+            Qt6::Quick
             KF6::ColorScheme
     )
 
