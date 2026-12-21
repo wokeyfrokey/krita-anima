@@ -35,7 +35,7 @@ Popup {
     height: isCompact ? Math.min(420, parent ? parent.height * 0.6 : 400) : 380
     x: isCompact ? 0 : 120
     y: isCompact ? (parent ? parent.height - height : 0) : 64
-    padding: 12
+    padding: 15
 
     onClosed: {
         if (root.toolOptionsFacade && root.toolOptionsFacade.popoverOpen) {
@@ -56,11 +56,19 @@ Popup {
         }
     }
 
-    background: GlassSurface { radius: 18 }
+    // Figma "Glass / Popover & Drawer": surface-popover #242426f0, corner 16,
+    // blur 32 + shadow #00000073 offset (0,16) radius 40.
+    background: GlassSurface {
+        cornerRadius: AnimaTokens.radiusPopover
+        surfaceColor: root.colorSurfacePopover
+        shadowColor: AnimaTokens.popoverShadow
+        shadowRadius: AnimaTokens.popoverShadowRadius
+        shadowOffsetY: AnimaTokens.popoverShadowOffsetY
+    }
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 10
+        spacing: 12
 
         // Compact phone swipe-down dismiss handle
         Rectangle {
@@ -90,7 +98,7 @@ Popup {
             Label {
                 text: root.toolOptionsFacade ? root.toolOptionsFacade.activeToolTitle : qsTr("Tool Options")
                 color: root.colorTextPrimary
-                font.pixelSize: 16
+                font.pixelSize: 15
                 font.weight: Font.DemiBold
                 Layout.fillWidth: true
             }

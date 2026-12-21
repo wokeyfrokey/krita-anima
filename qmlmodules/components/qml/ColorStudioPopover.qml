@@ -7,8 +7,12 @@ import QtQuick.Layouts
 
 /**
  * Tabbed transient Color Studio popover for Phase 4 (Disc, Square, Harmony, Palettes).
- * Supports detachable mini-palette in expanded (tablet/desktop) mode and
- * swipe-down bottom sheet layout in compact (phone) mode.
+ * Figma 02_Tablet / ColorStudioPopover (node 1:500): 300x368 glass popover,
+ * 15dp inset, header (15dp SemiBold title + actions), PillTab strip (27dp
+ * visual, 44dp hit), 160dp Color Disc, 31dp Hex Readout row and a 40dp
+ * "Detach Mini-Palette" toggle row. Supports detachable mini-palette in
+ * expanded (tablet/desktop) mode and swipe-down bottom sheet layout in
+ * compact (phone) mode.
  */
 Item {
     id: root
@@ -30,6 +34,12 @@ Item {
     //! no literal hex is introduced (translucent-accent values are shared with
     //! out-of-scope files and cannot be minted as canonical tokens).
     readonly property color accentTint: Qt.rgba(colorAccent.r, colorAccent.g, colorAccent.b, 0.22)
+    //! Figma "Hex Readout": foreground color as canonical #RRGGBB string.
+    readonly property string foregroundHex: {
+        if (!colorFacade)
+            return ""
+        return colorFacade.foregroundColor.toString().toUpperCase()
+    }
 
     Popup {
         id: studioPopup
@@ -37,11 +47,12 @@ Item {
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        // Figma ColorStudioPopover: 300x368.
         width: root.isCompact ? root.width : 300
-        height: root.isCompact ? Math.min(520, root.height * 0.72) : 432
+        height: root.isCompact ? Math.min(520, root.height * 0.72) : 368
         x: root.isCompact ? 0 : root.width - width - 16
         y: root.isCompact ? root.height - height : 64
-        padding: 12
+        padding: 15
 
         onClosed: {
             if (root.colorFacade && root.colorFacade.popoverOpen) {
@@ -62,11 +73,19 @@ Item {
             }
         }
 
-        background: GlassSurface { radius: 18 }
+        // Figma "Glass / Popover & Drawer": surface-popover #242426f0, corner
+        // 16, blur 32 + shadow #00000073 offset (0,16) radius 40.
+        background: GlassSurface {
+            cornerRadius: AnimaTokens.radiusPopover
+            surfaceColor: root.colorSurfacePopover
+            shadowColor: AnimaTokens.popoverShadow
+            shadowRadius: AnimaTokens.popoverShadowRadius
+            shadowOffsetY: AnimaTokens.popoverShadowOffsetY
+        }
 
         ColumnLayout {
             anchors.fill: parent
-            spacing: 10
+            spacing: 12
 
             // Compact phone swipe-down drag handle
             Rectangle {
@@ -90,155 +109,165 @@ Item {
                 }
             }
 
-            RowLayout {
+            // Figma "Popover Header": 18dp visual row, title left, actions right.
+            Item {
                 Layout.fillWidth: true
-                spacing: 8
-
-                // Foreground / Background swap chip
-                Button {
-                    implicitWidth: root.minTouch
-                    implicitHeight: root.minTouch
-                    Accessible.name: qsTr("Swap Colors")
-                    onClicked: {
-                        if (root.colorFacade) {
-                            root.colorFacade.swapColors()
-                        }
-                    }
-                    background: Rectangle {
-                        radius: 10
-                        color: root.colorSurfaceCard
-                        border.width: 1
-                        border.color: root.colorHairline
-                    }
-                    contentItem: Item {
-                        Rectangle {
-                            width: 18
-                            height: 18
-                            radius: 9
-                            x: 16
-                            y: 16
-                            color: root.colorFacade ? root.colorFacade.backgroundColor : AnimaTokens.textPrimary
-                            border.width: 1
-                            border.color: root.colorHairline
-                        }
-                        Rectangle {
-                            width: 20
-                            height: 20
-                            radius: 10
-                            x: 8
-                            y: 8
-                            color: root.colorFacade ? root.colorFacade.foregroundColor : root.colorAccent
-                            border.width: 1.5
-                            border.color: AnimaTokens.textPrimary
-                        }
-                    }
-                }
+                Layout.preferredHeight: 18
 
                 Label {
-                    text: qsTr("Color")
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Color Studio")
                     color: root.colorTextPrimary
-                    font.pixelSize: 16
+                    font.pixelSize: 15
                     font.weight: Font.DemiBold
-                    Layout.fillWidth: true
                 }
 
-                Button {
-                    visible: !root.isCompact
-                    text: (root.colorFacade && root.colorFacade.miniPaletteDetached) ? qsTr("Docked") : qsTr("Detach")
-                    implicitHeight: root.minTouch
-                    onClicked: {
-                        if (root.colorFacade) {
-                            root.colorFacade.miniPaletteDetached = !root.colorFacade.miniPaletteDetached
-                        }
-                    }
-                    background: Rectangle {
-                        radius: 10
-                        color: (root.colorFacade && root.colorFacade.miniPaletteDetached) ? root.accentTint : root.colorSurfaceCard
-                        border.width: 1
-                        border.color: root.colorHairline
-                    }
-                    contentItem: Label {
-                        text: parent.text
-                        color: root.colorTextPrimary
-                        font.pixelSize: 12
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        leftPadding: 10
-                        rightPadding: 10
-                    }
-                }
+                RowLayout {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 0
 
-                Button {
-                    text: qsTr("×")
-                    implicitWidth: root.minTouch
-                    implicitHeight: root.minTouch
-                    Accessible.name: qsTr("Close Color Studio")
-                    onClicked: studioPopup.close()
-                    background: Rectangle {
-                        radius: 10
-                        color: parent.pressed ? AnimaTokens.controlFillStrong : "transparent"
-                    }
-                    contentItem: Label {
-                        text: parent.text
-                        color: root.colorTextPrimary
-                        font.pixelSize: 18
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                }
-            }
-
-            // Tab bar: Disc | Square | Harmony | Palettes
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 4
-
-                Repeater {
-                    model: root.tabs
-                    delegate: Button {
-                        Layout.fillWidth: true
+                    // Foreground / Background swap chip (44dp hit, 36dp visual).
+                    Button {
+                        implicitWidth: root.minTouch
                         implicitHeight: root.minTouch
-                        readonly property bool active: root.colorFacade ? root.colorFacade.activeTab === modelData : modelData === "Disc"
+                        padding: 0
+                        hoverEnabled: true
+                        Accessible.name: qsTr("Swap Colors")
                         onClicked: {
                             if (root.colorFacade) {
-                                root.colorFacade.activeTab = modelData
+                                root.colorFacade.swapColors()
                             }
                         }
-                        background: Rectangle {
-                            radius: 10
-                            color: parent.active ? root.accentTint : "transparent"
+                        background: Item {
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 36
+                                height: 36
+                                radius: AnimaTokens.radiusButton
+                                color: parent.parent.pressed ? AnimaTokens.controlFillStrong
+                                     : parent.parent.hovered ? AnimaTokens.controlFill : "transparent"
+                            }
                         }
-                        contentItem: Label {
-                            text: modelData
-                            color: parent.active ? root.colorTextPrimary : root.colorTextSecondary
-                            font.pixelSize: 12
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                        contentItem: Item {
+                            Rectangle {
+                                width: 16
+                                height: 16
+                                radius: 8
+                                x: 22
+                                y: 22
+                                color: root.colorFacade ? root.colorFacade.backgroundColor : AnimaTokens.textPrimary
+                                border.width: 1
+                                border.color: root.colorHairline
+                            }
+                            Rectangle {
+                                width: 20
+                                height: 20
+                                radius: 10
+                                x: 12
+                                y: 12
+                                color: root.colorFacade ? root.colorFacade.foregroundColor : root.colorAccent
+                                border.width: 1.5
+                                border.color: AnimaTokens.textPrimary
+                            }
+                        }
+                    }
+
+                    Button {
+                        implicitWidth: root.minTouch
+                        implicitHeight: root.minTouch
+                        hoverEnabled: true
+                        Accessible.name: qsTr("Close Color Studio")
+                        onClicked: studioPopup.close()
+                        background: Item {
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 36
+                                height: 36
+                                radius: AnimaTokens.radiusButton
+                                color: parent.parent.pressed ? AnimaTokens.controlFillStrong
+                                     : parent.parent.hovered ? AnimaTokens.controlFill : "transparent"
+                            }
+                        }
+                        contentItem: Item {
+                            AnimaIcon {
+                                anchors.centerIn: parent
+                                iconName: "close"
+                                size: 18
+                                fallbackText: qsTr("×")
+                                color: root.colorTextPrimary
+                            }
                         }
                     }
                 }
             }
 
-            // Active Tab Content (color-managed GL backend attaches in host)
-            Rectangle {
+            // Figma "Tabs": PillTab strip (27dp visual pill, 44dp hit).
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 27
+
+                Row {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+
+                    Repeater {
+                        model: root.tabs
+                        delegate: PillButton {
+                            id: colorTab
+                            flat: true
+                            compact: true
+                            text: modelData
+                            leftPadding: 10
+                            rightPadding: 10
+                            active: root.colorFacade ? root.colorFacade.activeTab === modelData : modelData === "Disc"
+                            Accessible.name: qsTr("%1 tab").arg(modelData)
+                            onClicked: {
+                                if (root.colorFacade) {
+                                    root.colorFacade.activeTab = modelData
+                                }
+                            }
+                            background: Item {
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: parent.width
+                                    height: 27
+                                    radius: AnimaTokens.radiusPill
+                                    color: colorTab.active ? AnimaTokens.accentBlue
+                                         : colorTab.pressed ? AnimaTokens.controlFillStrong
+                                         : AnimaTokens.controlFill
+                                    border.width: colorTab.active ? 0 : 1
+                                    border.color: root.colorHairline
+                                }
+                            }
+                            contentItem: Item {
+                                implicitWidth: ctLabel.implicitWidth
+                                implicitHeight: ctLabel.implicitHeight
+                                Text {
+                                    id: ctLabel
+                                    anchors.centerIn: parent
+                                    text: colorTab.text
+                                    color: colorTab.active ? AnimaTokens.textPrimary : root.colorTextSecondary
+                                    font.pixelSize: 13
+                                    font.weight: colorTab.active ? Font.DemiBold : Font.Medium
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Figma "Color Wheel Wrap": 270x172 host, 160x160 Color Disc.
+            Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                radius: 14
-                color: root.colorSurfaceCard
-                border.width: 1
-                border.color: root.colorHairline
+                Layout.minimumHeight: 172
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 12
-
-                    Label {
-                        text: (root.colorFacade ? root.colorFacade.activeTab : "Disc") + qsTr(" Selector")
-                        color: root.colorTextSecondary
-                        font.pixelSize: 12
-                        visible: !root.colorFacade || root.colorFacade.activeTab !== "Palettes"
-                    }
+                    spacing: 8
 
                     // Swatch grid shown in Palettes tab and Harmony preview
                     GridLayout {
@@ -260,7 +289,7 @@ Item {
                                     }
                                 }
                                 background: Rectangle {
-                                    radius: 10
+                                    radius: AnimaTokens.radiusButton
                                     color: modelData
                                     border.width: 1
                                     border.color: root.colorHairline
@@ -310,11 +339,11 @@ Item {
                             function onForegroundColorChanged() { pickerArea.syncFromFacade() }
                         }
 
-                        // --- Disc layout: 168dp ring with SV square inset ---
+                        // --- Disc layout: 160dp ring with SV square inset ---
                         Item {
                             anchors.centerIn: parent
-                            width: 168
-                            height: 168
+                            width: 160
+                            height: 160
                             visible: pickerArea.discMode
 
                             Canvas {
@@ -341,8 +370,8 @@ Item {
                                 height: 22
                                 radius: 11
                                 readonly property real ang: (pickerArea.hueDeg - 90) * Math.PI / 180
-                                x: 84 + Math.cos(ang) * 75 - width / 2
-                                y: 84 + Math.sin(ang) * 75 - height / 2
+                                x: 80 + Math.cos(ang) * 71 - width / 2
+                                y: 80 + Math.sin(ang) * 71 - height / 2
                                 color: Qt.hsla(pickerArea.hueDeg / 360, 1.0, 0.5, 1.0)
                                 border.width: 2
                                 border.color: AnimaTokens.textPrimary
@@ -358,10 +387,10 @@ Item {
                                 }
                                 onReleased: ringDrag = false
                                 function handleRing(mx, my) {
-                                    const dx = mx - 84
-                                    const dy = my - 84
+                                    const dx = mx - 80
+                                    const dy = my - 80
                                     const dist = Math.sqrt(dx * dx + dy * dy)
-                                    if (dist < 58 || dist > 96)
+                                    if (dist < 54 || dist > 88)
                                         return false
                                     const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360
                                     pickerArea.pushColor(deg, pickerArea.sat, pickerArea.val)
@@ -423,8 +452,69 @@ Item {
                             }
                         }
                     }
+                }
+            }
 
-                    Item { Layout.fillHeight: true }
+            // Figma "Hex Readout": 270x31 card with HEX value and sRGB tag.
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 31
+                radius: AnimaTokens.radiusButton
+                color: root.colorSurfaceCard
+                border.width: 1
+                border.color: root.colorHairline
+
+                Label {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("HEX ") + (root.foregroundHex.length > 0 ? root.foregroundHex : "—")
+                    color: root.colorTextPrimary
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    font.features: ({ tnum: true })
+                }
+
+                Label {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("sRGB")
+                    color: root.colorTextSecondary
+                    font.pixelSize: 12
+                }
+            }
+
+            // Figma "Detach Mini-Palette": 270x40 row with ToggleSwitch.
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 40
+                radius: AnimaTokens.radiusButton
+                color: root.colorSurfaceCard
+                border.width: 1
+                border.color: root.colorHairline
+
+                Label {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Detach Mini-Palette")
+                    color: root.colorTextPrimary
+                    font.pixelSize: 13
+                }
+
+                IosSwitch {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: root.minTouch
+                    height: root.minTouch
+                    padding: 0
+                    rightPadding: 1
+                    text: ""
+                    checked: root.colorFacade ? root.colorFacade.miniPaletteDetached : false
+                    onToggled: if (root.colorFacade) root.colorFacade.miniPaletteDetached = checked
+                    Accessible.name: qsTr("Detach Mini-Palette")
                 }
             }
         }

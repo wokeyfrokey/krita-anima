@@ -22,7 +22,8 @@ Popup {
     property string title: ""
     property real uiScale: 1.0
     property bool pinned: false
-    property int drawerWidth: 280
+    //! Figma LayersDrawer width 292 (15dp horizontal inset each side).
+    property int drawerWidth: 292
     property real compactHeightFraction: 0.6
     property int compactMaxHeight: 440
     property int tabletMaxHeight: 560
@@ -55,7 +56,8 @@ Popup {
             : Math.min(tabletMaxHeight, parent ? parent.height - 96 : tabletMaxHeight)
     x: isCompact ? 0 : (parent ? parent.width - width - 16 : 0)
     y: isCompact ? (parent ? parent.height - height : 0) : 64
-    padding: 12
+    // Figma drawer chrome: 15dp inset (header at 15,15).
+    padding: 15
 
     enter: Transition {
         ParallelAnimation {
@@ -70,10 +72,18 @@ Popup {
         }
     }
 
-    background: GlassSurface { radius: 18 }
+    // Figma "Glass / Popover & Drawer": surface-popover #242426f0, corner 16,
+    // blur 32 + shadow #00000073 offset (0,16) radius 40.
+    background: GlassSurface {
+        cornerRadius: AnimaTokens.radiusPopover
+        surfaceColor: root.colorSurfacePopover
+        shadowColor: AnimaTokens.popoverShadow
+        shadowRadius: AnimaTokens.popoverShadowRadius
+        shadowOffsetY: AnimaTokens.popoverShadowOffsetY
+    }
 
     contentItem: ColumnLayout {
-        spacing: 8
+        spacing: 12
 
         // Compact phone swipe-down dismiss handle
         Rectangle {
@@ -97,21 +107,27 @@ Popup {
             }
         }
 
-        RowLayout {
+        // Figma "Popover Header": 18dp visual row (15dp SemiBold title left,
+        // 18dp action icons right). Interactive header actions keep 44dp hit
+        // boxes centered on the 18dp row.
+        Item {
             Layout.fillWidth: true
-            spacing: 6
+            Layout.preferredHeight: 18
 
             Label {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
                 text: root.title
                 color: root.colorTextPrimary
-                font.pixelSize: 16
+                font.pixelSize: 15
                 font.weight: Font.DemiBold
-                Layout.fillWidth: true
             }
 
             RowLayout {
                 id: headerRow
-                spacing: 6
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 0
             }
         }
 
@@ -119,7 +135,7 @@ Popup {
             id: bodyColumn
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 8
+            spacing: 12
         }
     }
 }

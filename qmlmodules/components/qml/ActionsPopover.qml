@@ -47,7 +47,8 @@ PopoverCard {
             : Math.min(parent ? parent.height - 80 : 620, Math.round(540 * uiScale))
     x: isCompact ? 0 : 16
     y: isCompact ? (parent ? parent.height - height : 0) : Math.max(48, Math.round(64 * uiScale))
-    padding: 12
+    // Figma popover chrome: 15dp inset (header at 15,15).
+    padding: 15
 
     onClosed: {
         if (root.actionsFacade && root.actionsFacade.popoverOpen) {
@@ -71,7 +72,7 @@ PopoverCard {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 10
+        spacing: 12
 
         // Compact phone swipe-down dismiss handle
         Rectangle {
@@ -95,41 +96,119 @@ PopoverCard {
             }
         }
 
-        RowLayout {
+        // Figma "Popover Header": 18dp visual row, title left, close icon right.
+        Item {
             Layout.fillWidth: true
-            spacing: 4
+            Layout.preferredHeight: 18
 
-            Repeater {
-                model: root.tabs
-                delegate: Button {
-                    Layout.fillWidth: true
-                    implicitHeight: root.minTouch
-                    readonly property bool active: root.actionsFacade ? root.actionsFacade.activeTab === modelData : modelData === "Canvas"
-                    onClicked: {
-                        if (root.actionsFacade) {
-                            root.actionsFacade.activeTab = modelData
-                        }
+            Label {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Actions")
+                color: root.colorTextPrimary
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
+            }
+
+            Button {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                implicitWidth: root.minTouch
+                implicitHeight: root.minTouch
+                hoverEnabled: true
+                Accessible.name: qsTr("Close Actions Popover")
+                onClicked: root.close()
+                background: Item {
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 36
+                        height: 36
+                        radius: AnimaTokens.radiusButton
+                        color: parent.parent.pressed ? AnimaTokens.controlFillStrong
+                             : parent.parent.hovered ? AnimaTokens.controlFill : "transparent"
                     }
-                    background: Rectangle {
-                        radius: 10
-                        color: parent.active ? root.accentTint : "transparent"
+                }
+                contentItem: Item {
+                    AnimaIcon {
+                        anchors.centerIn: parent
+                        iconName: "close"
+                        size: 18
+                        fallbackText: qsTr("×")
+                        color: root.colorTextPrimary
                     }
-                    contentItem: Label {
+                }
+            }
+        }
+
+        // Figma "Tabs": left-aligned PillTabs (27dp visual pill, 44dp hit).
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 27
+
+            Row {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+
+                Repeater {
+                    model: root.tabs
+                    delegate: PillButton {
+                        id: actionTab
+                        flat: true
+                        compact: true
                         text: modelData
-                        color: parent.active ? root.colorTextPrimary : root.colorTextSecondary
-                        font.pixelSize: 13
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 14
+                        rightPadding: 14
+                        active: root.actionsFacade ? root.actionsFacade.activeTab === modelData : modelData === "Canvas"
+                        Accessible.name: qsTr("%1 tab").arg(modelData)
+                        onClicked: {
+                            if (root.actionsFacade) {
+                                root.actionsFacade.activeTab = modelData
+                            }
+                        }
+                        background: Item {
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: parent.width
+                                height: 27
+                                radius: AnimaTokens.radiusPill
+                                color: actionTab.active ? AnimaTokens.accentBlue
+                                     : actionTab.pressed ? AnimaTokens.controlFillStrong
+                                     : AnimaTokens.controlFill
+                                border.width: actionTab.active ? 0 : 1
+                                border.color: root.colorHairline
+                            }
+                        }
+                        contentItem: Item {
+                            implicitWidth: tabLabel.implicitWidth
+                            implicitHeight: tabLabel.implicitHeight
+                            Text {
+                                id: tabLabel
+                                anchors.centerIn: parent
+                                text: actionTab.text
+                                color: actionTab.active ? AnimaTokens.textPrimary : root.colorTextSecondary
+                                font.pixelSize: 13
+                                font.weight: actionTab.active ? Font.DemiBold : Font.Medium
+                            }
+                        }
                     }
                 }
             }
         }
 
         // Canvas Tab
-        ColumnLayout {
+        Flickable {
             visible: !root.actionsFacade || root.actionsFacade.activeTab === "Canvas"
             Layout.fillWidth: true
-            spacing: 6
+            Layout.fillHeight: true
+            contentHeight: canvasCol.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+
+            ColumnLayout {
+                id: canvasCol
+                width: parent.width
+                spacing: 8
 
             PillButton {
                 flat: true
@@ -361,13 +440,22 @@ PopoverCard {
                 checked: root.actionsFacade ? root.actionsFacade.softProofEnabled : false
                 onToggled: if (root.actionsFacade) root.actionsFacade.softProofEnabled = checked
             }
+            }
         }
 
         // Share / Export Tab
-        ColumnLayout {
+        Flickable {
             visible: root.actionsFacade && root.actionsFacade.activeTab === "Export"
             Layout.fillWidth: true
-            spacing: 8
+            Layout.fillHeight: true
+            contentHeight: exportCol.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+
+            ColumnLayout {
+                id: exportCol
+                width: parent.width
+                spacing: 8
 
             PillButton {
                 flat: true
@@ -399,13 +487,22 @@ PopoverCard {
                     onClicked: if (root.actionsFacade) root.actionsFacade.exportDocument(modelData.fmt)
                 }
             }
+            }
         }
 
         // Prefs Tab
-        ColumnLayout {
+        Flickable {
             visible: root.actionsFacade && root.actionsFacade.activeTab === "Prefs"
             Layout.fillWidth: true
-            spacing: 8
+            Layout.fillHeight: true
+            contentHeight: prefsCol.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+
+            ColumnLayout {
+                id: prefsCol
+                width: parent.width
+                spacing: 8
 
             IosSwitch {
                 Layout.fillWidth: true
@@ -578,8 +675,7 @@ PopoverCard {
                     }
                 }
             }
+            }
         }
-
-        Item { Layout.fillHeight: true }
     }
 }

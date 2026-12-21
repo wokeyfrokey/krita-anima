@@ -19,10 +19,12 @@ DrawerShell {
     property var layersModel: null
 
     title: qsTr("Layers")
-    drawerWidth: 340
+    // Figma LayersDrawer (node 1:406): 292x473, header + 262x52 LayerRows
+    // on a 64dp pitch.
+    drawerWidth: 292
     compactHeightFraction: 0.7
     compactMaxHeight: 480
-    tabletMaxHeight: 600
+    tabletMaxHeight: 473
 
     visible: layersModel ? layersModel.drawerOpen : false
     onClosed: {
@@ -32,76 +34,93 @@ DrawerShell {
     }
 
     headerActions: RowLayout {
-        spacing: 6
+        spacing: 0
 
-        // "+" Smart Layer Menu trigger
         Button {
-                text: qsTr("+")
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
-                Accessible.name: qsTr("Add Layer")
-                onClicked: addLayerMenu.open()
-                background: Rectangle {
-                    radius: 10
-                    color: parent.pressed ? Qt.darker(root.colorAccent, 1.15) : root.accentTint
+            implicitWidth: root.minTouch
+            implicitHeight: root.minTouch
+            hoverEnabled: true
+            Accessible.name: qsTr("Close Layers")
+            onClicked: {
+                if (root.layersModel) {
+                    root.layersModel.dismissOnCanvasTouch()
                 }
-                contentItem: Label {
-                    text: parent.text
-                    color: root.colorTextPrimary
-                    font.pixelSize: 20
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-
-                Menu {
-                    id: addLayerMenu
-                    y: parent.height + 4
-
-                    MenuItem { text: qsTr("Paint Layer");   onTriggered: if (root.layersModel) root.layersModel.addLayer("paint") }
-                    MenuItem { text: qsTr("Group Layer");   onTriggered: if (root.layersModel) root.layersModel.addLayer("group") }
-                    MenuSeparator {}
-                    MenuItem { text: qsTr("Filter Layer");  onTriggered: if (root.layersModel) root.layersModel.addLayer("filter") }
-                    MenuItem { text: qsTr("Vector Layer");  onTriggered: if (root.layersModel) root.layersModel.addLayer("vector") }
-                    MenuItem { text: qsTr("Clone Layer");   onTriggered: if (root.layersModel) root.layersModel.addLayer("clone") }
-                    MenuItem { text: qsTr("Colorize Mask"); onTriggered: if (root.layersModel) root.layersModel.addLayer("colorize") }
-                    MenuSeparator {}
-                    MenuItem { text: qsTr("Paint Mask");      onTriggered: if (root.layersModel) root.layersModel.addLayer("paint_mask") }
-                    MenuItem { text: qsTr("Filter Mask");     onTriggered: if (root.layersModel) root.layersModel.addLayer("filter_mask") }
-                    MenuItem { text: qsTr("Transform Mask");  onTriggered: if (root.layersModel) root.layersModel.addLayer("transform_mask") }
+                root.close()
+            }
+            background: Item {
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 36
+                    height: 36
+                    radius: AnimaTokens.radiusButton
+                    color: parent.parent.pressed ? AnimaTokens.controlFillStrong
+                         : parent.parent.hovered ? AnimaTokens.controlFill : "transparent"
                 }
             }
-
-            Button {
-                text: qsTr("×")
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
-                Accessible.name: qsTr("Close Layers")
-                onClicked: {
-                    if (root.layersModel) {
-                        root.layersModel.dismissOnCanvasTouch()
-                    }
-                    root.close()
-                }
-                background: Rectangle {
-                    radius: 10
-                    color: parent.pressed ? AnimaTokens.controlFillStrong : "transparent"
-                }
-                contentItem: Label {
-                    text: parent.text
+            contentItem: Item {
+                AnimaIcon {
+                    anchors.centerIn: parent
+                    iconName: "close"
+                    size: 18
+                    fallbackText: qsTr("×")
                     color: root.colorTextPrimary
-                    font.pixelSize: 18
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
                 }
             }
         }
+
+        // "+" Smart Layer Menu trigger (Figma Icon/Plus at header right).
+        Button {
+            implicitWidth: root.minTouch
+            implicitHeight: root.minTouch
+            hoverEnabled: true
+            Accessible.name: qsTr("Add Layer")
+            onClicked: addLayerMenu.open()
+            background: Item {
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 36
+                    height: 36
+                    radius: AnimaTokens.radiusButton
+                    color: parent.parent.pressed ? AnimaTokens.controlFillStrong
+                         : parent.parent.hovered ? AnimaTokens.controlFill : "transparent"
+                }
+            }
+            contentItem: Item {
+                AnimaIcon {
+                    anchors.centerIn: parent
+                    iconName: "plus"
+                    size: 18
+                    fallbackText: qsTr("+")
+                    color: root.colorTextPrimary
+                }
+            }
+
+            Menu {
+                id: addLayerMenu
+                y: parent.height + 4
+
+                MenuItem { text: qsTr("Paint Layer");   onTriggered: if (root.layersModel) root.layersModel.addLayer("paint") }
+                MenuItem { text: qsTr("Group Layer");   onTriggered: if (root.layersModel) root.layersModel.addLayer("group") }
+                MenuSeparator {}
+                MenuItem { text: qsTr("Filter Layer");  onTriggered: if (root.layersModel) root.layersModel.addLayer("filter") }
+                MenuItem { text: qsTr("Vector Layer");  onTriggered: if (root.layersModel) root.layersModel.addLayer("vector") }
+                MenuItem { text: qsTr("Clone Layer");   onTriggered: if (root.layersModel) root.layersModel.addLayer("clone") }
+                MenuItem { text: qsTr("Colorize Mask"); onTriggered: if (root.layersModel) root.layersModel.addLayer("colorize") }
+                MenuSeparator {}
+                MenuItem { text: qsTr("Paint Mask");      onTriggered: if (root.layersModel) root.layersModel.addLayer("paint_mask") }
+                MenuItem { text: qsTr("Filter Mask");     onTriggered: if (root.layersModel) root.layersModel.addLayer("filter_mask") }
+                MenuItem { text: qsTr("Transform Mask");  onTriggered: if (root.layersModel) root.layersModel.addLayer("transform_mask") }
+            }
+        }
+    }
 
         ListView {
             id: layersList
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 6
+            // Figma LayerRow pitch: 52dp rows + 12dp gap = 64dp.
+            spacing: 12
             model: root.layersModel
 
             delegate: Item {
@@ -112,19 +131,19 @@ DrawerShell {
                 property real swipeStartX: 0
 
                 width: layersList.width
-                height: expanded ? 148 : 60
+                height: expanded ? 148 : 52
 
                 // Swipe-left revealed quick actions (Lock, Duplicate, Delete)
                 Row {
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    height: 60
+                    height: 52
                     spacing: 4
                     visible: rowContainer.quickActionsOpen
 
                     Button {
                         width: 56
-                        height: 60
+                        height: 52
                         text: model.locked ? qsTr("Unlock") : qsTr("Lock")
                         onClicked: {
                             if (root.layersModel) root.layersModel.toggleLock(index)
@@ -135,7 +154,7 @@ DrawerShell {
                     }
                     Button {
                         width: 56
-                        height: 60
+                        height: 52
                         text: qsTr("Dup")
                         onClicked: {
                             if (root.layersModel) root.layersModel.duplicateLayer(index)
@@ -146,7 +165,7 @@ DrawerShell {
                     }
                     Button {
                         width: 56
-                        height: 60
+                        height: 52
                         text: qsTr("Del")
                         onClicked: {
                             if (root.layersModel) root.layersModel.deleteLayer(index)
@@ -161,8 +180,9 @@ DrawerShell {
                     id: layerRow
                     width: parent.width
                     height: parent.height
-                    x: rowContainer.quickActionsOpen ? -180 : 0
-                    radius: AnimaTokens.radiusButton
+                    x: rowContainer.quickActionsOpen ? -176 : 0
+                    // Figma LayerRow: 262x52 card (radiusCard 12, surface-card).
+                    radius: AnimaTokens.radiusCard
                     color: model.active ? AnimaTokens.accentBlue : root.colorSurfaceCard
                     border.width: 1
                     border.color: model.active ? root.colorAccent : root.colorHairline
@@ -171,64 +191,84 @@ DrawerShell {
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: 8
+                        anchors.margins: 4
                         spacing: 4
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            Layout.preferredHeight: 44
+                            spacing: 6
 
                             Rectangle {
-                                width: 40
-                                height: 32
+                                Layout.preferredWidth: 40
+                                Layout.preferredHeight: 32
+                                Layout.alignment: Qt.AlignVCenter
                                 radius: 6
                                 color: AnimaTokens.handleResting
                                 border.width: 1
                                 border.color: root.colorHairline
                             }
 
-                            Label {
-                                text: model.name
-                                color: root.colorTextPrimary
-                                font.pixelSize: 13
-                                elide: Text.ElideRight
+                            ColumnLayout {
                                 Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: 0
 
-                                MouseArea {
-                                    anchors.fill: parent
-                                    onPressed: (mouse) => { rowContainer.swipeStartX = mouse.x }
-                                    onReleased: (mouse) => {
-                                        const dx = mouse.x - rowContainer.swipeStartX
-                                        if (dx < -36) {
-                                            rowContainer.quickActionsOpen = true
-                                        } else if (dx > 36) {
-                                            rowContainer.quickActionsOpen = false
-                                        } else if (root.layersModel) {
-                                            root.layersModel.selectLayer(index)
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: model.name
+                                    color: root.colorTextPrimary
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onPressed: (mouse) => { rowContainer.swipeStartX = mouse.x }
+                                        onReleased: (mouse) => {
+                                            const dx = mouse.x - rowContainer.swipeStartX
+                                            if (dx < -36) {
+                                                rowContainer.quickActionsOpen = true
+                                            } else if (dx > 36) {
+                                                rowContainer.quickActionsOpen = false
+                                            } else if (root.layersModel) {
+                                                root.layersModel.selectLayer(index)
+                                            }
+                                        }
+                                    }
+
+                                    // 2-finger swipe-right gesture toggles Alpha Lock directly
+                                    MultiPointTouchArea {
+                                        anchors.fill: parent
+                                        minimumTouchPoints: 2
+                                        maximumTouchPoints: 2
+                                        mouseEnabled: false
+                                        property real startAvgX: 0
+                                        touchPoints: [
+                                            TouchPoint { id: tp1 },
+                                            TouchPoint { id: tp2 }
+                                        ]
+                                        onPressed: {
+                                            startAvgX = (tp1.x + tp2.x) * 0.5
+                                        }
+                                        onReleased: {
+                                            const endAvgX = (tp1.x + tp2.x) * 0.5
+                                            if (endAvgX - startAvgX > 48 && root.layersModel) {
+                                                root.layersModel.toggleAlphaLock(index)
+                                            }
                                         }
                                     }
                                 }
 
-                                // 2-finger swipe-right gesture toggles Alpha Lock directly
-                                MultiPointTouchArea {
-                                    anchors.fill: parent
-                                    minimumTouchPoints: 2
-                                    maximumTouchPoints: 2
-                                    mouseEnabled: false
-                                    property real startAvgX: 0
-                                    touchPoints: [
-                                        TouchPoint { id: tp1 },
-                                        TouchPoint { id: tp2 }
-                                    ]
-                                    onPressed: {
-                                        startAvgX = (tp1.x + tp2.x) * 0.5
-                                    }
-                                    onReleased: {
-                                        const endAvgX = (tp1.x + tp2.x) * 0.5
-                                        if (endAvgX - startAvgX > 48 && root.layersModel) {
-                                            root.layersModel.toggleAlphaLock(index)
-                                        }
-                                    }
+                                // Figma LayerRow Meta sub-label "Normal · 100%" (--text-secondary).
+                                Label {
+                                    visible: text.length > 0
+                                    Layout.fillWidth: true
+                                    text: model.blendMode
+                                          ? model.blendMode + " · " + Math.round((model.opacity !== undefined ? model.opacity : 1) * 100) + "%"
+                                          : ""
+                                    color: root.colorTextSecondary
+                                    font.pixelSize: 11
+                                    elide: Text.ElideRight
                                 }
                             }
 
@@ -249,8 +289,8 @@ DrawerShell {
                             }
 
                             Item {
-                                width: root.minTouch
-                                height: root.minTouch
+                                Layout.preferredWidth: root.minTouch
+                                Layout.preferredHeight: root.minTouch
 
                                 Label {
                                     anchors.centerIn: parent
@@ -264,7 +304,7 @@ DrawerShell {
                                     onPressed: (mouse) => { rowContainer.dragStartY = mouse.y }
                                     onReleased: (mouse) => {
                                         const delta = mouse.y - rowContainer.dragStartY
-                                        const step = Math.round(delta / 60)
+                                        const step = Math.round(delta / 64)
                                         if (step !== 0 && root.layersModel) {
                                             const target = Math.max(0, Math.min(layersList.count - 1, index + step))
                                             root.layersModel.moveLayer(index, target)
@@ -272,19 +312,6 @@ DrawerShell {
                                     }
                                 }
                             }
-                        }
-
-                        // Figma LayerRow Meta sub-label "Normal · 100%" (node I1:415;1:262,
-                        // bound --text-secondary). Left-padded 48 to align under the layer
-                        // name (thumbnail 40px + row spacing 8px).
-                        Label {
-                            visible: text.length > 0
-                            text: model.blendMode
-                                  ? model.blendMode + " · " + Math.round((model.opacity !== undefined ? model.opacity : 1) * 100) + "%"
-                                  : ""
-                            color: root.colorTextSecondary
-                            font.pixelSize: 11
-                            leftPadding: 48
                         }
 
                         // Expanded controls: inline Blend Mode picker + Alpha Lock + Opacity slider

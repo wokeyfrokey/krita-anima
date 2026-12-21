@@ -37,7 +37,7 @@ Item {
         height: root.isCompact ? Math.min(440, root.height * 0.6) : 440
         x: root.isCompact ? 0 : 120
         y: root.isCompact ? root.height - height : 64
-        padding: 12
+        padding: 15
 
         onClosed: {
             if (root.adjustmentsFacade && root.adjustmentsFacade.popoverOpen) {
@@ -58,11 +58,19 @@ Item {
             }
         }
 
-        background: GlassSurface { radius: 18 }
+        // Figma "Glass / Popover & Drawer": surface-popover #242426f0, corner
+        // 16, blur 32 + shadow #00000073 offset (0,16) radius 40.
+        background: GlassSurface {
+            cornerRadius: AnimaTokens.radiusPopover
+            surfaceColor: root.colorSurfacePopover
+            shadowColor: AnimaTokens.popoverShadow
+            shadowRadius: AnimaTokens.popoverShadowRadius
+            shadowOffsetY: AnimaTokens.popoverShadowOffsetY
+        }
 
         ColumnLayout {
             anchors.fill: parent
-            spacing: 8
+            spacing: 12
 
             // Compact phone swipe-down dismiss handle
             Rectangle {
@@ -90,7 +98,7 @@ Item {
                 text: (root.adjustmentsFacade && root.adjustmentsFacade.browserOpen)
                         ? qsTr("More Filters") : qsTr("Adjustments & Filters")
                 color: root.colorTextPrimary
-                font.pixelSize: 16
+                font.pixelSize: 15
                 font.weight: Font.DemiBold
                 Layout.fillWidth: true
             }
@@ -236,7 +244,7 @@ Item {
         width: Math.min(parent.width - 24, 560)
         implicitHeight: adjCol.implicitHeight + 20
         height: implicitHeight
-        radius: 18
+        radius: AnimaTokens.radiusPopover
         color: root.colorSurfacePopover
         border.width: 1
         border.color: root.colorHairline

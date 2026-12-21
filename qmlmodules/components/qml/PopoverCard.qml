@@ -27,7 +27,8 @@ Popup {
     property int animDuration: AnimaTokens.motionPopoverEnterMs
     property int exitAnimDuration: AnimaTokens.motionPopoverExitMs
 
-    padding: 14
+    // Figma popover chrome: 15dp content inset (header at 15,15).
+    padding: 15
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                             contentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
@@ -55,10 +56,15 @@ Popup {
         //! Collapse toward the top caret instead of the card center.
         transformOrigin: Item.Top
 
+        // Figma "Glass / Popover & Drawer": blur 32 + shadow #00000073
+        // offset (0,16) radius 40 — wired through the popover shadow tokens.
         GlassSurface {
             anchors.fill: parent
             cornerRadius: card.cornerRadius
             surfaceColor: card.surfaceColor
+            shadowColor: AnimaTokens.popoverShadow
+            shadowRadius: AnimaTokens.popoverShadowRadius
+            shadowOffsetY: AnimaTokens.popoverShadowOffsetY
         }
 
         // Upward caret: a rotated square half-sunk into the top edge, painted

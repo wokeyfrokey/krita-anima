@@ -6,7 +6,11 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 /**
- * Two-column transient Brush Library & Studio popover for Phase 4.
+ * Transient Brush Library & Studio popover for Phase 4.
+ * Figma 02_Tablet / BrushLibraryPopover (node 1:366): 380x317 glass popover,
+ * 15dp inset, header (15dp SemiBold title + pin), PillTab category strip
+ * (27dp visual, 44dp hit), two-column 168x72 BrushCard grid. The Brush Studio
+ * view reuses the same chrome with a tab rail + parameter sliders.
  * Designed to reuse existing lager:: paintop models via KisBrushLibraryModel.
  * Tokens mirror krita-anima-figma/tokens/kis-theme-tokens.json.
  */
@@ -20,6 +24,7 @@ PopoverCard {
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     property string activeStudioTab: "Stroke Path"
 
+    readonly property bool studioOpen: Boolean(brushModel && brushModel.studioOpen)
     readonly property color colorSurfacePopover: AnimaTokens.popoverBg
     readonly property color colorSurfaceCard: AnimaTokens.cardBg
     readonly property color colorHairline: AnimaTokens.borderHairline
@@ -37,11 +42,14 @@ PopoverCard {
     modal: false
     focus: !pinned
     closePolicy: pinned ? Popup.CloseOnEscape : (Popup.CloseOnEscape | Popup.CloseOnPressOutside)
-    width: isCompact ? (parent ? parent.width : 360) : 520
-    height: isCompact ? Math.min(480, parent ? parent.height * 0.7 : 440) : 520
+    // Figma: 380x317 popover (anchored to the right edge of the shell).
+    width: isCompact ? (parent ? parent.width : 380) : 380
+    height: isCompact
+            ? Math.min(480, parent ? parent.height * 0.7 : 440)
+            : (root.studioOpen ? 420 : 317)
     x: isCompact ? 0 : (parent ? parent.width - width - 16 : 0)
     y: isCompact ? (parent ? parent.height - height : 0) : 64
-    padding: 12
+    padding: 15
 
     onClosed: {
         if (root.brushModel && root.brushModel.popoverOpen) {
@@ -65,7 +73,7 @@ PopoverCard {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 10
+        spacing: 12
 
         // Compact phone swipe-down dismiss handle
         Rectangle {
@@ -89,175 +97,267 @@ PopoverCard {
             }
         }
 
-        RowLayout {
+        // Figma "Popover Header": 18dp visual row, title left, 18dp action
+        // icons right (pin + close keep 44dp hit boxes centered on the row).
+        Item {
             Layout.fillWidth: true
+            Layout.preferredHeight: 18
 
             Label {
-                text: (root.brushModel && root.brushModel.studioOpen) ? qsTr("Brush Studio") : qsTr("Brush Library")
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.studioOpen ? qsTr("Brush Studio") : qsTr("Brush Library")
                 color: root.colorTextPrimary
-                font.pixelSize: 16
+                font.pixelSize: 15
                 font.weight: Font.DemiBold
-                Layout.fillWidth: true
             }
 
-            PillButton {
+            RowLayout {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 0
 
-                flat: true
-                visible: root.brushModel ? root.brushModel.studioOpen : false
-                text: qsTr("Library")
-                implicitHeight: root.minTouch
-                onClicked: {
-                    if (root.brushModel) {
-                        root.brushModel.studioOpen = false
+                PillButton {
+                    visible: root.studioOpen
+                    flat: true
+                    compact: true
+                    text: qsTr("Library")
+                    leftPadding: 14
+                    rightPadding: 14
+                    Accessible.name: qsTr("Back to Brush Library")
+                    onClicked: {
+                        if (root.brushModel) {
+                            root.brushModel.studioOpen = false
+                        }
+                    }
+                    background: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: parent.width
+                            height: 27
+                            radius: AnimaTokens.radiusPill
+                            color: parent.parent.pressed ? AnimaTokens.controlFillStrong : AnimaTokens.controlFill
+                            border.width: 1
+                            border.color: root.colorHairline
+                        }
+                    }
+                    contentItem: Item {
+                        implicitWidth: libLabel.implicitWidth
+                        implicitHeight: libLabel.implicitHeight
+                        Text {
+                            id: libLabel
+                            anchors.centerIn: parent
+                            text: qsTr("Library")
+                            color: root.colorTextPrimary
+                            font.pixelSize: 13
+                            font.weight: Font.Medium
+                        }
                     }
                 }
-                background: Rectangle {
-                    radius: 10
-                    color: parent.pressed ? root.accentTint : root.colorSurfaceCard
-                    border.width: 1
-                    border.color: root.colorHairline
-                }
-                contentItem: Label {
-                    text: parent.text
-                    color: root.colorTextPrimary
-                    font.pixelSize: 13
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    leftPadding: 12
-                    rightPadding: 12
-                }
-            }
 
-            PillButton {
-
-                flat: true
-                text: qsTr("×")
-                implicitWidth: root.minTouch
-                implicitHeight: root.minTouch
-                Accessible.name: qsTr("Close Brush Popover")
-                onClicked: root.close()
-                background: Rectangle {
-                    radius: 10
-                    color: parent.pressed ? AnimaTokens.controlFillStrong : "transparent"
+                Button {
+                    implicitWidth: root.minTouch
+                    implicitHeight: root.minTouch
+                    hoverEnabled: true
+                    Accessible.name: root.pinned ? qsTr("Unpin Brush Popover") : qsTr("Pin Brush Popover")
+                    onClicked: root.pinned = !root.pinned
+                    background: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 36
+                            height: 36
+                            radius: AnimaTokens.radiusButton
+                            color: parent.parent.pressed ? AnimaTokens.controlFillStrong
+                                 : parent.parent.hovered ? AnimaTokens.controlFill : "transparent"
+                        }
+                    }
+                    contentItem: Item {
+                        AnimaIcon {
+                            anchors.centerIn: parent
+                            iconName: "pin"
+                            size: 18
+                            fallbackText: qsTr("⊙")
+                            color: root.pinned ? root.colorAccent : root.colorTextPrimary
+                        }
+                    }
                 }
-                contentItem: Label {
-                    text: parent.text
-                    color: root.colorTextPrimary
-                    font.pixelSize: 18
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+
+                Button {
+                    implicitWidth: root.minTouch
+                    implicitHeight: root.minTouch
+                    hoverEnabled: true
+                    Accessible.name: qsTr("Close Brush Popover")
+                    onClicked: root.close()
+                    background: Item {
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 36
+                            height: 36
+                            radius: AnimaTokens.radiusButton
+                            color: parent.parent.pressed ? AnimaTokens.controlFillStrong
+                                 : parent.parent.hovered ? AnimaTokens.controlFill : "transparent"
+                        }
+                    }
+                    contentItem: Item {
+                        AnimaIcon {
+                            anchors.centerIn: parent
+                            iconName: "close"
+                            size: 18
+                            fallbackText: qsTr("×")
+                            color: root.colorTextPrimary
+                        }
+                    }
                 }
             }
         }
 
-        // Two-column Library view
-        RowLayout {
-            visible: !(root.brushModel && root.brushModel.studioOpen)
+        // Figma "Tabs": PillTab strip (27dp visual pill, 44dp hit target).
+        // Horizontal Flickable keeps overflow categories inside the popover.
+        Item {
+            visible: !root.studioOpen
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 10
+            Layout.preferredHeight: 27
 
-            ListView {
-                Layout.preferredWidth: root.isCompact ? 112 : 148
-                Layout.fillHeight: true
+            Flickable {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                height: root.minTouch
+                contentWidth: catRow.implicitWidth
+                contentHeight: height
                 clip: true
-                spacing: 4
-                model: root.brushModel ? root.brushModel.categories : []
+                boundsBehavior: Flickable.StopAtBounds
 
-                delegate: Button {
-                    width: ListView.view.width
-                    height: root.minTouch
-                    readonly property bool isSelected: root.brushModel && root.brushModel.activeCategory === modelData
-                    onClicked: {
-                        if (root.brushModel) {
-                            root.brushModel.activeCategory = modelData
+                Row {
+                    id: catRow
+                    height: parent.height
+                    spacing: 6
+
+                    Repeater {
+                    model: root.brushModel ? root.brushModel.categories : []
+                    delegate: PillButton {
+                        id: catTab
+                        flat: true
+                        compact: true
+                        text: modelData
+                        leftPadding: 14
+                        rightPadding: 14
+                        active: root.brushModel && root.brushModel.activeCategory === modelData
+                        Accessible.name: qsTr("Brush category %1").arg(modelData)
+                        onClicked: {
+                            if (root.brushModel) {
+                                root.brushModel.activeCategory = modelData
+                            }
+                        }
+                        background: Item {
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: parent.width
+                                height: 27
+                                radius: AnimaTokens.radiusPill
+                                color: catTab.active ? root.colorAccent
+                                     : catTab.pressed ? AnimaTokens.controlFillStrong
+                                     : AnimaTokens.controlFill
+                                border.width: catTab.active ? 0 : 1
+                                border.color: root.colorHairline
+                            }
+                        }
+                        contentItem: Item {
+                            implicitWidth: catText.implicitWidth
+                            implicitHeight: catText.implicitHeight
+                            Text {
+                                id: catText
+                                anchors.centerIn: parent
+                                text: catTab.text
+                                color: catTab.active ? AnimaTokens.textPrimary : root.colorTextSecondary
+                                font.pixelSize: 13
+                                font.weight: catTab.active ? Font.DemiBold : Font.Medium
+                            }
                         }
                     }
-                    background: Rectangle {
-                        radius: 10
-                        color: parent.isSelected ? root.accentTint : "transparent"
-                    }
-                    contentItem: Label {
-                        text: modelData
-                        color: parent.isSelected ? root.colorTextPrimary : root.colorTextSecondary
-                        font.pixelSize: 13
-                        elide: Text.ElideRight
-                        verticalAlignment: Text.AlignVCenter
-                        leftPadding: 10
                     }
                 }
             }
+        }
 
-            ListView {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                spacing: 8
-                model: root.brushModel
+        // Figma "Brush Grid": two columns of 168x72 BrushCards (10dp gutter).
+        GridView {
+            id: brushGrid
+            visible: !root.studioOpen
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumHeight: 216
+            clip: true
+            cellWidth: Math.floor((width - 10) / 2)
+            cellHeight: 72
+            model: root.brushModel
 
-                delegate: Rectangle {
-                    readonly property bool isSelected: root.brushModel && root.brushModel.activePresetId === model.presetId
-                    width: ListView.view.width
-                    height: 72
+            delegate: Item {
+                id: brushCard
+                readonly property bool isSelected: root.brushModel && root.brushModel.activePresetId === model.presetId
+                width: brushGrid.cellWidth
+                height: brushGrid.cellHeight
+
+                Rectangle {
+                    id: card
+                    anchors.fill: parent
+                    anchors.topMargin: 2
+                    anchors.bottomMargin: 6
+                    anchors.leftMargin: 1
+                    anchors.rightMargin: 1
                     radius: AnimaTokens.radiusCard
-                    color: isSelected ? AnimaTokens.accentBlue : root.colorSurfaceCard
+                    color: brushCard.isSelected ? AnimaTokens.accentBlue : root.colorSurfaceCard
                     border.width: 1
-                    border.color: isSelected ? root.colorAccent : root.colorHairline
+                    border.color: brushCard.isSelected ? root.colorAccent : root.colorHairline
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (root.brushModel) {
+                                root.brushModel.selectPreset(model.presetId)
+                            }
+                        }
+                    }
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: 8
-                        spacing: 8
+                        anchors.margins: 6
+                        spacing: 6
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
+                        Rectangle {
+                            Layout.preferredWidth: 44
+                            Layout.preferredHeight: 42
+                            radius: 6
+                            color: AnimaTokens.canvasWell
+                            border.width: 1
+                            border.color: root.colorHairline
+                            clip: true
 
-                            MouseArea {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                onClicked: {
-                                    if (root.brushModel) {
-                                        root.brushModel.selectPreset(model.presetId)
-                                    }
-                                }
-
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    spacing: 2
-
-                                    Label {
-                                        text: model.name
-                                        color: root.colorTextPrimary
-                                        font.pixelSize: 12
-                                        font.weight: Font.DemiBold
-                                        elide: Text.ElideRight
-                                        Layout.fillWidth: true
-                                    }
-
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.preferredHeight: 24
-                                        radius: 6
-                                        color: AnimaTokens.canvasWell
-                                        clip: true
-
-                                        Image {
-                                            anchors.fill: parent
-                                            source: model.strokePreviewUrl
-                                            fillMode: Image.PreserveAspectFit
-                                            asynchronous: true
-                                        }
-                                    }
-                                }
+                            Image {
+                                anchors.fill: parent
+                                source: model.strokePreviewUrl
+                                fillMode: Image.PreserveAspectFit
+                                asynchronous: true
                             }
                         }
 
-                        PillButton {
+                        Label {
+                            Layout.fillWidth: true
+                            text: model.name
+                            color: root.colorTextPrimary
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                            maximumLineCount: 2
+                            wrapMode: Text.Wrap
+                        }
 
+                        PillButton {
                             flat: true
-                            text: qsTr("Edit")
-                            implicitWidth: 52
+                            iconName: "brush-library"
+                            iconSize: 18
+                            fallbackText: qsTr("✎")
+                            implicitWidth: root.minTouch
                             implicitHeight: root.minTouch
                             Accessible.name: qsTr("Open Brush Studio")
                             onClicked: {
@@ -265,16 +365,25 @@ PopoverCard {
                                     root.brushModel.openStudioForPreset(model.presetId)
                                 }
                             }
-                            background: Rectangle {
-                                radius: 10
-                                color: parent.pressed ? root.accentTintStrong : AnimaTokens.borderHairline
+                            background: Item {
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: 32
+                                    height: 32
+                                    radius: AnimaTokens.radiusButton
+                                    color: parent.parent.pressed ? root.accentTintStrong
+                                         : parent.parent.hovered ? AnimaTokens.controlFill
+                                         : "transparent"
+                                }
                             }
-                            contentItem: Label {
-                                text: parent.text
-                                color: root.colorTextPrimary
-                                font.pixelSize: 12
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
+                            contentItem: Item {
+                                AnimaIcon {
+                                    anchors.centerIn: parent
+                                    iconName: "brush-library"
+                                    size: 18
+                                    fallbackText: qsTr("✎")
+                                    color: root.colorTextPrimary
+                                }
                             }
                         }
                     }
@@ -284,7 +393,7 @@ PopoverCard {
 
         // Compact tabbed Brush Studio drawer (engine-aware)
         RowLayout {
-            visible: root.brushModel ? root.brushModel.studioOpen : false
+            visible: root.studioOpen
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 10
@@ -363,7 +472,7 @@ PopoverCard {
                                     }
                                 }
                                 background: Rectangle {
-                                    radius: 10
+                                    radius: AnimaTokens.radiusButton
                                     color: tipChip.selected ? root.accentTintStrong : (tipChip.pressed ? root.accentTint : root.colorSurfaceCard)
                                     border.width: 1
                                     border.color: tipChip.selected ? root.colorAccent : root.colorHairline
