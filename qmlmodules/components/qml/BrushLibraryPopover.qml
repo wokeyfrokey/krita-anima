@@ -24,6 +24,22 @@ PopoverCard {
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     property string activeStudioTab: "Stroke Path"
 
+    // Apple-style 4/8pt popover rhythm: 16dp outer padding, 12dp between
+    // major sections, 8dp grid gutters / card padding.
+    readonly property int popoverPadding: AnimaTokens.spaceLg
+    readonly property int sectionSpacing: AnimaTokens.spaceMd
+    readonly property int gridGutter: AnimaTokens.spaceSm
+    readonly property int brushCardHeight: 72
+    // GridView.count works for both ListModel mocks and QAbstractListModel
+    // facades exposed from C++; fall back to a single row when empty.
+    readonly property int libraryRows: Math.max(1, Math.ceil(Math.max(0, brushGrid.count) / 2))
+    readonly property int libraryGridHeight: Math.max(root.brushCardHeight,
+        root.libraryRows * (root.brushCardHeight + root.gridGutter) - root.gridGutter)
+    readonly property int popoverTopGap: AnimaTokens.spaceLg + AnimaTokens.topBarHeight + AnimaTokens.spaceMd
+    readonly property int maxPopoverHeight: root.isCompact
+        ? Math.min(480, parent ? parent.height * 0.7 : 440)
+        : 480
+
     readonly property bool studioOpen: Boolean(brushModel && brushModel.studioOpen)
     readonly property color colorSurfacePopover: AnimaTokens.popoverBg
     readonly property color colorSurfaceCard: AnimaTokens.cardBg
@@ -42,14 +58,15 @@ PopoverCard {
     modal: false
     focus: !pinned
     closePolicy: pinned ? Popup.CloseOnEscape : (Popup.CloseOnEscape | Popup.CloseOnPressOutside)
-    // Figma: 380x317 popover (anchored to the right edge of the shell).
+    // 380px popover anchored to the top-right viewport safe margin; height
+    // hugs the library rows and caps at maxPopoverHeight so there is no dead
+    // vertical whitespace under the last row.
     width: isCompact ? (parent ? parent.width : 380) : 380
-    height: isCompact
-            ? Math.min(480, parent ? parent.height * 0.7 : 440)
-            : (root.studioOpen ? 420 : 317)
-    x: isCompact ? 0 : (parent ? parent.width - width - 16 : 0)
-    y: isCompact ? (parent ? parent.height - height : 0) : 64
-    padding: 15
+    height: Math.min(root.maxPopoverHeight,
+                     root.studioOpen ? 420 : (contentColumn.implicitHeight + root.popoverPadding * 2))
+    x: isCompact ? 0 : (parent ? parent.width - width - AnimaTokens.spaceLg : 0)
+    y: isCompact ? (parent ? parent.height - height : 0) : root.popoverTopGap
+    padding: root.popoverPadding
 
     onClosed: {
         if (root.brushModel && root.brushModel.popoverOpen) {
@@ -72,8 +89,9 @@ PopoverCard {
 
 
     ColumnLayout {
+        id: contentColumn
         anchors.fill: parent
-        spacing: 12
+        spacing: root.sectionSpacing
 
         // Compact phone swipe-down dismiss handle
         Rectangle {
@@ -212,13 +230,16 @@ PopoverCard {
         }
 
         // Figma "Tabs": PillTab strip (27dp visual pill, 44dp hit target).
-        // Horizontal Flickable keeps overflow categories inside the popover.
+        // Compact 8dp pill padding + 4dp gap keeps all six categories inside
+        // the 348dp content well; Flickable still handles any overflow cleanly
+        // with a soft right-edge fade instead of a hard mid-word chop.
         Item {
             visible: !root.studioOpen
             Layout.fillWidth: true
             Layout.preferredHeight: 27
 
             Flickable {
+                id: catFlick
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -231,7 +252,7 @@ PopoverCard {
                 Row {
                     id: catRow
                     height: parent.height
-                    spacing: 6
+                    spacing: AnimaTokens.spaceXs
 
                     Repeater {
                     model: root.brushModel ? root.brushModel.categories : []
@@ -240,8 +261,8 @@ PopoverCard {
                         flat: true
                         compact: true
                         text: modelData
-                        leftPadding: 14
-                        rightPadding: 14
+                        leftPadding: AnimaTokens.spaceSm
+                        rightPadding: AnimaTokens.spaceSm
                         active: root.brushModel && root.brushModel.activeCategory === modelData
                         Accessible.name: qsTr("Brush category %1").arg(modelData)
                         onClicked: {
@@ -278,18 +299,37 @@ PopoverCard {
                     }
                 }
             }
+
+            // Soft right-edge affordance only when the strip must scroll.
+            Rectangle {
+                visible: catFlick.contentWidth > catFlick.width
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: AnimaTokens.spaceLg
+                height: parent.height
+                enabled: false
+                color: "transparent"
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 1.0; color: root.colorSurfacePopover }
+                }
+            }
         }
 
-        // Figma "Brush Grid": two columns of 168x72 BrushCards (10dp gutter).
+        // Figma "Brush Grid": two columns of 72dp-tall BrushCards with 8dp
+        // gutters (spaceSm); height is content-driven and capped by the popup.
+        // Each cell is half the content well and centers a gutter-inset card,
+        // so two columns always fit without wrapping (2 * cellWidth <= width).
         GridView {
             id: brushGrid
             visible: !root.studioOpen
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: 216
+            Layout.preferredHeight: root.libraryGridHeight
+            Layout.minimumHeight: root.brushCardHeight
             clip: true
-            cellWidth: Math.floor((width - 10) / 2)
-            cellHeight: 72
+            cellWidth: Math.max(1, Math.floor(width / 2))
+            cellHeight: root.brushCardHeight + root.gridGutter
             model: root.brushModel
 
             delegate: Item {
@@ -300,11 +340,10 @@ PopoverCard {
 
                 Rectangle {
                     id: card
-                    anchors.fill: parent
-                    anchors.topMargin: 2
-                    anchors.bottomMargin: 6
-                    anchors.leftMargin: 1
-                    anchors.rightMargin: 1
+                    width: brushGrid.cellWidth - root.gridGutter
+                    height: root.brushCardHeight
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
                     radius: AnimaTokens.radiusCard
                     color: brushCard.isSelected ? AnimaTokens.accentBlue : root.colorSurfaceCard
                     border.width: 1
@@ -321,12 +360,13 @@ PopoverCard {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: 6
-                        spacing: 6
+                        anchors.margins: AnimaTokens.spaceSm
+                        spacing: AnimaTokens.spaceXs
 
                         Rectangle {
                             Layout.preferredWidth: 44
                             Layout.preferredHeight: 42
+                            Layout.alignment: Qt.AlignVCenter
                             radius: 6
                             color: AnimaTokens.canvasWell
                             border.width: 1
@@ -343,13 +383,17 @@ PopoverCard {
 
                         Label {
                             Layout.fillWidth: true
-                            text: model.name
+                            Layout.minimumWidth: 0
+                            Layout.alignment: Qt.AlignVCenter
+                            // Non-breaking hyphen keeps names like "G-Pen"
+                            // together instead of wrapping as "G-" / "Pen".
+                            text: model.name.replace(/-/g, "\u2011")
                             color: root.colorTextPrimary
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                             maximumLineCount: 2
-                            wrapMode: Text.Wrap
+                            wrapMode: Text.WordWrap
                         }
 
                         PillButton {
@@ -359,6 +403,12 @@ PopoverCard {
                             fallbackText: qsTr("✎")
                             implicitWidth: root.minTouch
                             implicitHeight: root.minTouch
+                            // Keep the full 44dp hit target while trimming
+                            // the horizontal layout footprint so the label
+                            // gets enough room beside the 44dp preview.
+                            Layout.leftMargin: -10
+                            Layout.rightMargin: -10
+                            Layout.alignment: Qt.AlignVCenter
                             Accessible.name: qsTr("Open Brush Studio")
                             onClicked: {
                                 if (root.brushModel) {
@@ -396,13 +446,13 @@ PopoverCard {
             visible: root.studioOpen
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 10
+            spacing: root.sectionSpacing
 
             ListView {
                 Layout.preferredWidth: root.isCompact ? 116 : 148
                 Layout.fillHeight: true
                 clip: true
-                spacing: 4
+                spacing: AnimaTokens.spaceXs
                 model: root.brushModel ? root.brushModel.studioTabs : []
 
                 delegate: Button {
@@ -428,7 +478,7 @@ PopoverCard {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: 6
+                spacing: root.gridGutter
 
                 Label {
                     text: root.activeStudioTab + (root.brushModel && root.brushModel.activeEngineId ? " · " + root.brushModel.activeEngineId : "")
@@ -447,7 +497,7 @@ PopoverCard {
                     ColumnLayout {
                         id: fineCol
                         width: parent.width
-                        spacing: 10
+                        spacing: root.gridGutter
 
                         // Tip shape chips.
                         Repeater {
@@ -531,8 +581,6 @@ PopoverCard {
                                 }
                             }
                         }
-
-                        Item { Layout.preferredHeight: 4 }
                     }
                 }
             }

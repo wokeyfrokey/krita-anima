@@ -38,18 +38,33 @@ Item {
     property int fallbackFontWeight: Font.DemiBold
 
     readonly property url iconDir: Qt.resolvedUrl("icons")
-    readonly property bool svgAvailable: iconName.length > 0 && svgModel.count > 0
+    // List every SVG once and look the requested name up in memory. Re-binding
+    // nameFilters on FolderListModel does not reliably re-query after the
+    // first resolution, which left dynamic slots (e.g. ThumbSidebar swapping
+    // undo -> prev-frame in Animation mode) stuck on their text fallback.
+    readonly property bool svgAvailable: {
+        if (iconName.length === 0 || svgModel.count === 0) {
+            return false
+        }
+        var target = iconName + ".svg"
+        for (var i = 0; i < svgModel.count; ++i) {
+            if (svgModel.get(i, "fileName") === target) {
+                return true
+            }
+        }
+        return false
+    }
 
     implicitWidth: svgAvailable ? size : Math.max(size, fallbackLabel.implicitWidth)
     implicitHeight: size
 
-    // Exact-name filter keeps this a cheap existence probe; QFileSystemWatcher
-    // refreshes it automatically when an SVG is dropped into icons/.
+    // Stable full-folder listing keeps this a single cheap existence probe;
+    // QFileSystemWatcher refreshes it when SVGs are dropped into icons/.
     FolderListModel {
         id: svgModel
         folder: root.iconDir
         showDirs: false
-        nameFilters: root.iconName.length > 0 ? [root.iconName + ".svg"] : []
+        nameFilters: ["*.svg"]
     }
 
     Image {

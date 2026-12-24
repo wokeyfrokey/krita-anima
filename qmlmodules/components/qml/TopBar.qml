@@ -8,10 +8,14 @@ import QtQuick.Layouts
 /**
  * Floating translucent TopBar for v2.0.0 3-Mode Studio (Tablet / Expanded mode).
  * Figma 02_Tablet / TopBar (node 1:283): 1148x46 glass bar inset 16px from the
- * shell edges, y=14. Left cluster 5x 36x36 icon buttons at pitch 40 (x=11),
- * centered Mode Switcher Pill (Draw | Anim | Comic) and right cluster
- * (Brush | Smudge | Eraser | Layers + 28dp active-color dot at x=941).
- * Each visual 36x36 button carries a 44x44 hit target (touchTargetMin).
+ * shell edges. Left cluster 34x34 icon tiles on a 38dp pitch (4dp gap),
+ * centered Mode Switcher Pill (Illustration | Animation | Comic) and right
+ * cluster (tools + drawers + 28dp active-color dot).
+ * Mode labels are locked to the canonical 3-Mode Studio contract:
+ * activeMode 0 = Illustration, 1 = Animation, 2 = Comic. Tabs are sized from
+ * their 12px DemiBold labels so longer words never clip; below the dynamic
+ * collision breakpoint a compact dropdown pill takes over.
+ * Each visual 34x34 button carries a 44x44 hit target (touchTargetMin).
  * Empty gap between clusters passes all events straight through to the canvas.
  *
  * PERFORMANCE DISCIPLINE: never set `layer.enabled: true` on this overlay or its
@@ -33,29 +37,52 @@ Item {
     property var comicDialogueModel: null
     property real uiScale: 1.0
 
-    // Figma 02_Tablet geometry (scaled at uiScale 1.0).
-    // Shell anchors this TopBar at topMargin 8; the bar itself sits 6dp lower
-    // so its glass surface lands at the Figma y=14.
-    readonly property int barTopGap: 6
-    readonly property int barInset: 16
-    readonly property int clusterMargin: 11
-    readonly property int visualSize: 36
-    readonly property int buttonPitch: 40
+    // Apple-style 4/8pt spatial grid mapped onto the existing AnimaTokens
+    // scale. AnimaCanvasShell applies the viewport safe margin (spaceLg);
+    // inside the 46dp glass bar, 6dp vertical padding keeps 34dp tool tiles
+    // concentric with the 16dp outer radius (16 - 6 = 10 = radiusButton).
+    readonly property int barTopGap: 0
+    readonly property int barInset: AnimaTokens.spaceLg
+    readonly property int barPaddingV: 6
+    readonly property int clusterMargin: AnimaTokens.spaceSm
+    readonly property int visualSize: AnimaTokens.topBarHeight - 2 * root.barPaddingV
+    readonly property int buttonPitch: root.visualSize + AnimaTokens.spaceXs
     readonly property int hitSize: AnimaTokens.touchTargetMin
-    readonly property int modePillWidth: 210
+    readonly property int hitOverhang: Math.round((root.hitSize - root.visualSize) / 2)
+    // Mode Switcher: 3dp track padding, 2dp gap, 28dp visual tabs sized from
+    // their 12px DemiBold labels + 12dp balanced horizontal padding.
+    readonly property int modeTrackPadding: 3
+    readonly property int modeTabGap: 2
+    readonly property int modeVisualHeight: 28
+    readonly property int modeTabPaddingH: AnimaTokens.spaceMd
+    readonly property int modeContainerHeight: root.modeVisualHeight + 2 * root.modeTrackPadding
+    readonly property var modeTabs: [
+        { id: 0, label: qsTr("Illustration"), name: qsTr("Illustration Mode") },
+        { id: 1, label: qsTr("Animation"),    name: qsTr("Animation Mode") },
+        { id: 2, label: qsTr("Comic"),        name: qsTr("Comic Mode") }
+    ]
+    //! Computed from the actual tab text metrics (modeRow.implicitWidth) so
+    //! longer canonical labels never clip inside a fixed pill width.
+    readonly property real modePillWidth: modeRow.implicitWidth + 2 * root.modeTrackPadding
 
-    readonly property bool isNarrowTablet: width < 840
-    //! Figma "Mode Switcher Pill" is a centered segmented PillTab control; below
-    //! 720px it would collide with the edge clusters, so a compact dropdown pill
-    //! lives inside the left row instead (narrow-tablet overflow protection).
     readonly property bool modesEnabled: Boolean(studioModeFacade)
-    readonly property bool useSegmentedModes: modesEnabled && width >= 720
     readonly property int activeMode: studioModeFacade ? studioModeFacade.activeMode : 0
-    readonly property string modeLabel: activeMode === 1 ? qsTr("Anim") : (activeMode === 2 ? qsTr("Comic") : qsTr("Draw"))
-    readonly property int leftSlotCount: 1
-        + (activeMode === 1 || activeMode === 2 ? 5 : 4)
-        + (modesEnabled && !useSegmentedModes ? 1 : 0)
+    readonly property string modeLabel: activeMode === 1 ? qsTr("Animation")
+                                        : (activeMode === 2 ? qsTr("Comic") : qsTr("Illustration"))
+    readonly property int baseLeftSlotCount: 1 + (activeMode === 1 || activeMode === 2 ? 5 : 4)
     readonly property int rightSlotCount: activeMode === 2 ? 7 : 5
+    readonly property int baseLeftWidth: root.baseLeftSlotCount * root.buttonPitch - AnimaTokens.spaceXs
+    readonly property int rightClusterWidth: root.rightSlotCount * root.buttonPitch - AnimaTokens.spaceXs
+    //! Require a real 8dp breathing gap between the centered mode switcher
+    //! and both edge clusters; below this width the dropdown pill takes over.
+    readonly property int segmentedModeMinWidth: root.modePillWidth
+        + 2 * Math.max(root.baseLeftWidth, root.rightClusterWidth)
+        + 2 * (root.clusterMargin + AnimaTokens.spaceSm)
+        + 2 * root.barInset
+    readonly property bool useSegmentedModes: root.modesEnabled
+        && width >= root.segmentedModeMinWidth
+    readonly property int leftSlotCount: root.baseLeftSlotCount
+        + (root.modesEnabled && !root.useSegmentedModes ? 1 : 0)
     readonly property color colorSurfaceChrome: AnimaTokens.glassBg
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
@@ -90,7 +117,7 @@ Item {
         }
     }
 
-    // Floating glass bar: Figma x=16, y=14, w=1148, h=46, radius 16,
+    // Floating glass bar: x=16, y=16, w=1148, h=46, radius 16,
     // surface-topbar #1c1c1ed8, chrome shadow #00000052 offset (0,8) r24.
     GlassSurface {
         id: glassBar
@@ -105,26 +132,29 @@ Item {
         surfaceColor: root.colorSurfaceChrome
     }
 
-    // Left cluster (Figma 1:284: x=11, y=5, 196x36 at 5 slots, pitch 40).
-    // Transparent layout host on the glass bar. Each 44x44 hit target centers
-    // its 36x36 Figma visual, so centres stay on 0/40/80/120/160.
+    // Left cluster: 8dp horizontal bar padding, 34dp visual tiles on a 38dp
+    // pitch (4dp gap). Each 44x44 hit target centers its tile; centers stay
+    // on 0/38/76/114/152.
     Item {
         id: leftCluster
         anchors.left: glassBar.left
         anchors.leftMargin: root.clusterMargin
         anchors.verticalCenter: glassBar.verticalCenter
         height: root.visualSize
-        implicitWidth: root.leftSlotCount * root.buttonPitch - 4
-        width: Math.max(0, Math.min(implicitWidth, root.useSegmentedModes
-            ? (glassBar.width - root.modePillWidth) / 2 - root.clusterMargin - 8
-            : glassBar.width - rightCluster.width - root.clusterMargin * 2 - 8))
+        readonly property real maxClusterWidth: root.useSegmentedModes
+            ? (glassBar.width - root.modePillWidth) / 2 - root.clusterMargin - AnimaTokens.spaceSm
+            : glassBar.width - root.rightClusterWidth - root.clusterMargin * 2 - AnimaTokens.spaceSm
+        // Use the actual row width (minus the symmetric hit-box overhang) so
+        // the narrow dropdown pill is never truncated by a slot-count guess.
+        width: Math.max(0, Math.min(Math.max(0, leftRow.implicitWidth - 2 * root.hitOverhang),
+                                    maxClusterWidth))
 
         Flickable {
             anchors.fill: parent
-            anchors.leftMargin: -4
-            anchors.rightMargin: -4
-            anchors.topMargin: -4
-            anchors.bottomMargin: -4
+            anchors.leftMargin: -root.hitOverhang
+            anchors.rightMargin: -root.hitOverhang
+            anchors.topMargin: -root.hitOverhang
+            anchors.bottomMargin: -root.hitOverhang
             contentWidth: leftRow.implicitWidth
             contentHeight: height
             clip: true
@@ -133,7 +163,7 @@ Item {
             Row {
                 id: leftRow
                 height: parent.height
-                spacing: -4
+                spacing: root.buttonPitch - root.hitSize
 
                 // Gallery (Figma Btn/Gallery at cluster x=0)
                 Button {
@@ -307,7 +337,7 @@ Item {
                                 width: root.visualSize
                                 height: root.visualSize
                                 radius: AnimaTokens.radiusButton
-                                color: actBtn.isActive ? root.accentTint
+                                color: actBtn.isActive ? root.colorAccent
                                      : actBtn.pressed ? root.accentTintStrong
                                      : actBtn.hovered ? AnimaTokens.controlFill
                                      : "transparent"
@@ -321,7 +351,7 @@ Item {
                                 fallbackText: modelData.shortLbl
                                 fallbackPixelSize: 11
                                 fallbackFontWeight: Font.Medium
-                                color: actBtn.isActive ? root.colorAccent : root.colorTextPrimary
+                                color: root.colorTextPrimary
                                 // Active-tool tint cross-fades smoothly (110ms token).
                                 Behavior on color {
                                     ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
@@ -334,34 +364,43 @@ Item {
         }
     }
 
-    // Frosted-glass Mode Switcher Pill (Figma 1:315 — centered 210x33, three
-    // PillTab pills 58/66/76 x 27 at x=3/63/131, y=3, 2dp gap). Reuses the
-    // PillButton (PillTab) primitive; each tab keeps a >= 44dp hit box while
-    // the visible pill is 27dp tall.
+    // Frosted-glass Mode Switcher Pill: centered container with 3dp track
+    // padding, 2dp gap and 28dp visual tabs sized dynamically from their 12px
+    // DemiBold labels + 12dp horizontal padding. Each tab keeps a >= 44dp hit
+    // box while the visible pill is 28dp tall; inactive tabs are transparent
+    // at rest (no nested pill outlines), only the active tab glows accentBlue.
     Item {
         id: modeSwitcher
         visible: root.useSegmentedModes
         anchors.horizontalCenter: glassBar.horizontalCenter
         anchors.verticalCenter: glassBar.verticalCenter
         width: root.modePillWidth
-        height: 33
+        height: root.modeContainerHeight
+
+        // Container pill: 3dp padding top/bottom around the 28dp visual tabs.
+        Rectangle {
+            anchors.fill: parent
+            radius: AnimaTokens.radiusPill
+            color: AnimaTokens.controlFill
+        }
 
         Row {
+            id: modeRow
             anchors.centerIn: parent
-            spacing: 2
+            height: root.hitSize
+            spacing: root.modeTabGap
 
             Repeater {
-                model: [
-                    { id: 0, label: qsTr("Draw"), name: qsTr("Illustration Mode"), tabWidth: 58 },
-                    { id: 1, label: qsTr("Anim"), name: qsTr("Animation Mode"), tabWidth: 66 },
-                    { id: 2, label: qsTr("Comic"), name: qsTr("Comic Mode"), tabWidth: 76 }
-                ]
+                model: root.modeTabs
                 delegate: PillButton {
                     id: tabBtn
                     text: modelData.label
                     compact: true
+                    leftPadding: 0
+                    rightPadding: 0
                     active: root.activeMode === modelData.id
-                    implicitWidth: modelData.tabWidth
+                    implicitWidth: Math.max(root.hitSize,
+                                            tabLbl.implicitWidth + 2 * root.modeTabPaddingH)
                     implicitHeight: root.hitSize
                     Accessible.name: modelData.name
                     onClicked: {
@@ -373,22 +412,26 @@ Item {
                         Rectangle {
                             anchors.centerIn: parent
                             width: tabBtn.width
-                            height: 27
+                            height: root.modeVisualHeight
                             radius: AnimaTokens.radiusPill
                             color: tabBtn.active ? root.colorAccent
                                  : tabBtn.pressed ? AnimaTokens.controlFillStrong
-                                 : AnimaTokens.controlFill
-                            border.width: tabBtn.active ? 0 : 1
-                            border.color: AnimaTokens.borderHairline
+                                 : tabBtn.hovered ? AnimaTokens.controlFill
+                                 : "transparent"
+                            border.width: 0
+                            border.color: "transparent"
                         }
                     }
                     contentItem: Item {
+                        implicitWidth: tabLbl.implicitWidth
+                        implicitHeight: tabLbl.implicitHeight
                         Text {
+                            id: tabLbl
                             anchors.centerIn: parent
                             text: tabBtn.text
                             color: tabBtn.active ? root.colorTextPrimary : AnimaTokens.textSecondary
-                            font.pixelSize: 13
-                            font.weight: tabBtn.active ? Font.DemiBold : Font.Medium
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
                         }
                     }
                 }
@@ -396,19 +439,19 @@ Item {
         }
     }
 
-    // Right cluster (Figma 1:322: x=941, y=5, 196x36 — 4 icon buttons at
-    // 0/40/80/120 + Color Dot Slot at 160; dot 28x28 at 4,4).
+    // Right cluster: 8dp horizontal bar padding, 34dp visual tiles on a 38dp
+    // pitch (4dp gap), plus the 28dp Color Dot centered in its tile.
     Item {
         id: rightCluster
         anchors.right: glassBar.right
         anchors.rightMargin: root.clusterMargin
         anchors.verticalCenter: glassBar.verticalCenter
         height: root.visualSize
-        width: root.rightSlotCount * root.buttonPitch - 4
+        width: root.rightClusterWidth
 
         Row {
             anchors.centerIn: parent
-            spacing: -4
+            spacing: root.buttonPitch - root.hitSize
 
             Repeater {
                 model: root.activeMode === 1
@@ -464,11 +507,11 @@ Item {
                             width: root.visualSize
                             height: root.visualSize
                             radius: AnimaTokens.radiusButton
-                            color: toolBtn.active ? root.accentTint
+                            color: toolBtn.active ? root.colorAccent
                                  : toolBtn.pressed ? root.accentTintStrong
                                  : (modelData.isAction || toolBtn.hovered) ? AnimaTokens.controlFill
                                  : "transparent"
-                            border.width: modelData.isAction ? 1 : 0
+                            border.width: modelData.isAction && !toolBtn.active ? 1 : 0
                             border.color: root.colorHairline
                         }
                     }
@@ -480,11 +523,7 @@ Item {
                             fallbackText: modelData.text
                             fallbackPixelSize: modelData.text.length > 1 ? 11 : 14
                             fallbackFontWeight: Font.Medium
-                            color: toolBtn.active ? root.colorAccent : root.colorTextPrimary
-                            // Active-tool tint cross-fades smoothly (110ms token).
-                            Behavior on color {
-                                ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
-                            }
+                            color: root.colorTextPrimary
                         }
                     }
                 }

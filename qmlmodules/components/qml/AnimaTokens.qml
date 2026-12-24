@@ -40,6 +40,11 @@ QtObject {
     readonly property color danger: "#F06464"
 
     // ---- layout ----
+    readonly property int spaceXs: 4
+    readonly property int spaceSm: 8
+    readonly property int spaceMd: 12
+    readonly property int spaceLg: 16
+    readonly property int spaceXl: 24
     readonly property int topBarHeight: 46
     readonly property int topBarPaddingX: 14
     readonly property int topBarItemSpacing: 12

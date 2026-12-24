@@ -20,6 +20,10 @@ Item {
     property var comicFacade: null
     property var perspectiveFacade: null
     property real uiScale: 1.0
+    //! Upper bound supplied by the hosting slot (shell width minus margins).
+    //! Kept independent from parent.width so the content-sized pill inside a
+    //! width-follows-item loader has no circular width binding.
+    property real maxWidth: 820
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property int visualTab: 27
     readonly property color colorHairline: AnimaTokens.borderHairline
@@ -28,8 +32,8 @@ Item {
     readonly property color colorAccent: AnimaTokens.accentBlue
 
     height: Math.max(45, Math.round(45 * uiScale))
-    implicitWidth: Math.min(parent ? parent.width - 24 : 820, comicRow.implicitWidth + 26)
-    width: implicitWidth
+    implicitWidth: comicRow.implicitWidth + 26
+    width: Math.min(implicitWidth, maxWidth)
 
     Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
 

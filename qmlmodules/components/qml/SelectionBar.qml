@@ -8,8 +8,10 @@ import QtQuick.Layouts
 /**
  * Contextual floating Selection bottom bar for v1.0.0 Core UI.
  * Figma 05_Overlays_Menus / SelectionTransformBar (4:204): 45dp glass popover
- * bar (radius 16, popover shadow), 27dp PillTabs inset 13dp with >= 44dp hit
- * targets, hairline divider, action pills.
+ * bar (radius 16, popover shadow), 33dp tabs (radius 10) concentric inside
+ * the 6dp vertical inset, 8dp horizontal inner padding (spaceSm), 6dp
+ * sibling pill gap, >= 44dp hit targets, hairline divider with 8dp symmetric
+ * clearance.
  * Modes: Freehand, Rectangle, Ellipse, Automatic, Contiguous.
  * Actions: Invert, Feather, Copy, Cut, Paste, Clear, Done.
  */
@@ -19,7 +21,13 @@ Item {
     property var selectionFacade: null
     property real uiScale: 1.0
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
-    readonly property int visualTab: 27
+    readonly property int visualTab: 33
+    // 6dp vertical inner padding (16 - 6 = 10 concentric tile radius) + 8dp
+    // horizontal padding; dividers get 8dp (spaceSm) of clearance both sides.
+    readonly property int barPaddingV: 6
+    readonly property int barPaddingH: AnimaTokens.spaceSm
+    readonly property int pillSpacing: 6
+    readonly property int dividerMargin: Math.max(0, AnimaTokens.spaceSm - root.pillSpacing)
     readonly property color colorHairline: AnimaTokens.borderHairline
     readonly property color colorTextPrimary: AnimaTokens.textPrimary
     readonly property color colorTextSecondary: AnimaTokens.textSecondary
@@ -32,7 +40,8 @@ Item {
     enabled: isActive
     Behavior on opacity { NumberAnimation { duration: AnimaTokens.motionPopoverEnterMs; easing.type: Easing.OutCubic } }
     height: Math.max(45, Math.round(45 * uiScale))
-    implicitWidth: Math.min(parent ? parent.width - 24 : 760, rowLayout.implicitWidth + 26)
+    implicitWidth: Math.min(parent ? parent.width - AnimaTokens.spaceLg * 2 : 760,
+                            rowLayout.implicitWidth + root.barPaddingH * 2)
     width: implicitWidth
 
     GlassSurface {
@@ -47,8 +56,8 @@ Item {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.leftMargin: 13
-        anchors.rightMargin: 13
+        anchors.leftMargin: root.barPaddingH
+        anchors.rightMargin: root.barPaddingH
         contentWidth: rowLayout.implicitWidth
         contentHeight: height
         clip: true
@@ -58,7 +67,7 @@ Item {
             id: rowLayout
             y: Math.round((flick.height - height) / 2)
             height: root.minTouch
-            spacing: 8
+            spacing: root.pillSpacing
 
             Repeater {
                 model: [
@@ -80,7 +89,7 @@ Item {
                             anchors.centerIn: parent
                             width: parent.width
                             height: root.visualTab
-                            radius: AnimaTokens.radiusPill
+                            radius: AnimaTokens.radiusButton
                             color: modeBtn.isActive ? root.colorAccent
                                  : modeBtn.pressed ? AnimaTokens.controlFillStrong
                                  : AnimaTokens.controlFill
@@ -107,6 +116,8 @@ Item {
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 27
                 Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: root.dividerMargin
+                Layout.rightMargin: root.dividerMargin
                 color: root.colorHairline
             }
 
@@ -132,7 +143,7 @@ Item {
                             anchors.centerIn: parent
                             width: parent.width
                             height: root.visualTab
-                            radius: AnimaTokens.radiusPill
+                            radius: AnimaTokens.radiusButton
                             color: actBtn.isDone ? root.colorAccent
                                  : actBtn.pressed ? AnimaTokens.controlFillStrong
                                  : AnimaTokens.controlFill

@@ -55,7 +55,7 @@ Item {
     // Figma 06_Animation_Timeline AnimationTimelineBar (4:283) = 129dp tall on tablet;
     // Figma 03_Phone PhoneBottomBar (1:557) = 56dp tall, bottom inset 30dp (y=758 of 844).
     readonly property int phoneBottomMargin: 30
-    readonly property int phoneSideMargin: 16
+    readonly property int phoneSideMargin: AnimaTokens.spaceLg
     readonly property int phoneTopMargin: 52
     readonly property int phoneTopBarHeight: Math.max(46, Math.round(46 * root.uiScale))
 
@@ -78,23 +78,23 @@ Item {
             const phoneBarHeight = (root.topBarFacade && root.topBarFacade.canvasOnly)
                 ? 0
                 : (Math.max(56, Math.round(56 * root.uiScale)) + root.phoneBottomMargin)
-            const dockHeight = root.activeModeDockHeight > 0 ? (root.activeModeDockHeight + 12) : 0
-            return phoneBarHeight + dockHeight + 12
+            const dockHeight = root.activeModeDockHeight > 0 ? (root.activeModeDockHeight + AnimaTokens.spaceMd) : 0
+            return phoneBarHeight + dockHeight + AnimaTokens.spaceMd
         }
         if (root.activeModeDockHeight > 0) {
-            return root.activeModeDockHeight + 12 + 12
+            return root.activeModeDockHeight + AnimaTokens.spaceMd + AnimaTokens.spaceLg
         }
-        return 18
+        return AnimaTokens.spaceLg
     }
 
     readonly property int topChromeClearance: {
-        if (root.topBarFacade && root.topBarFacade.canvasOnly) return 16
+        if (root.topBarFacade && root.topBarFacade.canvasOnly) return AnimaTokens.spaceLg
         if (root.isCompact) {
             // Figma 03_Phone PhoneTopBar (1:532) sits at y=52, height 46.
-            return root.phoneTopMargin + root.phoneTopBarHeight + 12
+            return root.phoneTopMargin + root.phoneTopBarHeight + AnimaTokens.spaceMd
         }
-        const topBarMinTouch = Math.max(44, Math.round(48 * root.uiScale))
-        return 8 + (topBarMinTouch + 12) + 8
+        // Viewport safe margin (16) + TopBar height (46) + popover gap (12).
+        return AnimaTokens.spaceLg + AnimaTokens.topBarHeight + AnimaTokens.spaceMd
     }
 
     // Color-Drop state forwarded from top bar drag gesture
@@ -188,15 +188,14 @@ Item {
     }
 
     // Floating TopBar (expanded tablet/desktop mode).
-    // Figma 02_Tablet TopBar (1:283): x=16, y=14, 1148x46. Shell anchors at
-    // topMargin 8; TopBar adds barTopGap 6 so the glass surface lands at y=14.
+    // Unified viewport safe margin: x=16, y=16, 1148x46 (spaceLg on all edges).
     TopBar {
         id: topBar
         visible: !root.isCompact && !(root.topBarFacade && root.topBarFacade.canvasOnly)
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.topMargin: 8
+        anchors.topMargin: AnimaTokens.spaceLg
         facade: root.topBarFacade
         studioModeFacade: root.studioModeFacade
         timelineFacade: root.timelineFacade
@@ -383,6 +382,14 @@ Item {
         timelineFacade: root.timelineFacade
         animationMode: root.studioModeFacade ? (root.studioModeFacade.activeMode === 1) : false
         uiScale: root.uiScale
+        // Animation Mode hosts the filmstrip dock at the bottom; raise the
+        // capsule to the standard top-chrome clearance (16 + 46 + 12 = 74)
+        // so it never collides with the dock at 1180x820 or uiScale 1.5.
+        topInset: root.studioModeFacade
+                  && root.studioModeFacade.v2ModesEnabled
+                  && root.studioModeFacade.activeMode === 1
+                  ? (AnimaTokens.spaceLg + AnimaTokens.topBarHeight + AnimaTokens.spaceMd)
+                  : 180
     }
 
     // Compact Phone Bottom Toolbar (< 600dp)
@@ -442,7 +449,7 @@ Item {
         id: statusToast
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: colorDropOverlay.visible ? (root.topChromeClearance + colorDropOverlay.height + 8) : root.topChromeClearance
+        anchors.topMargin: colorDropOverlay.visible ? (root.topChromeClearance + colorDropOverlay.height + AnimaTokens.spaceSm) : root.topChromeClearance
         uiScale: root.uiScale
     }
 
@@ -509,10 +516,11 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 8
+        anchors.leftMargin: root.isCompact ? root.phoneSideMargin : AnimaTokens.spaceLg
+        anchors.rightMargin: root.isCompact ? root.phoneSideMargin : AnimaTokens.spaceLg
         anchors.bottomMargin: root.isCompact
-            ? (root.phoneBottomMargin + Math.max(56, Math.round(56 * root.uiScale)) + 12)
-            : 12
+            ? (root.phoneBottomMargin + Math.max(56, Math.round(56 * root.uiScale)) + AnimaTokens.spaceMd)
+            : AnimaTokens.spaceLg
         height: animLoader.item ? animLoader.item.height : Math.max(120, Math.round((root.isCompact ? 136 : 129) * root.uiScale))
         opacity: shown ? 1.0 : 0.0
         visible: opacity > 0.01
@@ -546,8 +554,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.isCompact
-            ? (root.phoneBottomMargin + Math.max(56, Math.round(56 * root.uiScale)) + 12)
-            : 12
+            ? (root.phoneBottomMargin + Math.max(56, Math.round(56 * root.uiScale)) + AnimaTokens.spaceMd)
+            : AnimaTokens.spaceLg
         width: comicLoader.item ? comicLoader.item.width : 0
         height: Math.max(45, Math.round(45 * root.uiScale))
         opacity: shown ? 1.0 : 0.0
@@ -568,6 +576,7 @@ Item {
                     comicFacade: root.comicFacade
                     perspectiveFacade: root.perspectiveFacade
                     uiScale: root.uiScale
+                    maxWidth: root.width - 2 * (root.isCompact ? root.phoneSideMargin : AnimaTokens.spaceLg)
                 }
             }
         }
@@ -617,7 +626,7 @@ Item {
         visible: root.topBarFacade ? root.topBarFacade.canvasOnly : false
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 16
+        anchors.bottomMargin: AnimaTokens.spaceLg
         implicitHeight: Math.max(44, Math.round(44 * root.uiScale))
         leftPadding: 18
         rightPadding: 18

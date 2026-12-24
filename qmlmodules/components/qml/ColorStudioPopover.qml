@@ -50,9 +50,9 @@ Item {
         // Figma ColorStudioPopover: 300x368.
         width: root.isCompact ? root.width : 300
         height: root.isCompact ? Math.min(520, root.height * 0.72) : 368
-        x: root.isCompact ? 0 : root.width - width - 16
-        y: root.isCompact ? root.height - height : 64
-        padding: 15
+        x: root.isCompact ? 0 : root.width - width - AnimaTokens.spaceLg
+        y: root.isCompact ? root.height - height : (AnimaTokens.spaceLg + AnimaTokens.topBarHeight + AnimaTokens.spaceMd)
+        padding: AnimaTokens.spaceLg
 
         onClosed: {
             if (root.colorFacade && root.colorFacade.popoverOpen) {
@@ -85,7 +85,7 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            spacing: 12
+            spacing: AnimaTokens.spaceMd
 
             // Compact phone swipe-down drag handle
             Rectangle {

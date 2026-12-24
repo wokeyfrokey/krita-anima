@@ -33,6 +33,11 @@
     "danger": "#F06464"
   },
   "layout": {
+    "spaceXs": 4,
+    "spaceSm": 8,
+    "spaceMd": 12,
+    "spaceLg": 16,
+    "spaceXl": 24,
     "topBarHeight": 46,
     "topBarPaddingX": 14,
     "topBarItemSpacing": 12,

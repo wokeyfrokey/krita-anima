@@ -17,6 +17,8 @@ Item {
     property int contextualBottomMargin: isCompact ? 76 : 20
     readonly property bool isCompact: width < 600
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
+    // Viewport safe margin (16) + TopBar (46) + popover gap (12).
+    readonly property int popoverTopGap: AnimaTokens.spaceLg + AnimaTokens.topBarHeight + AnimaTokens.spaceMd
     readonly property color colorSurfacePopover: AnimaTokens.popoverBg
     readonly property color colorSurfaceCard: AnimaTokens.cardBg
     readonly property color colorHairline: AnimaTokens.borderHairline
@@ -36,8 +38,8 @@ Item {
         width: root.isCompact ? root.width : 300
         height: root.isCompact ? Math.min(440, root.height * 0.6) : 440
         x: root.isCompact ? 0 : 120
-        y: root.isCompact ? root.height - height : 64
-        padding: 15
+        y: root.isCompact ? root.height - height : root.popoverTopGap
+        padding: AnimaTokens.spaceLg
 
         onClosed: {
             if (root.adjustmentsFacade && root.adjustmentsFacade.popoverOpen) {
@@ -70,7 +72,7 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            spacing: 12
+            spacing: AnimaTokens.spaceMd
 
             // Compact phone swipe-down dismiss handle
             Rectangle {

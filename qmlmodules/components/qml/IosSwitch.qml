@@ -23,7 +23,13 @@ Switch {
         color: AnimaTokens.textPrimary
         font: control.font
         verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
         leftPadding: 2
+        // Reserve the right-anchored track + spacing so the implicit width
+        // includes the indicator and long labels can never overlap the knob.
+        rightPadding: text.length > 0
+                     ? (control.indicator ? control.indicator.implicitWidth : 42) + control.spacing
+                     : 0
     }
 
     indicator: Rectangle {

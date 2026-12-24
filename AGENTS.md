@@ -65,9 +65,7 @@ updating both scripts in the same commit (`AnimaTokens.qml` itself is
 excluded by design: it is the generated hex source).
 
 Never trust bare `bash` on Windows PATH (possible broken WSL stub); invoke
-Git Bash explicitly. Zero multimodal Figma calls (`get_design_context` /
-`get_screenshot` are banned by the MCP contract — metadata + variable defs
-only).
+Git Bash explicitly. Multimodal Figma calls (get_design_context, get_screenshot) and local Qt 6.8 preview screenshots are allowed for UI parity, redesign, and structural QML refactoring. Scope Figma calls to small component nodes first.
 
 ## Zero-compile preview
 

@@ -34,8 +34,9 @@ Popup {
     width: isCompact ? (parent ? parent.width : 360) : 340
     height: isCompact ? Math.min(420, parent ? parent.height * 0.6 : 400) : 380
     x: isCompact ? 0 : 120
-    y: isCompact ? (parent ? parent.height - height : 0) : 64
-    padding: 15
+    y: isCompact ? (parent ? parent.height - height : 0)
+                 : (AnimaTokens.spaceLg + AnimaTokens.topBarHeight + AnimaTokens.spaceMd)
+    padding: AnimaTokens.spaceLg
 
     onClosed: {
         if (root.toolOptionsFacade && root.toolOptionsFacade.popoverOpen) {
@@ -68,7 +69,7 @@ Popup {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 12
+        spacing: AnimaTokens.spaceMd
 
         // Compact phone swipe-down dismiss handle
         Rectangle {

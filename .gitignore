@@ -62,3 +62,7 @@ krita-anima-figma/figma-mcp-config.local.json
 krita-anima-figma/preview/aqtinstall.log
 .serena/
 
+# Local UI parity capture artifacts (temporary; never commit)
+krita-anima-figma/preview/_ui_shots/
+/test.tif
+

@@ -6,9 +6,10 @@ import QtQuick.Effects
 
 /**
  * AnimaGlass / GlassSurface — the frosted-acrylic base every elevated surface
- * builds on. Translucent fill, whisper-thin specular rim, a top inner
- * highlight line, and a soft ambient shadow via Qt6 MultiEffect (which paints
- * the hidden source panel plus a blurred copy behind it).
+ * builds on. Translucent fill, one clean 1px specular outer rim, a borderless
+ * top-lit frosted sheen gradient clipped to the panel radius, and a soft
+ * ambient shadow via Qt6 MultiEffect (which paints the hidden source panel
+ * plus a blurred copy behind it).
  *
  * Drop-in for a plain `background: Rectangle { ... }`. Falls back to a direct
  * (un-shadowed) Rectangle if the effect cannot render.
@@ -57,33 +58,20 @@ Item {
         border.width: surface.showRim ? 1 : 0
         border.color: surface.hairlineColor
 
-        // Top inner specular rim: the thin acrylic highlight that makes dark
-        // glass read as real frosted acrylic instead of flat gray plastic.
-        Rectangle {
-            visible: surface.showRim
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: 1
-            anchors.topMargin: 1.5
-            height: Math.min(parent.height / 2, parent.radius)
-            radius: parent.radius
-            color: "transparent"
-            border.width: 1
-            border.color: AnimaTokens.borderHairline
-        }
-
-        // Subtle top-edge inner highlight line (separate from the outer rim).
+        // Top-lit glass sheen: borderless vertical gradient on a rectangle
+        // sharing the panel's exact radius. Qt clips the gradient to that
+        // rounded shape, so there is no overhanging 1px line and no inner
+        // bubble outline cutting across child controls.
         Rectangle {
             visible: surface.showHighlight
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: 6
-            anchors.topMargin: 1.5
-            height: 1
-            radius: 1
-            color: AnimaTokens.innerHighlight
+            anchors.fill: parent
+            radius: parent.radius
+            color: "transparent"
+            border.width: 0
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: AnimaTokens.innerHighlight }
+                GradientStop { position: 0.22; color: "transparent" }
+            }
         }
     }
 }

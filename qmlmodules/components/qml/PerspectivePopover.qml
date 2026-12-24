@@ -41,8 +41,9 @@ PopoverCard {
     height: contentColumn.implicitHeight + topPadding + bottomPadding
     x: isCompact ? 0 : Math.max(8, (parent ? parent.width : 800) / 2 - width / 2)
     y: isCompact ? (parent ? parent.height - height : 0)
-                 : Math.max(64, (parent ? parent.height : 800) / 2 - height / 2)
-    padding: 14
+                 : Math.max(AnimaTokens.spaceLg + AnimaTokens.topBarHeight + AnimaTokens.spaceMd,
+                            (parent ? parent.height : 800) / 2 - height / 2)
+    padding: AnimaTokens.spaceLg
 
     onClosed: {
         if (root.perspectiveFacade && root.perspectiveFacade.popoverOpen) {
@@ -53,7 +54,7 @@ PopoverCard {
     ColumnLayout {
         id: contentColumn
         anchors.fill: parent
-        spacing: 10
+        spacing: AnimaTokens.spaceMd
 
         Label {
             text: qsTr("Perspective Guides")

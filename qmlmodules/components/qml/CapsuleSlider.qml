@@ -8,9 +8,11 @@ import QtQuick.Controls
  * AnimaGlass / CapsuleSlider — 1:1 port of Figma "SliderCapsule"
  * (xAiIHOCdzNChD6awdwaDH4 node 1:243: vertical capsule slider for Brush Size
  * & Opacity in ThumbSidebar). 32dp pill container (controlFill, 1dp hairline
- * rim that turns accentBlue while dragging) with a 24dp bottom-anchored value
- * bar (controlFillStrong resting, accentBlue active) as the sole value
- * indicator — the design has no separate thumb, so the handle is an invisible
+ * rim that turns accentBlue while hovered/pressed) with a 24dp-wide
+ * bottom-anchored value bar (controlFillStrong resting, accentBlue active) as
+ * the sole value indicator. A minimum 12dp capsule fill keeps low values (e.g.
+ * 36/500) reading as a clean bar instead of a floating marble/dot inside the
+ * tube. The design has no separate thumb, so the handle is an invisible
  * >=44dp hit target carrying the floating live-value badge (badgeFadeMs fade).
  * Keeps Slider's from/to/value/stepSize/orientation API.
  */
@@ -18,10 +20,17 @@ Slider {
     id: control
 
     orientation: Qt.Vertical
+    hoverEnabled: true
     property string label: ""
     property string unit: ""
     property int badgeDecimals: 0
     property bool showBadge: true
+    //! Explicit active variant (accentBlue rim and value bar) for callers that
+    //! want a highlighted rail; hover/press accent works independently.
+    property bool highlighted: false
+    readonly property bool accentState: control.pressed || control.hovered || control.highlighted
+    //! Minimum visual fill length so low percentages cannot collapse into a dot.
+    readonly property int minFillLength: AnimaTokens.spaceMd
 
     readonly property string badgeText: (badgeDecimals > 0
         ? value.toFixed(badgeDecimals)
@@ -39,22 +48,28 @@ Slider {
         radius: AnimaTokens.radiusPill
         color: AnimaTokens.controlFill
         border.width: 1
-        border.color: control.pressed ? AnimaTokens.accentBlue : AnimaTokens.borderHairline
+        border.color: control.accentState ? AnimaTokens.accentBlue : AnimaTokens.borderSubtle
         Behavior on border.color {
             ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
         }
 
-        // Value bar: 24dp pill anchored to the active end (bottom for
+        // Value bar: 24dp-wide capsule anchored to the active end (bottom for
         // vertical, left for horizontal); its length is the value read-out.
-        // Inset = Figma's 4dp container padding ((32 - 24) / 2).
+        // Inset = Figma's 4dp container padding ((32 - 24) / 2). The fill uses
+        // the full inner cross-axis width and a minimum 12dp capsule length, so
+        // low values read as a clean pill bar rather than a floating dot.
         readonly property real inset: (AnimaTokens.sliderCapsuleWidth - AnimaTokens.sliderValueBarWidth) / 2
         Rectangle {
-            width: parent.horiz ? Math.max(AnimaTokens.sliderValueBarWidth, (parent.width - 2 * parent.inset) * control.position) : AnimaTokens.sliderValueBarWidth
-            height: parent.horiz ? AnimaTokens.sliderValueBarWidth : Math.max(AnimaTokens.sliderValueBarWidth, (parent.height - 2 * parent.inset) * control.position)
+            width: parent.horiz
+                ? Math.max(control.minFillLength, (parent.width - 2 * parent.inset) * control.position)
+                : AnimaTokens.sliderValueBarWidth
+            height: parent.horiz
+                ? AnimaTokens.sliderValueBarWidth
+                : Math.max(control.minFillLength, (parent.height - 2 * parent.inset) * control.position)
             x: parent.horiz ? parent.inset : (parent.width - width) / 2
             y: parent.horiz ? (parent.height - height) / 2 : parent.height - parent.inset - height
             radius: AnimaTokens.radiusPill
-            color: control.pressed ? AnimaTokens.accentBlue : AnimaTokens.controlFillStrong
+            color: control.accentState ? AnimaTokens.accentBlue : AnimaTokens.controlFillStrong
             Behavior on color {
                 ColorAnimation { duration: AnimaTokens.motionButtonMs; easing.type: Easing.OutCubic }
             }

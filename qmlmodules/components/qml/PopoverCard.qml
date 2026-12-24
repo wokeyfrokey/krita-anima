@@ -27,8 +27,8 @@ Popup {
     property int animDuration: AnimaTokens.motionPopoverEnterMs
     property int exitAnimDuration: AnimaTokens.motionPopoverExitMs
 
-    // Figma popover chrome: 15dp content inset (header at 15,15).
-    padding: 15
+    // Unified 4/8pt popover chrome: 16dp outer padding (spaceLg).
+    padding: AnimaTokens.spaceLg
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                             contentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,

@@ -1,8 +1,9 @@
 # UI Handoff — Anima live shell → DeepSeek session
 
-Date: 2026-12-21. Prepared by the previous agent session. This file is the
-authoritative starting point for UI fidelity work; read AGENTS.md first — its
-token-sync + 3-step facade contract + verification gates remain binding.
+Date: 2026-12-21 (updated 2026-12-24). Prepared by the previous agent session.
+This historical file is superseded for new UI work by
+`UI_HANDOFF_NEXT_AGENT.md`; read AGENTS.md first — its token-sync + 3-step facade
+contract + verification gates remain binding.
 
 ## 1. What is DONE and verified (do not redo)
 
@@ -34,12 +35,12 @@ after the 1180×820 pin: **"no ui changes."** Interpretations to test, in order:
    `QT_QUICK_CONTROLS_STYLE=Basic` offscreen qml.exe probe of
    `krita-anima-figma/preview/MockLauncher.qml` as the reference render to diff
    against live).
-2. **Figma reference is not machine-available here**: `FIGMA_FILE_KEY` /
-   `FIGMA_ACCESS_TOKEN` are unset on this machine (repo keeps `${...}`
-   placeholders — never inline real values). Ask the user for the file key +
-   token env setup or for two local screenshots (live window + target Figma
-   frame). Zero remote image tool calls (get_screenshot/get_design_context are
-   banned by the operating contract); metadata/variable-defs only.
+2. **Figma reference availability**: `FIGMA_FILE_KEY` is set to the known file
+   key; access-token values remain externalized as `${...}` placeholders and
+   must never be inlined into committed files. Figma metadata, variable defs,
+   design context, screenshots, and local Qt screenshot capture are all allowed.
+   Scope each Figma visual call to one small component/sub-frame node ID; on a
+   timeout, use metadata to descend one level and retry a smaller child.
 3. **Content, not chrome**: facades are partly mock-backed (layers/brush
    thumbnails), `flipVertical()` is signal-only, brush size/flow external sync
    is unwireable — panels render structure but not populated Figma content.
@@ -98,16 +99,15 @@ avoid pushing both at once to the same branch.
   `3:2` 04_Gallery_Welcome · `3:3` 05_Overlays_Menus · `3:4`
   06_Animation_Timeline · `3:5` 07_Brand_Motion · `15:2`
   08_Missing_Core_Fixes · `15:3` 09_Future_v2_Roadmap.
-- **MCP rules (from user AGENTS.md, hard):** Figma MCP server works with
-  the existing session; call `figma.create_session({fileKey, description})`
-  first, pass the returned `sessionId` on later calls. ONLY text tools are
-  allowed: `get_metadata({fileKey, nodeId})` and
-  `get_variable_defs({fileKey, nodeId})`. **Never call `get_screenshot`,
-  `get_design_context`, or any image-returning tool.** Note
-  `get_variable_defs` fails with "nothing selected" on both the page id
-  (`0:1`/`1:3`) and the root frame id; pass `1:277` (or `1:283` TopBar)
-  for `02_Tablet` values. Re-pull metadata before editing a slice instead of
-  relying on this summary.
+- **MCP rules (updated 2026-12-24):** Figma MCP server works with the existing
+  session; call `figma.create_session({fileKey, description})` first and pass the
+  returned `sessionId` on later calls. `get_metadata`, `get_variable_defs`,
+  `get_design_context`, and `get_screenshot` are allowed, as are local Qt 6.8
+  preview screenshots. Keep visual calls small: one component/sub-frame node ID
+  at a time. On timeout, descend one level with metadata rather than retrying an
+  oversized page. Note `get_variable_defs` may fail with "nothing selected" on a
+  page ID; pass `1:277` (or `1:283` TopBar) for `02_Tablet` values. Re-pull
+  metadata before editing a slice instead of relying on this summary.
 
 ### 6.1 `02_Tablet_1180x820` frame geometry contract (from get_metadata 1:3)
 

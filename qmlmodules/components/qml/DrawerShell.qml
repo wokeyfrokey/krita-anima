@@ -22,13 +22,15 @@ Popup {
     property string title: ""
     property real uiScale: 1.0
     property bool pinned: false
-    //! Figma LayersDrawer width 292 (15dp horizontal inset each side).
+    //! Figma LayersDrawer width 292 with 16dp horizontal inset each side.
     property int drawerWidth: 292
     property real compactHeightFraction: 0.6
     property int compactMaxHeight: 440
     property int tabletMaxHeight: 560
 
     readonly property bool isCompact: parent ? parent.width < 600 : false
+    // Viewport safe margin (16) + TopBar (46) + popover gap (12).
+    readonly property int topGap: AnimaTokens.spaceLg + AnimaTokens.topBarHeight + AnimaTokens.spaceMd
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
     readonly property int rowHeight: Math.max(56, Math.round(64 * uiScale))
     readonly property color colorSurfacePopover: AnimaTokens.popoverBg
@@ -53,11 +55,11 @@ Popup {
     width: isCompact ? (parent ? parent.width : 360) : drawerWidth
     height: isCompact
             ? Math.min(compactMaxHeight, parent ? parent.height * compactHeightFraction : compactMaxHeight)
-            : Math.min(tabletMaxHeight, parent ? parent.height - 96 : tabletMaxHeight)
-    x: isCompact ? 0 : (parent ? parent.width - width - 16 : 0)
-    y: isCompact ? (parent ? parent.height - height : 0) : 64
-    // Figma drawer chrome: 15dp inset (header at 15,15).
-    padding: 15
+            : Math.min(tabletMaxHeight, parent ? parent.height - root.topGap - AnimaTokens.spaceLg : tabletMaxHeight)
+    x: isCompact ? 0 : (parent ? parent.width - width - AnimaTokens.spaceLg : 0)
+    y: isCompact ? (parent ? parent.height - height : 0) : root.topGap
+    // Unified popover chrome: 16dp outer padding (spaceLg).
+    padding: AnimaTokens.spaceLg
 
     enter: Transition {
         ParallelAnimation {
@@ -83,7 +85,7 @@ Popup {
     }
 
     contentItem: ColumnLayout {
-        spacing: 12
+        spacing: AnimaTokens.spaceMd
 
         // Compact phone swipe-down dismiss handle
         Rectangle {
@@ -135,7 +137,7 @@ Popup {
             id: bodyColumn
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 12
+            spacing: AnimaTokens.spaceMd
         }
     }
 }

@@ -25,6 +25,8 @@ PopoverCard {
     readonly property bool isCompact: parent ? parent.width < 600 : false
     readonly property bool isDesktopWide: parent ? parent.width >= 1280 : false
     readonly property int minTouch: Math.max(44, Math.round(44 * uiScale))
+    // Viewport safe margin (16) + TopBar (46) + popover gap (12).
+    readonly property int popoverTopGap: AnimaTokens.spaceLg + AnimaTokens.topBarHeight + AnimaTokens.spaceMd
     readonly property var tabs: ["Canvas", "Export", "Prefs"]
 
     readonly property color colorSurfacePopover: AnimaTokens.popoverBg
@@ -42,14 +44,14 @@ PopoverCard {
     modal: false
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    width: isCompact ? (parent ? parent.width : 300) : Math.min(parent ? parent.width - 32 : 384, Math.round(300 * uiScale))
+    width: isCompact ? (parent ? parent.width : 300) : Math.min(parent ? parent.width - AnimaTokens.spaceLg * 2 : 384, Math.round(300 * uiScale))
     height: isCompact
             ? Math.min(parent ? parent.height - 72 : 520, Math.round(520 * uiScale))
-            : Math.min(parent ? parent.height - 80 : 620, Math.round(540 * uiScale))
-    x: isCompact ? 0 : 16
-    y: isCompact ? (parent ? parent.height - height : 0) : Math.max(48, Math.round(64 * uiScale))
-    // Figma popover chrome: 15dp inset (header at 15,15).
-    padding: 15
+            : Math.min(parent ? parent.height - root.popoverTopGap - AnimaTokens.spaceLg : 620, Math.round(540 * uiScale))
+    x: isCompact ? 0 : AnimaTokens.spaceLg
+    y: isCompact ? (parent ? parent.height - height : 0) : root.popoverTopGap
+    // Unified popover chrome: 16dp outer padding (spaceLg).
+    padding: AnimaTokens.spaceLg
 
     onClosed: {
         if (root.actionsFacade && root.actionsFacade.popoverOpen) {
@@ -73,7 +75,7 @@ PopoverCard {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 12
+        spacing: AnimaTokens.spaceMd
 
         // Compact phone swipe-down dismiss handle
         Rectangle {

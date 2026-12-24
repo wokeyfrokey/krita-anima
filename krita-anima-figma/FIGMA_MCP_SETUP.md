@@ -114,9 +114,10 @@ chrome.
 
 ## 6. Brand & Motion audit — page `07_Brand_Motion` (frame 4:329)
 
-Signed off in Batch 12 using structured metadata only (`get_metadata` /
-`get_variable_defs`; `get_design_context` and `get_screenshot` are banned by
-this project's MCP contract).
+Batch 12 was signed off using structured metadata only. The current project
+contract permits multimodal Figma tools (`get_design_context`, `get_screenshot`)
+and local Qt preview screenshots for UI parity and redesign; keep each call
+scoped to one small component/sub-frame node.
 
 ### 6.1 Brand asset drop zones (placeholders only — no artwork committed)
 
